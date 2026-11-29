@@ -1128,8 +1128,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 296; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 297; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 297, tab: "home", text: "Essen im Rückblick: Die Legende zeigt nur noch, was im Diagramm gerade zu sehen ist. Der Wochenschnitt erscheint, sobald das Diagramm mehr als 5 Wochen umfasst – es beginnt bei deinem ersten Eintrag." },
     { v: 296, tab: "body", text: "Trainingsart: Wer kurz auf „gar nicht“ (nur Ernährung) und wieder zurück stellt, behält jetzt seine Trainingstage." },
     { v: 295, tab: "train", text: "Kalender: Wer unter „Anderen Trainingstag“ den schon eingeplanten Tag antippt, entfernt die Planung nicht mehr versehentlich (heute galt dann als Ruhetag)." },
     { v: 294, tab: "body", text: "Gewichtsdiagramm: Vergleich zur Vorwoche als kleinere Kapsel." },
@@ -3451,12 +3452,13 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       gavg: past.length && past[0].goal ? past.reduce(function (s, x) { return s + x.goal; }, 0) / past.length : null };
   }
   function eatChart(D) {
+    var lg = D.lg = {}; /* v297: Legende zeigt nur, was im Diagramm vorkommt */
     var n = D.days.length, W = 340, H = 210, L = 38, R = 34, T = 20, B = 22, bw = (W - L - R) / n, nf = function (v) { return Math.round(v).toLocaleString("de-DE"); };
     var mx = Math.max.apply(0, D.days.map(function (x) { return Math.max(x.kcal || 0, x.goal || 0); })), top = Math.max(1000, Math.ceil(mx * 1.08 / 500) * 500);
     var y = function (v) { return T + (1 - v / top) * (H - T - B); }, x = function (i) { return L + i * bw; }, h = "", st = top > 3000 ? 1000 : 500;
     for (var v = 0; v <= top; v += st) h += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/><text x="' + (L - 4) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + nf(v) + "</text>";
     D.gaps.forEach(function (g) {
-      var gx = x(g.i), gw = g.n * bw;
+      var gx = x(g.i), gw = g.n * bw; lg.gp = 1;
       h += '<rect class="egap" x="' + gx.toFixed(1) + '" y="' + T + '" width="' + gw.toFixed(1) + '" height="' + (H - T - B) + '"/>';
       if (g.n >= 5 && g.dw != null && Math.abs(g.dw) >= 0.3) h += '<text class="egl" x="' + (gx + gw / 2).toFixed(1) + '" y="' + (T - 6) + '" text-anchor="middle">' + (g.dw > 0 ? "+" : "−") + fmt(Math.round(Math.abs(g.dw) * 10) / 10) + " kg</text>";
     });
@@ -3471,23 +3473,24 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       o.k = avg(o.ks); o.g = wk ? avg(o.gs) : avg(D.days.slice(Math.max(0, o.i - 3), o.i + 4).map(function (d) { return d.goal; }).filter(function (v) { return v; }));
       o.d = o.ds.length ? o.ds[o.ds.length - 1] : D.days[o.i].d;
       if (o.k == null) return;
+      if (o.g && o.k > o.g * 1.1) lg.over = 1; else lg.eb = 1;
       var cls = "eb" + (o.g && o.k > o.g * 1.1 ? " over" : "") + (sel >= D.days[o.i].d && sel <= D.days[o.i + o.n - 1].d ? " sel" : "") + (!wk && o.d === today() ? " now" : "");
       h += '<rect class="' + cls + '" x="' + (x(o.i) + o.n * bw * 0.12).toFixed(2) + '" y="' + y(o.k).toFixed(1) + '" width="' + Math.max(0.8, o.n * bw * 0.76).toFixed(2) + '" height="' + (y(0) - y(o.k)).toFixed(1) + '"/>';
     });
     var gp = ""; it.forEach(function (o) { if (o.g) gp += (gp ? "L" : "M") + (x(o.i) + o.n * bw / 2).toFixed(1) + " " + y(o.g).toFixed(1); });
-    if (gp) h += '<path class="egoal" d="' + gp + '"/>';
+    if (gp) { h += '<path class="egoal" d="' + gp + '"/>'; lg.gl = 1; }
     if (n > 35) {
       var wa = [], cur = null;
       D.days.forEach(function (d, i) { if (!cur || dateOf(d.d).getDay() === 1) wa.push(cur = { i: i, n: 0, ks: [] }); cur.n++; if (d.kcal != null && d.d < today()) cur.ks.push(d.kcal); });
       var ap = "", prev = false;
       wa.forEach(function (o) { var ok = o.ks.length >= 3; if (ok) ap += (prev ? "L" : "M") + x(o.i).toFixed(1) + " " + y(avg(o.ks)).toFixed(1) + "H" + x(o.i + o.n).toFixed(1); prev = ok; });
-      if (ap) h += '<path class="ewk" d="' + ap + '"/>';
+      if (ap) { h += '<path class="ewk" d="' + ap + '"/>'; lg.wa = 1; }
     }
     var wv = D.wl.filter(function (w) { return w != null; });
     if (wv.length > 1) {
       var wlo = Math.floor(Math.min.apply(0, wv) - 0.5), whi = Math.ceil(Math.max.apply(0, wv) + 0.5), wy = function (w) { return T + (whi - w) / (whi - wlo) * (H - T - B); }, wp = "";
       D.wl.forEach(function (w, i) { if (w != null) wp += (wp ? "L" : "M") + (x(i) + bw / 2).toFixed(1) + " " + wy(w).toFixed(1); });
-      h += '<path class="ew" d="' + wp + '"/>' + [whi, wlo].map(function (w) { return '<text class="ewt" x="' + (W - R + 4) + '" y="' + (wy(w) + 4).toFixed(1) + '">' + fmt(w) + "</text>"; }).join("");
+      lg.wl = 1; h += '<path class="ew" d="' + wp + '"/>' + [whi, wlo].map(function (w) { return '<text class="ewt" x="' + (W - R + 4) + '" y="' + (wy(w) + 4).toFixed(1) + '">' + fmt(w) + "</text>"; }).join("");
     }
     /* Eine Tippfläche fürs ganze Diagramm, der Tag ergibt sich aus der Position (Balken sind bei langen Zeiträumen schmal). */
     h += '<rect class="ehit" data-eat="pos" data-from="' + D.days[0].d + '" data-n="' + n + '" data-l="' + (L / W) + '" data-r="' + (R / W) + '" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/>';
@@ -3597,12 +3600,13 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   }
   function eatBlock() {
     var k = S.eatP || "3m", D = eatData(), nf = function (v) { return Math.round(v).toLocaleString("de-DE"); };
-    var h = tip("eatr", "Was zeigt das Diagramm?", "Balken: gegessene Kalorien pro Tag, rot ab 10 % über dem Ziel. Ab 5 Wochen zeigt eine dunkle Linie zusätzlich den Wochenschnitt (Wochen mit mindestens 3 erfassten Tagen). Gestrichelt: Ziel (Phase des Tages, Verbrauch nach heutigem Stand, geglättet). Blaue Linie: Gewicht in kg (Skala rechts), geglättet über 7 Tage. Grau: mindestens zwei Tage ohne Eintrag; ab 5 Tagen steht darüber, wie sich das Gewicht in dieser Zeit verändert hat (Schnitt der Woche davor gegen die Woche danach). Ein Sprung direkt nach Feiertagen ist oft zum Teil Wasser. Tippe auf einen Tag, um zu sehen, was du gegessen hast.");
+    var h = tip("eatr", "Was zeigt das Diagramm?", "Balken: gegessene Kalorien pro Tag, rot ab 10 % über dem Ziel. Umfasst das Diagramm mehr als 5 Wochen, zeigt eine dunkle Linie zusätzlich den Wochenschnitt (Wochen mit mindestens 3 erfassten Tagen). Das Diagramm beginnt frühestens bei deinem ersten Eintrag. Die Legende zeigt nur, was gerade zu sehen ist. Gestrichelt: Ziel (Phase des Tages, Verbrauch nach heutigem Stand, geglättet). Blaue Linie: Gewicht in kg (Skala rechts), geglättet über 7 Tage. Grau: mindestens zwei Tage ohne Eintrag; ab 5 Tagen steht darüber, wie sich das Gewicht in dieser Zeit verändert hat (Schnitt der Woche davor gegen die Woche danach). Ein Sprung direkt nach Feiertagen ist oft zum Teil Wasser. Tippe auf einen Tag, um zu sehen, was du gegessen hast.");
     if (!D) return h + '<p class="small muted">Sobald du Essen einträgst, siehst du hier jeden Tag im Rückblick.</p>';
     if (!S.eatSel || S.eatSel < D.days[0].d || S.eatSel > today()) { var lp = D.past.length ? D.past[D.past.length - 1].d : today(); S.eatSel = D.days[D.days.length - 1].kcal != null ? today() : lp; }
     h += '<div class="chips" role="group" aria-label="Zeitraum">' + EATP.map(function (x) { return '<button data-act="eatp" data-id="' + x[0] + '" aria-pressed="' + (x[0] === k) + '">' + x[1] + "</button>"; }).join("") + "</div>";
     h += '<p class="small muted">' + (D.avg != null ? "Schnitt <b>" + nf(D.avg) + " kcal</b>" + (D.gavg ? " (Ziel " + nf(D.gavg) + ")" : "") + " · " : "") + D.past.length + " von " + (D.days.length - 1 || 1) + " Tagen erfasst" + (D.over ? " · " + D.over + "× über Ziel" : "") + "</p>";
-    h += eatChart(D) + '<p class="small muted eleg"><span class="ek eb"></span>gegessen <span class="ek over"></span>über Ziel <span class="ek gl"></span>Ziel <span class="ek wa"></span>Wochenschnitt <span class="ek wl"></span>Gewicht <span class="ek gp"></span>ohne Eintrag</p>';
+    var ch = eatChart(D), lgt = [["eb", "gegessen"], ["over", "über Ziel"], ["gl", "Ziel"], ["wa", "Wochenschnitt"], ["wl", "Gewicht"], ["gp", "ohne Eintrag"]].filter(function (k) { return D.lg[k[0]]; });
+    h += ch + (lgt.length ? '<p class="small muted eleg">' + lgt.map(function (k) { return '<span class="ek ' + k[0] + '"></span>' + k[1]; }).join(" ") + "</p>" : "");
     return h + '<div id="eatday">' + eatDay(S.eatSel, D) + "</div>";
   }
   /* ---------- Kraft nach Körperbereichen (seit v61, ersetzt „Kraft seit Phasenstart“) ----------
