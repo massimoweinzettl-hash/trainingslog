@@ -1128,8 +1128,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 297; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 298; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 298, tab: "train", text: "Kalender: Entfernst du ein eingeplantes Training, taucht es in der Wochen- und Tagesansicht nicht mehr als „voraussichtlich“ wieder auf." },
     { v: 297, tab: "home", text: "Essen im Rückblick: Die Legende zeigt nur noch, was im Diagramm gerade zu sehen ist. Der Wochenschnitt erscheint, sobald das Diagramm mehr als 5 Wochen umfasst – es beginnt bei deinem ersten Eintrag." },
     { v: 296, tab: "body", text: "Trainingsart: Wer kurz auf „gar nicht“ (nur Ernährung) und wieder zurück stellt, behält jetzt seine Trainingstage." },
     { v: 295, tab: "train", text: "Kalender: Wer unter „Anderen Trainingstag“ den schon eingeplanten Tag antippt, entfernt die Planung nicht mehr versehentlich (heute galt dann als Ruhetag)." },
@@ -5333,6 +5334,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     for (var i = 0; i <= 21; i++) {
       var ds = addDays(t, i); if (workoutsOn(ds).length) continue;
       var sd = schedDay(ds); if (sd) return { date: ds, day: sd, sure: true };
+      if (S.sched && S.sched[ds] === "-") continue; /* v298: Planung entfernt */
       if (tdays.indexOf(dateOf(ds).getDay()) >= 0) return { date: ds, day: seq, sure: false };
     }
     return null;
@@ -7567,7 +7569,8 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     else if (a === "nutp") { S.nutP = id; if ($("nutbox")) $("nutbox").innerHTML = nutBlock(); }
     else if (a === "calplanopen") { S.calPlanOpen = true; renderCal(); }
     else if (a === "calplanx") { S.calPlanOpen = false; renderCal(); }
-    else if (a === "calunplan") { var scu = clone(S.sched || {}); delete scu[S.calSel]; S.sched = scu; S.calPlanOpen = false; saveSettings(); renderCal(); if (S.tab === "home") renderHome(); }
+    else if (a === "calunplan") { var scu = clone(S.sched || {}); /* v298: an üblichen Trainingstagen „-“ = bewusst kein Training, sonst sagte nextTraining den Tag gleich wieder „voraussichtlich“ voraus (Woche/Tag) */
+      if (((S.person || {}).tdays || []).indexOf(dateOf(S.calSel).getDay()) >= 0) scu[S.calSel] = "-"; else delete scu[S.calSel]; S.sched = scu; S.calPlanOpen = false; saveSettings(); renderCal(); if (S.tab === "home") renderHome(); }
     else if (a === "wlog") { S.wOpen = !S.wOpen; renderHome(); }
     else if (a === "wplus" || a === "wminus" || a === "wdel") {
       var wd = S.nutri["n_" + today()] ? clone(S.nutri["n_" + today()]) : { kind: "nutri", date: today(), entries: [] }, wl = Array.isArray(wd.water) ? wd.water.slice() : [];
