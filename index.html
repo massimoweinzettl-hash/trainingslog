@@ -104,7 +104,7 @@ button:disabled { opacity: .4; cursor: default }
 .legend span { display: inline-flex; align-items: center; gap: 6px }
 .calhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px } .calt { display: flex; align-items: baseline; gap: 8px } .calt b { font-size: 18px }
 .calnb { width: 34px; height: 34px; padding: 0; font-size: 20px; flex: none }
-.calhead .calt { flex: 1 1 auto; min-width: 0; flex-direction: column; align-items: center; gap: 0; text-align: center } .calhead .calt b { font-size: 16px; white-space: nowrap } .calhead .calt .small { font-size: 12px; line-height: 1.2 }
+.calhead .calt { flex: 1 1 auto; min-width: 0; flex-direction: column; align-items: center; gap: 0; text-align: center } .calhead .calt b { font-size: 16px; white-space: nowrap } .calhead .calt .small { font-size: 12px; line-height: 1.2 } .calhead .caltd { display: inline; padding: 0; font-size: 12px; font-weight: 600 }
 .calseg { display: flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden } .calseg button { border: 0; border-radius: 0; padding: 6px 7px; font-size: 12px; background: none; color: var(--muted); min-height: 32px }
 .calseg button + button { border-left: 1px solid var(--line) } .calseg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600 }
 .calweek { display: flex; flex-direction: column; gap: 4px }
@@ -1128,8 +1128,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 298; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 299; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 299, tab: "train", text: "Kalender: Auch ein nur „voraussichtliches“ Training kannst du jetzt mit „Kein Training“ absagen – dann rückt die Vorhersage zum nächsten Trainingstag weiter. Blätterst du weg, bringt dich „Heute“ unter dem Zeitraum zurück." },
     { v: 298, tab: "train", text: "Kalender: Entfernst du ein eingeplantes Training, taucht es in der Wochen- und Tagesansicht nicht mehr als „voraussichtlich“ wieder auf." },
     { v: 297, tab: "home", text: "Essen im Rückblick: Die Legende zeigt nur noch, was im Diagramm gerade zu sehen ist. Der Wochenschnitt erscheint, sobald das Diagramm mehr als 5 Wochen umfasst – es beginnt bei deinem ersten Eintrag." },
     { v: 296, tab: "body", text: "Trainingsart: Wer kurz auf „gar nicht“ (nur Ernährung) und wieder zurück stellt, behält jetzt seine Trainingstage." },
@@ -3302,7 +3303,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var ttl = V === "m" ? MONTHS[m - 1] + " " + y : V === "w" ? (wk0.slice(5, 7) === wk6.slice(5, 7) ? wk0.slice(8, 10) + "." : dfmt(wk0)) + "–" + dfmt(wk6) : WDAYS[dateOf(S.calRef).getDay()].slice(0, 2) + ". " + dlong(S.calRef);
     var unit = { m: "Monat", w: "Woche", d: "Tag" }[V];
     var seg = '<div class="calseg" role="group" aria-label="Ansicht">' + [["d", "Tag"], ["w", "Woche"], ["m", "Monat"]].map(function (x) { return '<button data-act="calview" data-id="' + x[0] + '" aria-pressed="' + (V === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
-    var h = '<div class="calhead"><button class="calnb" data-act="calnav" data-id="-1" aria-label="Vorheriger ' + unit + '">‹</button><div class="calt"><b>' + ttl + '</b><span class="small muted">' + (V === "w" ? "KW " + KW(wk0) + " · " : "") + (V === "d" ? (count ? (count === 1 ? "1 Einheit" : count + " Einheiten") : "") : count === 1 ? "1 Einheit" : count + " Einheiten") + '</span></div><button class="calnb" data-act="calnav" data-id="1" aria-label="Nächster ' + unit + '">›</button>' + seg + "</div>" + top;
+    var h = '<div class="calhead"><button class="calnb" data-act="calnav" data-id="-1" aria-label="Vorheriger ' + unit + '">‹</button><div class="calt"><b>' + ttl + '</b><span class="small muted">' + (V === "w" ? "KW " + KW(wk0) + " · " : "") + (V === "d" ? (count ? (count === 1 ? "1 Einheit" : count + " Einheiten") : "") : count === 1 ? "1 Einheit" : count + " Einheiten") +
+      /* v299 (Wunsch des Nutzers): „Heute“ springt zurück, nur sichtbar, wenn der gezeigte Zeitraum heute nicht enthält */
+      ((V === "m" ? S.calMonth !== t.slice(0, 7) : V === "w" ? (t < wk0 || t > wk6) : S.calRef !== t) ? ((V === "d" && !count) ? "" : " · ") + '<button class="linkbtn caltd" data-act="caltoday">Heute</button>' : "") + '</span></div><button class="calnb" data-act="calnav" data-id="1" aria-label="Nächster ' + unit + '">›</button>' + seg + "</div>" + top;
     if (V === "w") {
       h += '<div class="calweek">';
       for (var wi = 0; wi < 7; wi++) {
@@ -3345,7 +3348,8 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
           var k2 = dayMeta(sd2.id);
           none += '<div class="calw"><p><span class="pill o c' + k2.c + '">' + esc(k2.ab) + "</span> <b>" + esc(k2.name) + '</b> <span class="small muted">' + (guess ? "voraussichtlich" : "eingeplant") + "</span></p>" +
             /* v178 (Wunsch des Nutzers: Planung ließ sich nicht finden/zurücknehmen): Ändern und Entfernen direkt beim eingeplanten Training */
-            (!guess && S.calSel >= t ? (S.calPlanOpen ? calPlanChips(sd2, guess) : '<div class="row calpa"><button class="ghost xs" data-act="calplanopen">Anderen Trainingstag</button><button class="ghost xs danger" data-act="calunplan">Planung entfernen</button></div>') : "") +
+            /* v299: auch ein nur vorhergesagtes Training lässt sich absagen („-“ über calunplan) */
+            (S.calSel >= t ? (guess ? (S.calPlanOpen ? "" : '<div class="row calpa"><button class="ghost xs" data-act="calplanopen">Anderes Training</button><button class="ghost xs danger" data-act="calunplan">Kein Training</button></div>') : S.calPlanOpen ? calPlanChips(sd2, guess) : '<div class="row calpa"><button class="ghost xs" data-act="calplanopen">Anderen Trainingstag</button><button class="ghost xs danger" data-act="calunplan">Planung entfernen</button></div>') : "") +
             (S.calSel === S.date && S.tab === "train" ? '<p class="small muted">Übungen und Gewichtsvorschläge stehen unten bei der Einheit.</p>' : sd2.exercises.length ? sd2.exercises.map(function (e) {
               var adv = advise(e, S.calSel);
               return '<p class="small">' + esc(e.name) + ': <span class="muted">' + e.sets + " × " + e.repMin + "–" + e.repMax + " Wdh." + (adv && adv.w > 0 ? ", Vorschlag " + fmt(adv.w) + " kg" : "") + "</span></p>";
@@ -3353,7 +3357,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
         } else none += '<p class="small muted">' + (S.calSel >= t ? "Noch kein Training eingeplant." : "Kein Training eingetragen.") + "</p>";
         if (S.calSel === t && sd2) none += '<button class="primary" style="align-self:flex-start" data-act="homestart" data-id="' + sd2.id + '">Training starten</button>';
         else if (S.calSel <= t) none += '<button style="align-self:flex-start" data-act="calnew" data-id="' + S.calSel + '">' + (S.calSel === t ? "Training starten" : "Training nachtragen") + "</button>";
-        if (S.calSel >= t && S.plan && S.plan.days.length && !(sd2 && !guess)) none += S.calPlanOpen ? calPlanChips(sd2, guess) : '<button class="linkbtn" style="align-self:flex-start;padding:6px 0" data-act="calplanopen">' + (guess ? "Anderes Training einplanen" : "Training einplanen") + " ›</button>";
+        if (S.calSel >= t && S.plan && S.plan.days.length && (!sd2 || (guess && S.calPlanOpen))) none += S.calPlanOpen ? calPlanChips(sd2, guess) : '<button class="linkbtn" style="align-self:flex-start;padding:6px 0" data-act="calplanopen">' + (guess ? "Anderes Training einplanen" : "Training einplanen") + " ›</button>";
       }
       h += '<div class="caldet' + (V === "d" ? " dview" : "") + '">' + (V === "d" ? "" : "<h3>" + WDAYS[dd.getDay()] + ", " + dlong(S.calSel) + "</h3>") + phl + kd + (sel.length ? sel.map(function (w) {
         var k = wMeta(w);
@@ -7650,6 +7654,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     else if (a === "open") { S.trainView = "edit"; S.date = b.dataset.date; S.dayId = id; draft = null; showTab("train"); goSess(); }
     else if (a === "calsel") { S.calPlanOpen = false; S.calSel = S.calSel === id ? null : id; if (S.calSel) { S.calRef = id; S.calMonth = id.slice(0, 7); } renderCal(); }
     else if (a === "calview") { S.calView = id; S.calRef = S.calSel || S.calRef || today(); S.calSel = id === "d" ? S.calRef : S.calSel; S.calMonth = S.calRef.slice(0, 7); try { localStorage.setItem("trainingslog-calview", id); } catch (e) {} renderCal(); }
+    else if (a === "caltoday") { var tt = today(); S.calPlanOpen = false; S.calRef = tt; S.calMonth = tt.slice(0, 7); S.calSel = tt; renderCal(); }
     else if (a === "calnav") {
       var V2 = S.calView || "m";
       if (V2 === "m") { var cm = new Date(+S.calMonth.slice(0, 4), +S.calMonth.slice(5, 7) - 1 + (+id), 1); S.calMonth = cm.getFullYear() + "-" + pad(cm.getMonth() + 1); S.calSel = null; S.calRef = S.calMonth + "-01"; }
