@@ -1128,8 +1128,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 299; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 300; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 300, tab: "body", text: "Gewichtsdiagramm: Im Vollbild füllt der Verlauf jetzt die ganze Breite, statt rechts eine leere Fläche zu lassen." },
     { v: 299, tab: "train", text: "Kalender: Auch ein nur „voraussichtliches“ Training kannst du jetzt mit „Kein Training“ absagen – dann rückt die Vorhersage zum nächsten Trainingstag weiter. Blätterst du weg, bringt dich „Heute“ unter dem Zeitraum zurück." },
     { v: 298, tab: "train", text: "Kalender: Entfernst du ein eingeplantes Training, taucht es in der Wochen- und Tagesansicht nicht mehr als „voraussichtlich“ wieder auf." },
     { v: 297, tab: "home", text: "Essen im Rückblick: Die Legende zeigt nur noch, was im Diagramm gerade zu sehen ist. Der Wochenschnitt erscheint, sobald das Diagramm mehr als 5 Wochen umfasst – es beginnt bei deinem ersten Eintrag." },
@@ -5469,7 +5470,10 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var pd = (hi - lo) * 0.12; lo -= pd; hi += pd;
     /* Pixelgenaue Zeichnung: jeder Tag eine Spalte mit Hilfslinie und Datum; die Kurve scrollt seitlich,
        die Gewichtsachse bleibt links stehen. */
-    var DAY = o.day || S.wDay || 40, H = o.h || 250, T = 14, B = 40, PL = 14, /* v288: DAY per Zwei-Finger-Zoom, H im Vollbild größer */ nD = Math.round((x1 - x0) / 864e5), W = PL + nD * DAY + 18;
+    var DAY = o.day || S.wDay || 40, H = o.h || 250, T = 14, B = 40, PL = 14, /* v288: DAY per Zwei-Finger-Zoom, H im Vollbild größer */ nD = Math.round((x1 - x0) / 864e5);
+    /* v300 (Nutzer: im Vollbild quer blieb rechts eine leere Fläche): Ist der Verlauf schmaler als der Platz, werden die Tage so breit, dass er die Fläche füllt (weiter herauszoomen bringt dann nichts mehr). */
+    if (o.box && o.box.clientWidth) { var bcs = getComputedStyle(o.box), avail = o.box.clientWidth - parseFloat(bcs.paddingLeft || 0) - parseFloat(bcs.paddingRight || 0) - 28 - (list.filter(function (x) { return x.fat != null && x.date >= from && x.date <= t; }).length >= 2 ? 27 : 0) - 2; if (nD > 0 && avail > PL + nD * DAY + 18) DAY = (avail - PL - 18) / nD; }
+    var W = PL + nD * DAY + 18;
     var X = function (ms) { return PL + (ms - x0) / 864e5 * DAY; }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
     var raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].filter(function (m) { return m * mag >= raw; })[0] * mag, g = "", yl = "";
     for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
