@@ -432,7 +432,7 @@ button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } butto
 .chart .pt { fill: var(--surface); stroke: var(--accent); stroke-width: 2 }
 .chart .end { fill: var(--accent) }
 /* v292 (Vorlage des Nutzers „Variante B“): Gewichtsdiagramm als eigene Fläche. Farben aus vorhandenen Tokens gemischt → passt sich Hell/Dunkel und den Designs an. Nur .wchart. */
-.wchart, .wleg { --wc-edge: color-mix(in srgb, var(--accent) 12%, transparent); --wc-grid: color-mix(in srgb, var(--accent) 11%, transparent); --wc-meas: color-mix(in srgb, var(--accent) 45%, var(--surface)); --wc-goal: color-mix(in srgb, var(--goal-g) 78%, var(--ink)) }
+.wchart, .wleg { --s3: var(--s5); /* v306 (Wunsch des Nutzers): KFA im Gewichtsdiagramm pink statt lila (Lila lag zu nah an den Blautönen) */ --wc-edge: color-mix(in srgb, var(--accent) 12%, transparent); --wc-grid: color-mix(in srgb, var(--accent) 11%, transparent); --wc-meas: color-mix(in srgb, var(--accent) 45%, var(--surface)); --wc-goal: color-mix(in srgb, var(--goal-g) 78%, var(--ink)) }
 .wchart { padding: 2px 0 } /* v301 (Auftrag des Nutzers): ohne eigene Fläche und Rahmen, Diagramm liegt direkt im Kasten */
 #wcorr .wchart { margin-inline: -6px } .wfull .wchart { box-shadow: none }
 .wchart .grid, .wchart line.grid { stroke: var(--wc-grid) } .wchart .vday { stroke: var(--wc-grid); opacity: 1 }
@@ -1135,8 +1135,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 305; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 306; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 306, tab: "body", text: "Gewichtsdiagramm: Der Körperfettanteil ist jetzt pink statt lila und hebt sich so besser von den blauen Gewichtslinien ab." },
     { v: 305, tab: "home", text: "Das Defizit unter Ernährung richtet sich jetzt nach dem, was du heute schon gegessen hast. Dein geplantes Defizit steht als „Ziel“ dahinter." },
     { v: 304, tab: "body", text: "Gewichtsdiagramm: Die Linie für den 7-Tage-Schnitt ist schmaler, und das Raster zeigt jetzt jedes Kilo (beschriftet bleibt jedes zweite)." },
     { v: 303, tab: "body", text: "„Aus Apple Health holen“ steht jetzt direkt unter dem Gewichtsdiagramm." },
