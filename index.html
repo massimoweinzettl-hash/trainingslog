@@ -370,7 +370,7 @@ input[type="date"] { -webkit-appearance: none; appearance: none; display: block;
 input[type="date"]::-webkit-date-and-time-value { text-align: left }
 .bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
 .bgrid .full { grid-column: 1 / -1 }
-.hbox .hrow { margin-top: 12px }
+.hbox .hrow { margin-top: 12px } #wcorr .hbox .hrow { margin-top: 0 }
 .hbox .hmsg { margin: 8px 0 0 }
 .hbox textarea { margin-top: 8px }
 .hbox .row + .tip, .hbox .hmsg + .tip, .hbox .row + .row { margin-top: 8px }
@@ -1135,8 +1135,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 302; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 303; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 303, tab: "body", text: "„Aus Apple Health holen“ steht jetzt direkt unter dem Gewichtsdiagramm." },
     { v: 302, tab: "home", text: "Beim Eintragen sind jetzt Magerquark mit 500 g und Kaffee schwarz mit 100 ml als Menge vorausgewählt." },
     { v: 301, tab: "body", text: "Gewichtsdiagramm aufgeräumt: Legende oben, Werte als schlichter Text ohne Kästchen, Ziellinie grün, Prognose-Korridor dezenter im Hintergrund. Tippst du einen Tag an, stehen seine Werte oben in der Legendenzeile." },
     { v: 300, tab: "body", text: "Gewichtsdiagramm: Im Vollbild füllt der Verlauf jetzt die ganze Breite, statt rechts eine leere Fläche zu lassen." },
@@ -3861,7 +3862,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     if (!keepForm || !$("bform")) {
       el.innerHTML = '<div id="bsecbar"></div><div class="block" id="wcorr" data-bsec="ov"></div><div class="block" id="phstat" data-bsec="ov"></div><div class="block" id="bform" data-bsec="ov"><h2>Gewicht, Körperfett und Umfänge eintragen</h2><div class="bgrid"><label class="full">Datum<input type="date" id="b-date" value="' + today() + '" max="' + today() + '"></label>' +
         BF.map(function (f) { var mh = MEASH[f[0]]; if (f[0] === "waist" && S.person && S.person.sex === "w") mh = MEASH.waistw; return mh ? "<label><span>" + f[1] + " (" + f[2] + ")" + ib("ms-" + f[0]) + '</span><input id="b-' + f[0] + '" inputmode="decimal" autocomplete="off"></label>' + itx("ms-" + f[0], measCard(f[0] === "waist" && mh === MEASH.waistw ? "waistw" : f[0], f[1])).replace('class="small muted itext"', 'class="small muted itext msinfo"') : "<label>" + f[1] + " (" + f[2] + ')<input id="b-' + f[0] + '" inputmode="decimal" autocomplete="off"></label>'; }).join("") +
-        '</div><div class="row" style="align-items:center"><button class="primary" data-act="bsave">Speichern</button><span class="small muted" id="bmsg">Leere Felder werden übersprungen.</span></div><div class="hbox" id="hbody"></div></div><div id="bout" data-bsec="mess" style="display:flex;flex-direction:column;gap:16px"></div>' +
+        '</div><div class="row" style="align-items:center"><button class="primary" data-act="bsave">Speichern</button><span class="small muted" id="bmsg">Leere Felder werden übersprungen.</span></div></div><div id="bout" data-bsec="mess" style="display:flex;flex-direction:column;gap:16px"></div>' +
         '<div class="block" data-bsec="ph"><h2>Phasen</h2><div class="row"><label style="flex:1 1 130px">Neue Phase<select id="ph-type"><option value="">Bitte wählen</option><option value="bulk">Aufbau</option><option value="cut">Cut</option><option value="maintain">Halten</option></select></label><label style="flex:1 1 150px">Start<input type="date" id="ph-date" value="' + today() + '" max="' + today() + '"></label><label style="flex:1 1 130px">Übergang<select id="ph-ramp"><option value="0">Ohne</option><option value="14">2 Wochen</option><option value="21">3 Wochen</option><option value="28">4 Wochen</option></select></label><button data-act="phstart">Phase starten</button></div><span class="small muted" id="phmsg">Eine Phase gilt ab ihrem Startdatum, bis die nächste beginnt.</span><div id="phlist"></div></div><div class="block" id="kcalbox" data-bsec="kcal"></div><div id="pbox" class="pbox"></div>'; /* v237: Angaben + Makros */
     }
     $("bsecbar").innerHTML = bsecHtml(); el.dataset.sec = S.bodySec || "ov"; /* v257 */
@@ -3877,7 +3878,6 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
         list.slice(S.bAll ? 0 : -12).reverse().map(function (b) { return "<tr><td>" + '<button class="linkbtn bedit" data-act="bedit" data-id="' + b.date + '">' + dfmt(b.date, 1) + "</button></td>" + BF.map(function (f) { return '<td class="r">' + fmt(b[f[0]]) + "</td>"; }).join("") + '<td class="r"><button class="danger" data-act="bdel" data-id="b_' + b.date + '">Löschen</button></td></tr>'; }).join("") + '</tbody></table></div><p class="small muted">Datum antippen zum Ändern.' + (list.length > 12 ? ' <button class="linkbtn" data-act="ball">' + (S.bAll ? "Nur die letzten 12" : "Alle " + list.length + " anzeigen") + "</button>" : "") + "</p></div>";
     }
     $("bout").innerHTML = h;
-    $("hbody").innerHTML = healthRow(true);
     $("phstat").innerHTML = phaseStatus(list);
     $("kcalbox").innerHTML = kcalBlock(list); renderPBox(); /* v237 */
     $("phlist").innerHTML = phaseList(list);
@@ -5414,6 +5414,10 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   function wcPaint(box, list, o) {
     var r = weightCorridor(list, { box: box, h: o.h, full: o.full });
     box.innerHTML = (o.title || "") + r.html;
+    if (box.id === "wcorr") { /* v303 (Wunsch des Nutzers): „Aus Apple Health holen“ direkt unter dem Diagramm (nach der Zeile „Tag antippen …“) */
+      var hb = document.createElement("div"); hb.className = "hbox"; hb.id = "hbody"; hb.innerHTML = healthRow(true);
+      var wc = box.querySelector(".wchart"), an = wc && wc.nextElementSibling && wc.nextElementSibling.classList.contains("muted") ? wc.nextElementSibling : wc;
+      if (an) an.after(hb); else box.appendChild(hb); }
     var sc = box.querySelector(".wscroll"); if (!sc) return;
     sc.scrollLeft = Math.max(0, +sc.dataset.today - sc.clientWidth * 0.5);
     sc.addEventListener("click", function (e) { if (!WC || WC.box !== box) return; var sv = sc.querySelector("svg"), rr = sv.getBoundingClientRect(); var d = wSelDay(WC.full ? e.clientY - rr.top : e.clientX - rr.left); S.wSel = d === S.wSel ? null : d; wSelPaint(); });
