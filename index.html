@@ -288,6 +288,7 @@ body.cardioonly .tabs button[data-tab="plan"] { display: none }
 .pill.ft { background: #7c3aed; color: #fff } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.ft { background: #b18cff; color: #160a33 } } :root[data-theme="dark"] .pill.ft, [data-look] .pill.ft { background: #b18cff; color: #160a33 }
 .pill.cdp { background: color-mix(in srgb, var(--c6) 22%, transparent); color: var(--c6) }
 .drow { display: flex; flex-direction: column; gap: 7px }
+.fsec { display: flex; flex-direction: column; gap: 10px; padding: 10px 6px; margin-inline: -6px; border-radius: 10px; min-width: 0 } .foodblk > .cafl { margin-inline: -6px } .fs-w { background: color-mix(in srgb, #2f7fc6 9%, var(--surface)) } .fs-k { background: color-mix(in srgb, var(--pr) 7%, var(--surface)) } .fsec .wline { border-bottom: none; padding: 0 } .fsec > :empty { display: none } /* v308 */
 .dline { display: flex; justify-content: space-between; align-items: center; gap: 8px }
 .dlab { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 16px; white-space: nowrap }
 .dbig { font: 700 28px/1 var(--display); font-variant-numeric: tabular-nums }
@@ -1135,8 +1136,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 307; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 308; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 308, tab: "home", text: "Ernährung: Koffein, Trinken und Kalorien stehen jetzt jeweils in einem eigenen, leicht eingefärbten Kasten." },
     { v: 307, tab: "body", text: "Gewichtsdiagramm: Die Körperfett-Linie ist etwas kräftiger, und die Beschriftung „Ziel … kg“ weicht der grünen Kapsel aus, statt sie zu überdecken." },
     { v: 306, tab: "body", text: "Gewichtsdiagramm: Der Körperfettanteil ist jetzt pink statt lila und hebt sich so besser von den blauen Gewichtslinien ab." },
     { v: 305, tab: "home", text: "Das Defizit unter Ernährung richtet sich jetzt nach dem, was du heute schon gegessen hast. Dein geplantes Defizit steht als „Ziel“ dahinter." },
@@ -6932,7 +6934,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var sum = ent.reduce(function (a, e) { var ok = e.f != null && e.c != null; return { p: a.p + e.p, kcal: a.kcal + e.kcal, f: a.f + (ok ? e.f : 0), c: a.c + (ok ? e.c : 0), nofc: a.nofc + (ok ? 0 : 1) }; }, { p: 0, kcal: 0, f: 0, c: 0, nofc: 0 });
     var nf = function (v) { return Math.round(v).toLocaleString("de-DE"); }, kc = di ? di.kcal : 0, rest = kc - sum.kcal, pg = mc ? mc.p : 0;
     /* Kopf: was heute an Kalorien noch offen ist, Balken in Makrofarben, darunter Protein, Fett und Kohlenhydrate. */
-    var top = head + cafLine(cafEvents(t, ent)) + waterLine(t, !!(di && di.train)); /* v146 (Wunsch des Nutzers): Wasser zwischen Koffein und kcal */ /* v105 (Wunsch des Nutzers): Koffein ganz oben, wird sonst unterschätzt */
+    var top = head + cafLine(cafEvents(t, ent)) + '<div class="fsec fs-w">' + waterLine(t, !!(di && di.train)) + '</div><div class="fsec fs-k">'; /* v308 (Wunsch des Nutzers, Variante A): Trinken und Kalorien je in einem getönten Kasten wie das Koffein */ /* v146 (Wunsch des Nutzers): Wasser zwischen Koffein und kcal */ /* v105 (Wunsch des Nutzers): Koffein ganz oben, wird sonst unterschätzt */
     /* Kalorienbalken in Makrofarben: Anteile aus Eiweiß × 4, Fett × 9, Kohlenhydrate × 4. Kalorien ohne Makroangabe (ältere Einträge) grau. */
     var km = { p: sum.p * 4, f: sum.f * 9, c: sum.c * 4 }, kx = Math.max(0, sum.kcal - km.p - km.f - km.c);
     /* Rundungsreste (Packungsangaben passen selten genau zu 4/9/4 kcal je g) nicht als grauen Strich zeigen, nur echte Einträge ohne Makros (seit v74). */
@@ -6961,7 +6963,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       (gseg ? '<div class="mcol"><span class="mlab"><span class="mdt pg' + (sum.kcal + gk > kc ? " gov" : "") + '"></span>offen</span><span class="mval">≈ <b>' + nf(Math.round(gk / 10) * 10) + "</b> kcal</span></div>" : "") +
       mcol("f", "Fett", sum.f, mc ? mc.f : 0, true) + mcol("c", "Kohlenh.", sum.c, mc ? mc.c : 0, true) + "</div>";
     if (sum.nofc) top += '<p class="small muted">' + sum.nofc + (sum.nofc === 1 ? " Eintrag" : " Einträge") + " ohne Fett- und KH-Werte, im Balken grau.</p>";
-    top += stats || "";
+    top += (stats || "") + "</div>";
     var h = top, past = nDay() !== t;
     /* v218 (Wunsch des Nutzers): beim Nachtragen steht das Formular unten im Rückblick (kein Springen nach oben) */
     if (past) h += '<div class="ndatebar" role="status"><span>Nachtragen für <b>' + WDAYS[dateOf(nDay()).getDay()].slice(0, 2) + ". " + dfmt(nDay(), 1) + '</b> läuft unten im Rückblick</span><button class="ghost" data-act="ndate" data-id="">Beenden</button></div>';
