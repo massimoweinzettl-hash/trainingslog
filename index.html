@@ -525,7 +525,7 @@ html.wfon, html.wfon body { overflow: hidden }
 /* v290 (Wunsch des Nutzers): App nicht drehen. iPhone-App: Info.plist nur Hochformat. Web-App: Safari kann die Ausrichtung nicht sperren – im Querformat eines Handys deckt ein Hinweis die App ab (außer im Diagramm-Vollbild). */
 #rotnote { display: none }
 @media (orientation: landscape) and (max-height: 520px) { html:not(.wfon):not(.natv) #rotnote { display: flex; position: fixed; inset: 0; z-index: 200; background: var(--bg); color: var(--ink); align-items: center; justify-content: center; flex-direction: column; gap: 10px; font-weight: 650; text-align: center; padding: 20px } html:not(.wfon):not(.natv) #rotnote svg { opacity: .8 } }
-.chart .vday.mon { opacity: 1; stroke-width: 1.5 }
+.chart .vday.mon { opacity: 1; stroke-width: 1.5 } .chart .wkpt { fill: var(--surface); stroke: var(--accent); stroke-width: 2 } .chart.wchart text.wklab { fill: var(--accent) } /* v309 */
 .chart .goalline { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round }
 .chart text.glab { fill: var(--ink); font-weight: 700; font-size: 11px }
 .fbadge { display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 600 11px var(--body); letter-spacing: .02em; vertical-align: middle; white-space: nowrap }
@@ -1136,8 +1136,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 308; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 309; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 309, tab: "body", text: "Gewichtsdiagramm: Herausgezoomt stehen die Daten im Wochenabstand ab heute, und der 7-Tage-Schnitt ist an diesen Tagen mit Zahl markiert – so siehst du Woche für Woche, ob es abwärts geht." },
     { v: 308, tab: "home", text: "Ernährung: Koffein, Trinken und Kalorien stehen jetzt jeweils in einem eigenen, leicht eingefärbten Kasten." },
     { v: 307, tab: "body", text: "Gewichtsdiagramm: Die Körperfett-Linie ist etwas kräftiger, und die Beschriftung „Ziel … kg“ weicht der grünen Kapsel aus, statt sie zu überdecken." },
     { v: 306, tab: "body", text: "Gewichtsdiagramm: Der Körperfettanteil ist jetzt pink statt lila und hebt sich so besser von den blauen Gewichtslinien ab." },
@@ -5502,16 +5503,17 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       yl += '<text x="25" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + fmt(Math.round(v * 10) / 10) + "</text>";
     }
     var tx = X(Date.parse(t)), vg = "", dl = "";
-    var lstep = DAY >= 28 ? 1 : DAY >= 12 ? 7 : DAY >= 6 ? 14 : 28, mon0 = null; /* v288: beim Herauszoomen nur Montage (bzw. jeder 2./4.) beschriften */
+    /* v309 (Wunsch des Nutzers): herausgezoomt im 7-Tage-Raster ab heute rückwärts statt nach Montagen – so liegen die beschrifteten
+       Tage genau eine (bzw. 2/4) Woche(n) auseinander und passen zu den hervorgehobenen Wochenwerten. */
+    var lstep = DAY >= 28 ? 1 : DAY >= 12 ? 7 : DAY >= 6 ? 14 : 28, kT = Math.round((Date.parse(t) - x0) / 864e5);
     for (var k = 0; k <= nD; k++) {
-      var ds = addDays(dayStr0(x0), k), xx = X(Date.parse(ds)), wd = dateOf(ds).getDay(), isT = ds === t;
-      if (wd === 1 && mon0 == null) mon0 = k;
-      var lab0 = lstep === 1 || isT || (wd === 1 && ((k - mon0) / 7) % (lstep / 7) === 0);
-      if (lstep > 1 && !isT && Math.abs(k - Math.round((Date.parse(t) - x0) / 864e5)) < Math.max(2, Math.ceil(44 / DAY)) ) lab0 = false;
-      if (DAY < 12 && wd !== 1 && !isT) { continue; }
+      var ds = addDays(dayStr0(x0), k), xx = X(Date.parse(ds)), wd = dateOf(ds).getDay(), isT = ds === t, wk = ((kT - k) % 7 + 7) % 7 === 0;
+      var lab0 = lstep === 1 || isT || ((kT - k) % lstep + lstep) % lstep === 0;
+      if (DAY < 12 && !wk && !isT) { continue; }
       if (lstep > 1 && !isT && xx < 22) lab0 = false; /* Beschriftung am linken Rand würde abgeschnitten */
-      if (!lab0) { vg += '<line class="vday' + (wd === 1 ? " mon" : "") + '" x1="' + xx.toFixed(1) + '" x2="' + xx.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>'; continue; }
-      vg += '<line class="vday' + (wd === 1 ? " mon" : "") + '" x1="' + xx.toFixed(1) + '" x2="' + xx.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+      var vcl = '<line class="vday' + (lstep > 1 && wk ? " mon" : "") + '" x1="' + xx.toFixed(1) + '" x2="' + xx.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+      if (!lab0) { vg += vcl; continue; }
+      vg += vcl;
       dl += '<text class="wdl' + (isT ? " now" : "") + '" x="' + xx.toFixed(1) + '" y="' + (H - B + 15) + '" text-anchor="middle">' + (isT ? "heute" : ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][wd]) + "</text>" +
         '<text class="dl' + (isT ? " now" : "") + '" x="' + xx.toFixed(1) + '" y="' + (H - B + 30) + '" text-anchor="middle">' + dfmt(ds) + "</text>";
     }
@@ -5583,6 +5585,21 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       wbx.push(ok); wxs.push([ok.x, ok.x + ok.w]);
       wl += '<text class="wlab" x="' + (ok.x + ok.w / 2).toFixed(1) + '" y="' + (ok.y + 10).toFixed(1) + '" text-anchor="middle">' + lt + "</text>";
     });
+    /* v309 (Wunsch des Nutzers): herausgezoomt (keine Einzelwerte mehr) alle 7 Tage ab heute rückwärts den Ø-7-Tage-Wert hervorheben,
+       damit man Woche für Woche vergleichen kann. Bei sehr kleinem Zoom alle 14/21/28 Tage, damit sich die Zahlen nicht berühren. */
+    var wkm = "";
+    if (avg && DAY < 30) {
+      var hst = 7 * Math.max(1, Math.ceil(44 / (7 * DAY)));
+      for (var kq = hst; addDays(t, -kq) >= pts[0].date; kq += hst) (function (qd) {
+        /* Ø der Messungen in den 7 Tagen bis zu diesem Tag – auch wenn an genau dem Tag nicht gewogen wurde */
+        var w7q = all.filter(function (y) { return y.date >= addDays(qd, -6) && y.date <= qd; }); if (!w7q.length) return;
+        var q = { date: qd, v: w7q.reduce(function (s2, y) { return s2 + y.weight; }, 0) / w7q.length };
+        var qx = X(Date.parse(q.date)), qy = Y(q.v), qt = fmt(Math.round(q.v * 10) / 10), qw = qt.length * 6.6 + 2;
+        wkm += '<circle class="wkpt" cx="' + qx.toFixed(1) + '" cy="' + qy.toFixed(1) + '" r="3.5"><title>' + dfmt(q.date, 1) + ": Ø 7 Tage " + qt + " kg</title></circle>";
+        var qo = [{ x: qx - qw / 2, y: qy - 19, w: qw, h: 12 }, { x: qx - qw / 2, y: qy + 7, w: qw, h: 12 }].filter(function (b) { return b.y >= T - 4 && b.y + b.h <= H - B - 1 && !wHit(b); })[0];
+        if (qo) { wbx.push(qo); wkm += '<text class="wlab wklab" x="' + (qo.x + qo.w / 2).toFixed(1) + '" y="' + (qo.y + 10).toFixed(1) + '" text-anchor="middle">' + qt + "</text>"; }
+      })(addDays(t, -kq));
+    }
     /* v301: Legende über dem Diagramm, je Reihe ein kleines Linien-/Punktsymbol */
     var lgS = function (c) { return '<svg class="lgs" viewBox="0 0 22 10" aria-hidden="true">' + c + "</svg>"; };
     var WC_leg = (avg ? '<span class="lgi">' + lgS('<line class="lgs-a" x1="2" y1="5" x2="20" y2="5"/>') + "Gewicht (Ø 7 Tage)</span>" : "") +
@@ -5591,7 +5608,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var svg = '<p class="small wleg"' + (WC_leg ? "" : " hidden") + ">" + (WC.leg = WC_leg) + "</p>" + (fk ? itx("kfaw", "Körperfett von der Waage schwankt mit dem Wasserhaushalt oft um 1–2 % von Tag zu Tag. Deshalb zeigt die Linie den Schnitt der letzten 7 Tage. Im Cut sollte sie mit dem Gewicht sinken. Im Aufbau steigt sie im besten Fall kaum: Das Gewicht kommt dann vor allem aus fettfreier Masse (eigenes Diagramm weiter unten). Tippst du einen Tag an, steht hier der Schnitt und in Klammern der Waagenwert dieses Tages.") : "") +
       '<div class="chart wchart"><svg class="yax" width="28" height="' + H + '" aria-hidden="true">' + yl + '</svg><div class="wscroll" data-today="' + tx.toFixed(0) + '"><svg width="' + W + '" height="' + H + '" role="img" aria-label="Gewichtsverlauf' + (rates ? " mit Zielkorridor" : "") + '">' +
       '<rect class="todaycol" x="' + (tx - DAY / 2).toFixed(1) + '" y="' + T + '" width="' + DAY + '" height="' + (H - T - 4) + '" rx="' + Math.min(12, DAY / 3).toFixed(1) + '"/>' + g + vg + band + gl +
-      fk + (pts.length > 1 ? '<path class="ln' + (avg ? " lnday" : "") + '" d="' + d + '"/>' : "") + (avg ? '<path class="wavg" d="' + da + '"/>' : "") + tarr + wl +
+      fk + (pts.length > 1 ? '<path class="ln' + (avg ? " lnday" : "") + '" d="' + d + '"/>' : "") + (avg ? '<path class="wavg" d="' + da + '"/>' : "") + tarr + wl + wkm +
       pts.map(function (p, i) { var e = i === pts.length - 1; return '<circle class="' + (e ? "end" : "pt") + (avg ? " ptday" : "") + '" cx="' + X(Date.parse(p.date)).toFixed(1) + '" cy="' + Y(p.weight).toFixed(1) + '" r="' + (e ? 6 : DAY >= 20 ? 3.5 : 2.2) + '"><title>' + dfmt(p.date, 1) + ": " + fmt(p.weight) + " kg</title></circle>"; }).join("") +
       dl + "</svg></div>" + (fk ? '<svg class="yax2" width="27" height="' + H + '" aria-hidden="true">' + fax + "</svg>" : "") + "</div>" +
       '<p class="small muted">Tag antippen für die Werte' + (nD > 7 ? ", seitlich wischen zum Blättern" : "") + ".</p>";
