@@ -437,7 +437,7 @@ button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } butto
 #wcorr .wchart { margin-inline: -6px } .wfull .wchart { box-shadow: none }
 .wchart .grid, .wchart line.grid { stroke: var(--wc-grid) } .wchart .vday { stroke: var(--wc-grid); opacity: 1 }
 .wchart .todaycol { fill: var(--accent); opacity: .08 }
-.chart.wchart .wavg { stroke-width: 4.5 } .chart.wchart .ln, .chart.wchart .ln.lnday { stroke: var(--wc-meas); stroke-width: 1.5; opacity: 1 }
+.chart.wchart .wavg { stroke-width: 2 } /* v304 (Wunsch des Nutzers): 2 px statt 4,5 */ .chart.wchart .ln, .chart.wchart .ln.lnday { stroke: var(--wc-meas); stroke-width: 1.5; opacity: 1 }
 .chart.wchart .pt, .chart.wchart .pt.ptday { fill: var(--surface); stroke: var(--wc-meas); stroke-width: 1.5; opacity: 1 } .wchart .end { fill: var(--accent); stroke: var(--surface); stroke-width: 2 }
 .chart.wchart text.wlab { fill: var(--ink); stroke: var(--surface); stroke-width: 2.5px; paint-order: stroke; stroke-linejoin: round; font-size: 11.5px; letter-spacing: -.2px; font-weight: 700 } /* v301: ohne Kapsel, nur schmale Kontur in Hintergrundfarbe für Lesbarkeit über Linien */
 .chart.wchart .kfa { stroke-width: 1.6; opacity: .9 } .chart.wchart .kfapt { fill: var(--s3) }
@@ -510,7 +510,7 @@ button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } butto
 .chart text.kfalab { fill: var(--s3); font-size: 11px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round }
 .wleg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 4px; color: var(--muted); font-size: 12px } /* v301: Legende über dem Diagramm, ohne Kapseln */
 .wleg { min-height: 24px } .wleg.wlsel { display: block; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .wleg .lgi { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); white-space: nowrap } .wleg .lgi + .lgi { margin-left: 6px } .wleg .lgs { width: 18px; height: 10px; flex: none; overflow: visible }
-.wleg .lgs-a { stroke: var(--accent); stroke-width: 4; stroke-linecap: round } .wleg .lgs-w { stroke: var(--wc-meas); stroke-width: 1.5 } .wleg .lgs-wp { fill: var(--surface); stroke: var(--wc-meas); stroke-width: 1.5 }
+.wleg .lgs-a { stroke: var(--accent); stroke-width: 2; stroke-linecap: round } .wleg .lgs-w { stroke: var(--wc-meas); stroke-width: 1.5 } .wleg .lgs-wp { fill: var(--surface); stroke: var(--wc-meas); stroke-width: 1.5 }
 .wleg .lgs-f { stroke: var(--s3); stroke-width: 1.6; stroke-dasharray: 4 3 } .wleg .lgs-fp { fill: var(--s3) }
 .wscroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin }
 .wscroll svg { width: auto; height: auto; max-width: none; display: block }
@@ -1135,8 +1135,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 303; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 304; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 304, tab: "body", text: "Gewichtsdiagramm: Die Linie für den 7-Tage-Schnitt ist schmaler, und das Raster zeigt jetzt jedes Kilo (beschriftet bleibt jedes zweite)." },
     { v: 303, tab: "body", text: "„Aus Apple Health holen“ steht jetzt direkt unter dem Gewichtsdiagramm." },
     { v: 302, tab: "home", text: "Beim Eintragen sind jetzt Magerquark mit 500 g und Kaffee schwarz mit 100 ml als Menge vorausgewählt." },
     { v: 301, tab: "body", text: "Gewichtsdiagramm aufgeräumt: Legende oben, Werte als schlichter Text ohne Kästchen, Ziellinie grün, Prognose-Korridor dezenter im Hintergrund. Tippst du einen Tag an, stehen seine Werte oben in der Legendenzeile." },
@@ -5489,6 +5490,8 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var W = PL + nD * DAY + 18;
     var X = function (ms) { return PL + (ms - x0) / 864e5 * DAY; }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
     var raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].filter(function (m) { return m * mag >= raw; })[0] * mag, g = "", yl = "";
+    /* v304 (Wunsch des Nutzers): Raster doppelt so fein wie die Beschriftung (z. B. Zahlen alle 2 kg, Linien jedes Kilo) */
+    for (var sv = Math.ceil(lo / (step / 2)) * (step / 2); sv <= hi + 1e-9; sv += step / 2) if (Math.abs(sv / step - Math.round(sv / step)) > 1e-6) g += '<line class="grid" x1="0" x2="' + W + '" y1="' + Y(sv).toFixed(1) + '" y2="' + Y(sv).toFixed(1) + '"/>';
     for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
       g += '<line class="grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>';
       yl += '<text x="25" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + fmt(Math.round(v * 10) / 10) + "</text>";
