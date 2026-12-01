@@ -440,7 +440,7 @@ button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } butto
 .chart.wchart .wavg { stroke-width: 2 } /* v304 (Wunsch des Nutzers): 2 px statt 4,5 */ .chart.wchart .ln, .chart.wchart .ln.lnday { stroke: var(--wc-meas); stroke-width: 1.5; opacity: 1 }
 .chart.wchart .pt, .chart.wchart .pt.ptday { fill: var(--surface); stroke: var(--wc-meas); stroke-width: 1.5; opacity: 1 } .wchart .end { fill: var(--accent); stroke: var(--surface); stroke-width: 2 }
 .chart.wchart text.wlab { fill: var(--ink); stroke: var(--surface); stroke-width: 2.5px; paint-order: stroke; stroke-linejoin: round; font-size: 11.5px; letter-spacing: -.2px; font-weight: 700 } /* v301: ohne Kapsel, nur schmale Kontur in Hintergrundfarbe für Lesbarkeit über Linien */
-.chart.wchart .kfa { stroke-width: 1.6; opacity: .9 } .chart.wchart .kfapt { fill: var(--s3) }
+.chart.wchart .kfa { stroke-width: 2; opacity: .9 } .chart.wchart .kfapt { fill: var(--s3) }
 .chart.wchart .cband { opacity: calc(var(--band-op) * .55) } .chart.wchart .cline { stroke-width: 1; stroke-dasharray: 4 4; opacity: .55 } /* v301: Prognose dezent im Hintergrund */
 .chart.wchart .goalline { stroke: var(--wc-goal); stroke-width: 1.6; stroke-dasharray: 6 4; stroke-linecap: butt } .chart.wchart text.glg { fill: var(--wc-goal) } /* v301: Ziel gedeckt grün */
 .wchart .yunit { fill: var(--muted); font-size: 10px; font-weight: 600 } .wchart .yax2 .yunit { fill: var(--s3) }
@@ -511,7 +511,7 @@ button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } butto
 .wleg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 4px; color: var(--muted); font-size: 12px } /* v301: Legende über dem Diagramm, ohne Kapseln */
 .wleg { min-height: 24px } .wleg.wlsel { display: block; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .wleg .lgi { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); white-space: nowrap } .wleg .lgi + .lgi { margin-left: 6px } .wleg .lgs { width: 18px; height: 10px; flex: none; overflow: visible }
 .wleg .lgs-a { stroke: var(--accent); stroke-width: 2; stroke-linecap: round } .wleg .lgs-w { stroke: var(--wc-meas); stroke-width: 1.5 } .wleg .lgs-wp { fill: var(--surface); stroke: var(--wc-meas); stroke-width: 1.5 }
-.wleg .lgs-f { stroke: var(--s3); stroke-width: 1.6; stroke-dasharray: 4 3 } .wleg .lgs-fp { fill: var(--s3) }
+.wleg .lgs-f { stroke: var(--s3); stroke-width: 2; stroke-dasharray: 4 3 } .wleg .lgs-fp { fill: var(--s3) }
 .wscroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin }
 .wscroll svg { width: auto; height: auto; max-width: none; display: block }
 .chart .vday { stroke: var(--line); stroke-width: 1; opacity: .7 }
@@ -1135,8 +1135,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 306; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 307; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 307, tab: "body", text: "Gewichtsdiagramm: Die Körperfett-Linie ist etwas kräftiger, und die Beschriftung „Ziel … kg“ weicht der grünen Kapsel aus, statt sie zu überdecken." },
     { v: 306, tab: "body", text: "Gewichtsdiagramm: Der Körperfettanteil ist jetzt pink statt lila und hebt sich so besser von den blauen Gewichtslinien ab." },
     { v: 305, tab: "home", text: "Das Defizit unter Ernährung richtet sich jetzt nach dem, was du heute schon gegessen hast. Dein geplantes Defizit steht als „Ziel“ dahinter." },
     { v: 304, tab: "body", text: "Gewichtsdiagramm: Die Linie für den 7-Tage-Schnitt ist schmaler, und das Raster zeigt jetzt jedes Kilo (beschriftet bleibt jedes zweite)." },
@@ -5558,7 +5559,11 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     if (fk) fpts.forEach(function (q) { WC.f[q.date] = [q.v, YF(q.v)]; });
     var lp = pts[pts.length - 1], gl = "";
     if (goal != null && gIn) {
-      var gy = Y(goal).toFixed(1), lab = function (x) { var gt = "Ziel " + fmt(goal) + " kg"; wbx.push({ x: x - 1, y: Y(goal) - 17, w: gt.length * 6.3 + 2, h: 13 }); return '<text class="glab glg" x="' + x.toFixed(1) + '" y="' + (Y(goal) - 6).toFixed(1) + '">' + gt + "</text>"; };
+      var gy = Y(goal).toFixed(1), lab = function (x) { var gt = "Ziel " + fmt(goal) + " kg", gw = gt.length * 6.3 + 2, ty = Y(goal) - 6;
+        /* v307 (Wunsch des Nutzers): Ziel-Beschriftung darf die grüne Kapsel nicht berühren – erst über, dann unter der Linie, sonst rechts daneben */
+        var tries = [[x, Y(goal) - 6], [x, Y(goal) + 15]]; wbx.forEach(function (q) { tries.push([q.x + q.w + 4, Y(goal) - 6]); });
+        for (var ti = 0; ti < tries.length; ti++) { var bx = { x: tries[ti][0] - 1, y: tries[ti][1] - 11, w: gw, h: 13 }; if (!wHit(bx)) { x = tries[ti][0]; ty = tries[ti][1]; break; } }
+        wbx.push({ x: x - 1, y: ty - 11, w: gw, h: 13 }); return '<text class="glab glg" x="' + x.toFixed(1) + '" y="' + ty.toFixed(1) + '">' + gt + "</text>"; };
       gl = '<line class="goalline" x1="0" x2="' + W + '" y1="' + gy + '" y2="' + gy + '"/>' + lab(PL + 4) + (tx - PL > 160 ? lab(tx + DAY / 2 + 6) : "");
       yl += '<text class="glab glg" x="25" y="' + (Y(goal) + 4).toFixed(1) + '" text-anchor="end">' + fmt(goal) + "</text>";
     } else if (goal != null) yl += '<text class="glab glg" x="25" y="' + (goal < lo ? H - B : T + 10) + '" text-anchor="end">' + (goal < lo ? "↓" : "↑") + fmt(goal) + "</text>";
