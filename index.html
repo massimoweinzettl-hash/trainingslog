@@ -1135,8 +1135,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 301; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 302; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 302, tab: "home", text: "Beim Eintragen sind jetzt Magerquark mit 500 g und Kaffee schwarz mit 100 ml als Menge vorausgewählt." },
     { v: 301, tab: "body", text: "Gewichtsdiagramm aufgeräumt: Legende oben, Werte als schlichter Text ohne Kästchen, Ziellinie grün, Prognose-Korridor dezenter im Hintergrund. Tippst du einen Tag an, stehen seine Werte oben in der Legendenzeile." },
     { v: 300, tab: "body", text: "Gewichtsdiagramm: Im Vollbild füllt der Verlauf jetzt die ganze Breite, statt rechts eine leere Fläche zu lassen." },
     { v: 299, tab: "train", text: "Kalender: Auch ein nur „voraussichtliches“ Training kannst du jetzt mit „Kein Training“ absagen – dann rückt die Vorhersage zum nächsten Trainingstag weiter. Blätterst du weg, bringt dich „Heute“ unter dem Zeitraum zurück." },
@@ -1813,7 +1814,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       else if (d.data.kind === "cardio") cd[d.id] = d.data;
     });
     S.workouts = w; S.body = b; S.food = fo; S.nutri = nu; S.cardio = cd; GHOST = null; S.nutFixed = 0;
-    if (S.food && S.food.v !== 5) foodMigrate(); if (S.food) { suppFix(); cupFix(); mpTplFix(); } S.phases = ph; S.person = pe; S.sched = sc; S.macro = mo; S.hide = hc;
+    if (S.food && S.food.v !== 5) foodMigrate(); if (S.food) { suppFix(); portFix(); cupFix(); mpTplFix(); } S.phases = ph; S.person = pe; S.sched = sc; S.macro = mo; S.hide = hc;
     if (!planTimer) { S.plan = plan; if (S.plan) { favMigrate(); syncLib(); m58Check(); } }
   }
   function localApply(id, data) {
@@ -5642,7 +5643,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     ["f_gummy", "Fruchtgummi", "g", 6, 340, 50, 6, 0.2, 77], ["f_kuchen", "Kuchen (Stück)", "st", 4, 300, 1, 6, 14, 38], ["f_eis", "Eis (Kugel)", "st", 2, 90, 2, 6, 4.5, 11],
     ["f_beer", "Bier (0,5 l)", "st", 2.5, 210, 1, 7, 0, 16], ["f_wine", "Wein (Glas 0,2 l)", "st", 0, 150, 1, 7, 0, 4], ["f_cola", "Cola (0,33 l)", "st", 0, 140, 1, 7, 0, 35]];
   var FOOD0 = [
-    ["f_skyr", "Skyr natur", "g", 11, 63, 250, 0, 0.2, 4], ["f_quark", "Magerquark", "g", 12, 67, 250, 0, 0.3, 4], ["f_greek", "Griechischer Joghurt fettarm", "g", 9, 60, 200, 0, 0.5, 4],
+    ["f_skyr", "Skyr natur", "g", 11, 63, 250, 0, 0.2, 4], ["f_quark", "Magerquark", "g", 12, 67, 500, 0, 0.3, 4], ["f_greek", "Griechischer Joghurt fettarm", "g", 9, 60, 200, 0, 0.5, 4],
     ["f_cottage", "Körniger Frischkäse", "g", 12, 98, 200, 0, 4.3, 2.6], ["f_harz", "Harzer Käse", "g", 28, 120, 100, 0, 0.5, 0], ["f_moz", "Mozzarella light", "g", 18, 165, 125, 0, 10, 1],
     ["f_gouda", "Gouda", "g", 25, 360, 30, 0, 29, 0], ["f_egg", "Ei (Größe M)", "st", 7, 80, 3, 0, 5.5, 0.4], ["f_white", "Eiklar", "g", 11, 48, 200, 0, 0.2, 0.7], ["f_milk", "Milch 1,5 %", "ml", 3.4, 47, 200, 0, 1.5, 4.8],
     ["f_chick", "Hähnchenbrust (roh)", "g", 23, 110, 200, 1, 1.5, 0], ["f_turkey", "Putenbrust (roh)", "g", 24, 105, 200, 1, 1, 0], ["f_beef", "Rinderhack 5 % Fett (roh)", "g", 21, 125, 200, 1, 5, 0],
@@ -5879,7 +5880,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     ["f_l_gluehwein", "Glühwein (Becher 0,2 l)", "st", 0, 200, 1, 7, 0, 30],
     ["f_l_latte", "Latte macchiato (0,3 l)", "st", 7, 130, 1, 7, 7, 10],
     ["f_l_cappu", "Cappuccino", "st", 3.5, 65, 1, 7, 3.5, 5],
-    ["f_l_kaffee", "Kaffee schwarz", "ml", 0.2, 2, 200, 7, 0, 0.3],
+    ["f_l_kaffee", "Kaffee schwarz", "ml", 0.2, 2, 100, 7, 0, 0.3],
     ["f_l_smoothie", "Smoothie", "ml", 0.6, 55, 250, 7, 0.2, 12],
     ["f_l_kakao", "Kakao/Schokomilch", "ml", 3.4, 70, 250, 7, 1.5, 10],
     ["f_l_proteinmilch", "Proteindrink (fertig)", "ml", 6.5, 60, 330, 7, 0.5, 5]];
@@ -6187,6 +6188,14 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Ab Version 42: Kategorien und erweiterte Liste. Eigene Werte bleiben, fehlende Lebensmittel kommen dazu.
      Ab Version 46 (food.v 3): vorbelegte Lebensmittel bekommen Fett und Kohlenhydrate, falls noch keine Werte da sind. */
   /* v102: Supplement-Vorlagen gelten je Kapsel. Als eigene Einträge kopierte alte „Tagesportion“-Vorlagen werden angeglichen. */
+  /* v302 (Wunsch des Nutzers): neue Standardportionen in der Bibliothek – Magerquark 500 g (vorher 250), Kaffee schwarz 100 ml (vorher 200).
+     Eigene, geänderte Kopien mit der alten Vorgabe werden einmal je Profil nachgezogen; danach bleibt eine bewusst geänderte Portion unangetastet. */
+  var PORT302 = { f_quark: [250, 500], f_l_kaffee: [200, 100] };
+  function portFix() {
+    var k = "trainingslog-port302-" + PROF.active; try { if (localStorage.getItem(k)) return; } catch (e) { return; }
+    var fd = S.food, ch = 0; (fd.items || []).forEach(function (it) { var q = PORT302[it.id]; if (q && it.amt === q[0]) { it.amt = q[1]; ch = 1; } });
+    if (ch) { DOCS.food = clone(fd); persist("food"); } try { localStorage.setItem(k, "1"); } catch (e) {}
+  }
   function suppFix() {
     var fd = S.food, ch = 0;
     (fd.items || []).forEach(function (it) { var x = LIBMAP[it.id]; if (!x || !/^f_v8_(athmen|athwomen|o3vb)$/.test(it.id) || !/Tagesportion/.test(it.name || "")) return;
