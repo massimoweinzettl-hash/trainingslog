@@ -1137,8 +1137,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 317; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 318; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 318, tab: "body", text: "Gewichtsdiagramm: Die Skala zeigt jetzt jedes Kilo (90, 91, 92 …), dazwischen Rasterlinien alle 0,5 kg." },
     { v: 317, tab: "body", text: "Gewichtsdiagramm: etwas höher (320 statt 250 Pixel), damit man den Verlauf besser sieht." },
     { v: 316, tab: "body", text: "Gewichtsdiagramm: Die längere Vorschau aus der letzten Version hatte die Gewichtsskala gestaucht – jetzt richtet sie sich wieder nach den nächsten Tagen, die Kurve ist dadurch deutlich höher." },
     { v: 315, tab: "body", text: "Gewichtsdiagramm: Eine gestrichelte Linie zeigt, wo dein 7-Tage-Schnitt in einer Woche liegt, wenn du dein aktuelles Tempo hältst. Außerdem reicht das Diagramm jetzt bis dorthin in die Zukunft, wo der Korridor dein Ziel erreicht (mindestens 3 Wochen)." },
@@ -5539,8 +5540,10 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     if (o.box && o.box.clientWidth) { var bcs = getComputedStyle(o.box), avail = o.box.clientWidth - parseFloat(bcs.paddingLeft || 0) - parseFloat(bcs.paddingRight || 0) - 28 - (list.filter(function (x) { return x.fat != null && x.date >= from && x.date <= t; }).length >= 2 ? 27 : 0) - 2; if (nD > 0 && avail > PL + nD * DAY + 18) DAY = (avail - PL - 18) / nD; }
     var W = PL + nD * DAY + 18;
     var X = function (ms) { return PL + (ms - x0) / 864e5 * DAY; }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
-    var raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].filter(function (m) { return m * mag >= raw; })[0] * mag, g = "", yl = "";
-    /* v304 (Wunsch des Nutzers): Raster doppelt so fein wie die Beschriftung (z. B. Zahlen alle 2 kg, Linien jedes Kilo) */
+    /* v318 (Wunsch des Nutzers): Beschriftung so fein wie Platz ist – jedes Kilo, solange zwischen zwei Zahlen ≥ 22 px liegen
+       (bei 320 px Höhe bis gut 11 kg Spanne), sonst 2/2,5/5/10 kg; Rasterlinien bei der halben Schrittweite (also 0,5 kg). */
+    var pxk = (H - T - B) / (hi - lo), step = [1, 2, 2.5, 5, 10, 20].filter(function (m) { return m * pxk >= 22; })[0] || 20, g = "", yl = "";
+    /* v304 (Wunsch des Nutzers): Raster doppelt so fein wie die Beschriftung (seit v318 meist Zahlen jedes Kilo, Linien alle 0,5 kg) */
     for (var sv = Math.ceil(lo / (step / 2)) * (step / 2); sv <= hi + 1e-9; sv += step / 2) if (Math.abs(sv / step - Math.round(sv / step)) > 1e-6) g += '<line class="grid" x1="0" x2="' + W + '" y1="' + Y(sv).toFixed(1) + '" y2="' + Y(sv).toFixed(1) + '"/>';
     for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
       g += '<line class="grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>';
