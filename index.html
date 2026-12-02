@@ -1137,8 +1137,10 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 311; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 313; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 313, tab: "body", text: "Körper: Nimmst du langsamer ab als die Faustregel, obwohl du dein Ziel hältst, sagt die App jetzt ehrlich, dass sie deinen Verbrauch zu hoch geschätzt und dein Ziel angepasst hat – statt nur „langsamer als die Faustregel“." },
+    { v: 312, tab: "home", text: "Verbrauch: Wie stark die App deinen gemessenen Verbrauch statt der Formel nutzt, hängt jetzt davon ab, wie vollständig und gleichmäßig du einträgst – nicht mehr nur von der Zeit. Die erste Woche einer Diät (vor allem Wasser) zählt dabei nicht mit." },
     { v: 311, tab: "home", text: "Kalorienbalken: Auch die Kohlenhydrate zeigen jetzt blass, was noch offen ist. Unter Protein, Fett und Kohlenhydraten steht dazu jeweils „≈ … kcal offen“." },
     { v: 310, tab: "home", text: "Kalorienbalken: Wie beim Eiweiß zeigt jetzt auch das Fett blass an, wie viel noch offen ist – im Balken direkt hinter dem Fett und als „offen“ daneben." },
     { v: 309, tab: "body", text: "Gewichtsdiagramm: Herausgezoomt stehen die Daten im Wochenabstand ab heute, und der 7-Tage-Schnitt ist an diesen Tagen mit Zahl markiert – so siehst du Woche für Woche, ob es abwärts geht." },
@@ -2610,13 +2612,18 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Durchschnittliche Zufuhr aus den Essenseinträgen: nur Tage, die vollständig wirken (mindestens die Hälfte des
      Grundumsatzes), heute nicht mitgezählt. Gilt erst, wenn an mindestens 70 % der Tage eingetragen wurde. */
   function intakeLog(from, bmr) {
-    var t = today(), days = 0, sum = 0, n = 0;
+    var t = today(), days = 0, sum = 0, n = 0, ks = [];
     for (var d = from; d < t; d = addDays(d, 1)) {
       days++; var nd = S.nutri["n_" + d]; if (!nd) continue;
       var k = (nd.entries || []).reduce(function (a, e) { return a + (e.kcal || 0); }, 0);
-      if (k >= bmr * 0.5) { sum += k; n++; }
+      if (k >= bmr * 0.5) { sum += k; n++; ks.push(k); }
     }
-    return days >= 14 && n >= 14 && n / days >= 0.7 ? { avg: sum / n, n: n, days: days } : null;
+    if (!(days >= 14 && n >= 14 && n / days >= 0.7)) return null;
+    /* v312 (Wunsch des Nutzers): Wie verlässlich sind die Einträge? Abdeckung (70 % der Tage → 0, ab 90 % → 1) und Gleichmäßigkeit
+       (Schwankung der Tageswerte: bis 15 % → 1, ab 35 % → 0 – wer mal alles, mal die Hälfte einträgt, schwankt stark). q = das Schwächere. */
+    var avg = sum / n, cv = Math.sqrt(ks.reduce(function (a, k) { return a + (k - avg) * (k - avg); }, 0) / n) / avg;
+    var cl = function (v) { return Math.max(0, Math.min(1, v)); }, qc = cl((n / days - 0.7) / 0.2), qv = cl((0.35 - cv) / 0.2);
+    return { avg: avg, n: n, days: days, cv: cv, qc: qc, qv: qv, q: Math.min(qc, qv) };
   }
   /* v204 (Wunsch des Nutzers): Wann rechnet die App mit dem gemessenen Verbrauch? Spiegelt die Bedingungen aus
      intakeLog/energy: Essen an ≥ 14 Tagen (≥ 70 % der Tage, je ≥ halber Grundumsatz) und Gewicht über ≥ 14 Tage mit ≥ 3 Messungen.
@@ -2624,7 +2631,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   function measProg(E, list) {
     if (!E || E.measured != null) return null;
     var t = today(), first = null; Object.keys(S.nutri).forEach(function (k) { var d = k.slice(2); if (!first || d < first) first = d; });
-    var from = addDays(t, -28); if (first && first > from) from = first;
+    var from = addDays(t, -28); if (first && first > from) from = first; var tf1 = trendFrom(phaseAt(t)); if (tf1 && tf1 > from) from = tf1; /* v312 */
     var days = 0, n = 0;
     for (var d = from; d < t; d = addDays(d, 1)) { days++; var nd = S.nutri["n_" + d]; if (nd && (nd.entries || []).reduce(function (a, e) { return a + (e.kcal || 0); }, 0) >= E.bmr * 0.5) n++; }
     var ws = list.filter(function (x) { return x.weight != null && x.date >= from && x.date <= t; });
@@ -2639,7 +2646,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     try { seen = localStorage.getItem(key); } catch (e) {}
     if (!mp) {
       if (!seen) { seen = today(); try { localStorage.setItem(key, seen); } catch (e) {} }
-      return seen > addDays(today(), -3) ? '<p class="mline mok">✓ Verbrauch jetzt gemessen aus Gewicht und Essen' + ib("meas") + "</p>" + itx("meas", "Die App hat genug Daten: Aus deinem Gewichtsverlauf und dem, was du gegessen hast, berechnet sie deinen echten Verbrauch. Das ist meist genauer als die Formel. Der Wechsel geschieht gleitend: Nach 2 Wochen zählt der gemessene Wert zu einem Drittel, ab 4 Wochen ganz. Die Aufstellung siehst du am i neben „Verbrauch“.") : "";
+      return seen > addDays(today(), -3) ? '<p class="mline mok">✓ Verbrauch jetzt gemessen aus Gewicht und Essen' + ib("meas") + "</p>" + itx("meas", "Die App hat genug Daten: Aus deinem Gewichtsverlauf und dem, was du gegessen hast, berechnet sie deinen echten Verbrauch. Das ist meist genauer als die Formel. Wie viel die Messung zählt, hängt davon ab, wie vollständig und gleichmäßig du einträgst. Die Aufstellung siehst du am i neben „Verbrauch“.") : "";
     }
     if (seen) { try { localStorage.removeItem(key); } catch (e) {} }
     var how = "Bis dahin rechnet die App mit einer Formel (Grundumsatz × Alltag). Danach berechnet sie deinen echten Verbrauch aus Gewichtsverlauf und Essen – das ist meist genauer.<br><br>Stand: Essen an " + mp.n + " von 14 Tagen eingetragen (mindestens 70 % der Tage, je ein ganzer Tag), Gewicht über " + mp.span + " von 14 Tagen (" + mp.wn + (mp.wn === 1 ? " Messung" : " Messungen") + ", mindestens 3).";
@@ -2647,7 +2654,14 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     return '<p class="mline">Verbrauch geschätzt · gemessen ab ≈ ' + dfmt(mp.date) + ib("meas") + "</p>" + itx("meas", "Das Datum gilt, wenn du ab jetzt jeden Tag dein Essen einträgst und dich regelmäßig wiegst. " + how);
   }
   /* v286: Erklärung zum gleitenden Wechsel (nur solange der gemessene Wert noch nicht voll zählt). */
-  function mwTxt(E) { return E.mw < 1 ? ". Übergang: Der gemessene Wert zählt erst zu " + Math.round(E.mw * 100) + " %, der Rest kommt aus der Formel – nach 2 Wochen Gewichtsverlauf zu einem Drittel, ab 4 Wochen ganz. So verfälscht der Wasserverlust am Anfang einer Diät die Rechnung weniger. Ergebnis: " + kc(E.maint) : ""; }
+  function mwTxt(E) { return E.mw < 1 ? ". Der gemessene Wert zählt zu " + Math.round(E.mw * 100) + " %, der Rest kommt aus der Formel. " + qTxt(E) + " Ergebnis: " + kc(E.maint) : ""; }
+  /* v312: Erklärung, warum der gemessene Wert so viel zählt (Verlässlichkeit der Einträge). */
+  function qTxt(E) {
+    var L = E.log; if (!L || E.src !== "log") return "Am Anfang zählt die Messung nach und nach mehr, ab 4 Wochen ganz.";
+    return "Eingetragen an " + L.n + " von " + L.days + " Tagen, Tageswerte schwanken um ±" + Math.round(L.cv * 100) + " %. " +
+      (L.q >= 1 ? "Das ist vollständig und gleichmäßig, deshalb zählt die Messung ganz." : "Je vollständiger (ab 90 % der Tage) und gleichmäßiger (bis ±15 %) du einträgst, desto mehr zählt die Messung – bei Lücken oder großen Schwankungen rechnet die App eher mit der Formel.") +
+      " Die erste Woche einer Phase zählt nicht mit (vor allem Wasser).";
+  }
   function energy(list) {
     var P = S.person, w = null; list.forEach(function (x) { if (x.weight != null) w = x.weight; });
     if (!P || w == null || !P.sex || !isN(P.year) || !isN(P.height) || !isN(P.act)) return null; /* v100: unvollständige Angaben (Einrichtung übersprungen) → keine Rechnung statt NaN */
@@ -2656,7 +2670,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var bmr = kf ? 370 + 21.6 * w * (1 - kf.v / 100) : mif, formula = bmr * P.act;
     /* Erhaltung aus dem Verlauf: bevorzugt aus den eingetragenen Mahlzeiten der letzten bis zu 28 Tage, sonst aus der festen Angabe. */
     var lf = null, first = null; Object.keys(S.nutri).forEach(function (k) { var d = k.slice(2); if (!first || d < first) first = d; });
-    if (first) { var from0 = addDays(today(), -28); if (first > from0) from0 = first; lf = intakeLog(from0, bmr); if (lf) lf.from = from0; }
+    /* v312 (Wunsch des Nutzers): Messung erst nach der Wasserwoche am Anfang einer Phase (trendFrom, wie beim Gewichtstrend) – Essen und Gewicht im selben Zeitraum. */
+    var tf0 = trendFrom(phaseAt(today()));
+    if (first) { var from0 = addDays(today(), -28); if (first > from0) from0 = first; if (tf0 && tf0 > from0) from0 = tf0; lf = intakeLog(from0, bmr); if (lf) lf.from = from0; }
     var tr = null, src = null, kin = null;
     if (lf) { tr = trendOf(list, lf.from); kin = lf.avg; src = "log"; }
     /* v286 (Wunsch des Nutzers): Die feste Angabe „Aktuelle Kalorien“ gilt nur noch, solange es keine Essenseinträge gibt –
@@ -2666,9 +2682,10 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var measured = tr && tr.span >= 14 && tr.n >= 3 ? kin - tr.perWeek * 1100 : null;
     if (measured != null && (measured < bmr || measured > formula * 1.6)) measured = null;
     if (measured == null) src = null;
-    /* v286 (Wunsch des Nutzers): gleitender Wechsel von der Formel zum gemessenen Verbrauch. Anteil des gemessenen Werts
-       wächst mit der Länge des Gewichtsverlaufs: nach 14 Tagen 1/3, nach 28 Tagen ganz. Wasserverlust am Diätstart wiegt so weniger. */
-    var mw = measured != null ? Math.min(1, Math.max(0, (tr.span - 7) / 21)) : 0;
+    /* v286 → v312 (Wunsch des Nutzers): Der Anteil des gemessenen Werts richtet sich nicht mehr nach der Zeit, sondern danach, wie verlässlich
+       eingetragen wird (lf.q): vollständig und gleichmäßig → ganz gemessen, lückenhaft → mehr Formel. Die Wasserwoche ist schon draußen (s. o.).
+       Bei der festen Angabe „Aktuelle Kalorien“ (ohne Einträge) bleibt der Wechsel nach Zeit. */
+    var mw = measured == null ? 0 : src === "log" && lf ? lf.q : Math.min(1, Math.max(0, (tr.span - 7) / 21));
     var maint = measured != null ? formula + mw * (measured - formula) : formula, k = 11 * w; /* k: kcal pro Tag für 1 % Körpergewicht pro Woche */
     var range = { cut: [Math.max(bmr, maint - k), Math.max(bmr, maint - 0.5 * k)], bulk: [maint + 0.25 * k, maint + 0.5 * k] };
     var target = { maintain: maint, cut: range.cut[1], bulk: range.bulk[0] }, cols = {};
@@ -2731,7 +2748,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var sg = function (n) { n = Math.round(n); return (n < 0 ? "−" : "+") + Math.abs(n).toLocaleString("de-DE"); }, r = function (l, v, sum) { return '<span class="kst' + (sum ? " sum" : "") + '"><span>' + l + "</span><b>" + v + "</b></span>"; };
     var P = S.person || {}, tgt = E.target[di.type], bsrc = E.kf ? "aus Gewicht und " + fmt(E.kf.v) + " % Körperfett" + (E.kf.src === "scale" ? " (Waage)" : E.kf.src === "tape" ? " (Maßband)" : " (Körperbau)") : "aus Gewicht, Größe, Alter, Geschlecht";
     var h = '<span class="ksteps">' + r("Grundumsatz <i>" + bsrc + "</i>", kc(E.bmr)) +
-      r("Alltag und Training <i>" + (E.measured != null ? (E.mw < 1 ? "zu " + Math.round(E.mw * 100) + " % gemessen (" + kc(E.measured) + "), Rest Formel (" + kc(E.formula) + ")" : "gemessen aus Gewichtsverlauf und Essen") : "Faktor " + fmt(Math.round(P.act * 100) / 100) + ", geschätzt") + "</i>", sg(E.maint - E.bmr)) + r("Erhaltung", kc(E.maint), 1);
+      r("Alltag und Training <i>" + (E.measured != null ? (E.mw < 1 ? "zu " + Math.round(E.mw * 100) + " % gemessen (" + kc(E.measured) + "), Rest Formel (" + kc(E.formula) + ")" : "gemessen aus Gewichtsverlauf und Essen") + (E.log && E.src === "log" ? " · Einträge " + (E.mw >= 1 ? "verlässlich" : "zu " + Math.round(E.mw * 100) + " % verlässlich") : "") : "Faktor " + fmt(Math.round(P.act * 100) / 100) + ", geschätzt") + "</i>", sg(E.maint - E.bmr)) + r("Erhaltung", kc(E.maint), 1);
     if (di.type !== "maintain") h += r(PH[di.type] + " <i>" + (di.type === "cut" ? "0,5 % Abnahme pro Woche" : "0,25 % Zunahme pro Woche") + "</i>", sg(tgt - E.maint)) + r("Ziel im Wochenschnitt", kc(tgt), 1);
     var ro = di.ramp ? di.ramp.off : 0;
     if (di.ramp) h += r("Übergang vom " + PH[di.ramp.prev] + " <i>Tag " + di.ramp.n + " von " + di.ramp.days + ", volles Ziel ab " + dfmt(di.ramp.end) + "</i>", sg(ro));
@@ -2785,7 +2802,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   }
   function personForm() {
     var P = S.person || {}, opt = function (v, l, cur) { return '<option value="' + v + '"' + (String(cur) === String(v) ? " selected" : "") + ">" + l + "</option>"; };
-    return '<div class="block"><h2>Angaben für die Kalorienempfehlung' + ib("pe") + "</h2>" + itx("pe", "Daraus berechnet der Tracker Grundumsatz, Erhaltungskalorien und Makros. Trägst du dein Essen ein (an mindestens 70 % der Tage), leitet er nach zwei Wochen deinen Erhaltungsbedarf aus Gewichtsverlauf und Essenseinträgen ab; sonst aus der festen Kalorienangabe. Die Zahl deiner Trainingstage geht in den Verbrauch ein. Mehr Kalorien gibt es an Tagen mit eingetragenem oder eingeplantem Training.") + '<div class="row">' +
+    return '<div class="block"><h2>Angaben für die Kalorienempfehlung' + ib("pe") + "</h2>" + itx("pe", "Daraus berechnet der Tracker Grundumsatz, Erhaltungskalorien und Makros. Trägst du dein Essen ein (an mindestens 70 % der Tage), leitet er nach zwei Wochen deinen Erhaltungsbedarf aus Gewichtsverlauf und Essenseinträgen ab (am Anfang einer Diät erst ab der zweiten Woche, die erste ist vor allem Wasser). Wie stark die Messung zählt, hängt davon ab, wie vollständig und gleichmäßig du einträgst – bei Lücken rechnet er teils mit der Formel. Ohne Einträge gilt die feste Kalorienangabe. Die Zahl deiner Trainingstage geht in den Verbrauch ein. Mehr Kalorien gibt es an Tagen mit eingetragenem oder eingeplantem Training.") + '<div class="row">' +
       '<label style="flex:1 1 130px">Geschlecht<select id="pe-sex">' + opt("", "Bitte wählen", P.sex || "") + opt("m", "Männlich", P.sex) + opt("w", "Weiblich", P.sex) + "</select></label>" +
       '<label style="flex:1 1 110px">Geburtsjahr' + selWheel('id="pe-year"', YEARS(), P.year || "", String, "Bitte wählen") + "</label>" +
       '<label style="flex:1 1 110px">Größe (cm)' + selWheel('id="pe-height"', rng(130, 220, 1), P.height || "", null, "Bitte wählen") + "</label>" +
@@ -2931,6 +2948,18 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var r1 = function (v) { return fmt(Math.round(v * 10) / 10); }, dd = wd.dd;
     return '<p class="small">Ø letzte 7 Tage <b>' + r1(a) + " kg</b>" + (b != null ? " · 7 Tage davor " + r1(b) + " kg (" + (dd > 0 ? "+" : dd < 0 ? "−" : "±") + fmt(Math.abs(dd)) + ")" : "") + "</p>";
   }
+  /* v313 (Wunsch des Nutzers): „Langsamer als die Faustregel“ nicht als Vorwurf, wenn man sein Ziel hält. Unterscheidet:
+     zuletzt (7 Tage) deutlich übers Ziel gegessen → das sagen; Einträge verlässlich (Messung zählt ≥ 80 %) → die App hat
+     sich verschätzt und das Ziel angepasst; sonst → Ziel noch teils geschätzt. */
+  function slowWhy(p, list, v) {
+    var E = energy(list); if (!E) return v;
+    var t = today(), ks = [];
+    for (var d = addDays(t, -7); d < t; d = addDays(d, 1)) { var nd = S.nutri["n_" + d]; var k = nd ? (nd.entries || []).reduce(function (a, e) { return a + (e.kcal || 0); }, 0) : 0; if (k >= E.bmr * 0.5) ks.push(k); }
+    var tg = E.target[p.type], av = ks.length >= 4 ? ks.reduce(function (a, b) { return a + b; }, 0) / ks.length : null, cut = p.type === "cut";
+    if (av != null && (cut ? av > tg * 1.05 : av < tg * 0.95)) return ["hold", "Langsamer als die Faustregel · zuletzt Ø " + kc(Math.abs(av - tg)) + " kcal " + (cut ? "über" : "unter") + " deinem Ziel"]; /* kc = global, ganze kcal */;
+    if (E.measured != null && E.src === "log" && E.mw >= 0.8) return ["hold", "Du hältst dein Ziel – dein Verbrauch ist " + (cut ? "kleiner" : "größer") + " als anfangs geschätzt. Die App hat dein Ziel angepasst."];
+    return ["hold", "Langsamer als die Faustregel · dein Ziel ist noch teils geschätzt" + (E.measured == null ? ", bis genug Einträge da sind" : ", weil Einträge fehlen oder stark schwanken")];
+  }
   function phaseStatus(list) {
     var t = today(), p = phaseAt(t), tr = trendOf(list, trendFrom(p)), lastW = null;
     list.forEach(function (x) { if (x.weight != null) lastW = x.weight; });
@@ -2943,6 +2972,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     else if (tr.span < 14) h += '<p class="small muted">Trend und Bewertung ab ' + dfmt(addDays(trendFrom(p), 14), 1) + " (zwei Wochen Daten" + (p.type !== "maintain" && !(p.ramp && rampOf(p, p.start)) ? " nach der ersten Woche" : "") + ").</p>"; /* v287: Trend über weniger als 14 Tage schwankt zu stark */
     else {
       var v = verdict(p.type, tr.pct);
+      if (v[1] === "Langsamer als die Faustregel" && p.type !== "maintain") v = slowWhy(p, list, v);
       h += "<p>Trend über " + Math.round(tr.span) + " Tage (" + tr.n + " Messungen): <b>" + sign(tr.perWeek) + " kg pro Woche</b> (" + sign(tr.pct) + " %)" + (p.type !== "maintain" && !(p.ramp && rampOf(p, p.start)) ? ib("trw1") : "") + '</p><span class="hint ' + v[0] + '">' + v[1] + "</span>" +
         (p.type !== "maintain" && !(p.ramp && rampOf(p, p.start)) ? itx("trw1", "Die erste Woche nach Beginn des " + PH[p.type] + "s zählt hier nicht mit: Am Anfang einer Diät bzw. eines Aufbaus ändert sich vor allem Wasser und Glykogen, nicht Fett. Ab dem " + dfmt(trendFrom(p), 1) + " gilt der Trend.") : "");
     }
@@ -4992,7 +5022,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var rows = L.map(function (x) { var d = TOUR[x[0]][4](), ok = d[0]; if (ok) n++; return '<button type="button" class="fstep' + (ok ? "" : " todo") + '" data-act="tourgo" data-id="' + x[0] + '"><span class="ck">' + (ok ? "✓" : "○") + "</span><span>" + x[1] + "</span></button>"; }).join("");
     return "<p>" + (n === L.length ? "Alles erledigt, die App ist eingerichtet." : n + " von " + L.length + " erledigt. Tippe auf einen Punkt, die App zeigt dir die Stelle.") + '</p><div class="fsteps">' + rows + "</div>" +
       "<p><b>Ein normaler Tag:</b> morgens wiegen und unter „Körper“ eintragen. Essen unter „Ernährung“ eintragen, sobald du isst. " + (foodOnly() ? "" : "Im Studio unter „Training“ die Einheit starten, Sätze eintragen, am Ende „Training beenden“. ") + "Mehr braucht es nicht.</p>" +
-      "<p><b>Nach zwei Wochen</b> mit Gewicht und Essen kennt die App deinen echten Verbrauch und passt dein Kalorienziel daran an.</p>" +
+      "<p><b>Nach zwei Wochen</b> mit Gewicht und Essen kennt die App deinen echten Verbrauch und passt dein Kalorienziel daran an. Je vollständiger du einträgst, desto genauer.</p>" +
       '<p class="small muted">Im iPhone-Browser: über Safari → Teilen → „Zum Home-Bildschirm“ installieren und erst dort Daten eintragen. Die installierte App speichert getrennt von Safari.</p>';
   }
   function helpHtml() {
