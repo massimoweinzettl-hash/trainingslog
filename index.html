@@ -299,7 +299,7 @@ body.cardioonly .tabs button[data-tab="plan"] { display: none }
 .dtrack.sgs.over { box-shadow: 0 0 0 2px var(--warn) }
 .sg { height: 100%; border-right: 2px solid var(--surface) } .sg:last-child { border-right: 0 }
 .sg.p, .mdt.p { background: var(--pr) } .sg.f, .mdt.f { background: var(--m-f) } .sg.c, .mdt.c { background: var(--m-c) } .sg.x { background: var(--muted); opacity: .45 }
-.sg.pg, .mdt.pg { background: var(--pr); opacity: var(--pg-op) } .sg.pg.gov, .mdt.pg.gov { background: var(--bad) } .sg.p.pj, .sg.f.pj { border-right: 0 } .sg.fg, .mdt.fg { background: var(--m-f); opacity: var(--pg-op) } .sg.fg.gov, .mdt.fg.gov { background: var(--bad) } /* v310 */
+.sg.pg, .mdt.pg { background: var(--pr); opacity: var(--pg-op) } .sg.pg.gov, .mdt.pg.gov { background: var(--bad) } .sg.p.pj, .sg.f.pj, .sg.c.pj { border-right: 0 } .sg.fg, .mdt.fg { background: var(--m-f); opacity: var(--pg-op) } .sg.cg, .mdt.cg { background: var(--m-c); opacity: var(--pg-op) } .sg.fg.gov, .mdt.fg.gov, .sg.cg.gov, .mdt.cg.gov { background: var(--bad) } .mopen { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; margin-top: 1px } .mopen .mdt { width: 7px; height: 7px } /* v310/v311 */
 .foodblk .mgrid.m5 { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 4px } .foodblk .mgrid.m5 .mval b { font-size: 15px } .foodblk .mgrid.m5 .mval, .foodblk .mgrid.m5 .mlab { font-size: 12.5px; white-space: nowrap }
 .foodblk .mgrid.m4 { grid-template-columns: auto auto auto auto; justify-content: space-between; gap: 6px } .foodblk .mgrid.m4 .mval b { font-size: 17px } .foodblk .mgrid.m4 .mval { font-size: 14px }
 .mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-variant-numeric: tabular-nums }
@@ -1137,8 +1137,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 310; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 311; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 311, tab: "home", text: "Kalorienbalken: Auch die Kohlenhydrate zeigen jetzt blass, was noch offen ist. Unter Protein, Fett und Kohlenhydraten steht dazu jeweils „≈ … kcal offen“." },
     { v: 310, tab: "home", text: "Kalorienbalken: Wie beim Eiweiß zeigt jetzt auch das Fett blass an, wie viel noch offen ist – im Balken direkt hinter dem Fett und als „offen“ daneben." },
     { v: 309, tab: "body", text: "Gewichtsdiagramm: Herausgezoomt stehen die Daten im Wochenabstand ab heute, und der 7-Tage-Schnitt ist an diesen Tagen mit Zahl markiert – so siehst du Woche für Woche, ob es abwärts geht." },
     { v: 308, tab: "home", text: "Ernährung: Koffein, Trinken und Kalorien stehen jetzt jeweils in einem eigenen, leicht eingefärbten Kasten." },
@@ -6972,25 +6973,30 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       gtxt = " Blass im Balken direkt hinter dem Protein („offen“): Kalorien für das noch fehlende Eiweiß, " + nf(gp) + " g × ≈ 5 kcal ≈ " + nf(Math.round(gk / 10) * 10) + " kcal (magere Quellen wie Hähnchen, Skyr oder Shake bringen etwas Fett und Kohlenhydrate mit)." +
         (gover ? " Damit landest du ≈ " + nf(Math.round((sum.kcal + gk - kc) / 10) * 10) + " kcal über dem Ziel." : " Danach bleiben ≈ " + nf(Math.round((kc - sum.kcal - gk) / 10) * 10) + " kcal.");
     }
-    /* v310 (Wunsch des Nutzers): wie beim Protein auch für Fett ein blasser Abschnitt „offen“ = noch fehlendes Fett × 9 kcal,
-       direkt hinter dem Fett-Abschnitt; nimmt nur den Platz, der nach dem offenen Eiweiß bis zum Ziel bleibt. */
-    var gpf = mc ? Math.max(0, mc.f - sum.f) : 0, gkf = gpf * 9, fseg = "";
-    if (kc && gpf >= 1 && sum.kcal < kc) {
-      var pUsed = gseg ? Math.min(gk, kc - sum.kcal) : 0, ffit = Math.max(0, Math.min(gkf, kc - sum.kcal - pUsed)), fover = sum.kcal + (gseg ? gk : 0) + gkf > kc;
-      fseg = '<div class="sg fg' + (fover ? " gov" : "") + '" style="width:' + (ffit / kc * 100).toFixed(2) + '%"></div>';
-      segs = segs.indexOf('class="sg f"') >= 0 ? segs.replace(/(<div class="sg f"[^>]*><\/div>)/, function (m) { return m.replace('class="sg f"', 'class="sg f pj"') + fseg; }) : segs.replace(/(<div class="sg c"|<div class="sg x"|$)/, fseg + "$1");
-      gtxt += " Blass hinter dem Fett („offen“): noch fehlendes Fett, " + nf(gpf) + " g × 9 kcal ≈ " + nf(Math.round(gkf / 10) * 10) + " kcal." + (fover ? " Eiweiß und Fett zusammen bringen dich über das Ziel." : "");
-    }
+    /* v310/v311 (Wunsch des Nutzers): wie beim Protein auch für Fett (× 9 kcal) und Kohlenhydrate (× 4 kcal) ein blasser Abschnitt „offen“
+       direkt hinter dem jeweiligen Makro; jeder nimmt nur den Platz, der nach den vorherigen „offen“-Abschnitten bis zum Ziel bleibt. */
+    var oUsed = gseg ? Math.min(gk, kc - sum.kcal) : 0, oSum = gseg ? gp * 4 : 0, OPN = {}; /* Prüfung „übers Ziel“ mit 4 kcal je g Eiweiß wie im Kalorienziel – die 5 kcal beim Protein schließen schon etwas Fett/KH ein */
+    [["f", "fg", mc ? mc.f : 0, sum.f, 9, "Fett"], ["c", "cg", mc ? mc.c : 0, sum.c, 4, "Kohlenhydrate"]].forEach(function (q) {
+      var og = Math.max(0, q[2] - q[3]), ok = og * q[4];
+      if (!(kc && og >= 1 && sum.kcal < kc)) return;
+      var ofit = Math.max(0, Math.min(ok, kc - sum.kcal - oUsed)); oUsed += ofit; oSum += ok;
+      var oov = sum.kcal + oSum > kc + 50, /* 50 kcal Spielraum: Makroziele sind gerundet */ oseg = '<div class="sg ' + q[1] + (oov ? " gov" : "") + '" style="width:' + (ofit / kc * 100).toFixed(2) + '%"></div>';
+      OPN[q[0]] = [ok, oov];
+      var re = new RegExp('(<div class="sg ' + q[0] + '"[^>]*><\\/div>)');
+      segs = re.test(segs) ? segs.replace(re, function (m) { return m.replace('class="sg ' + q[0] + '"', 'class="sg ' + q[0] + ' pj"') + oseg; }) : segs.replace(/(<div class="sg x"|$)/, oseg + "$1");
+      gtxt += " Blass hinter " + (q[0] === "f" ? "dem Fett" : "den Kohlenhydraten") + " („offen“): noch fehlend " + nf(og) + " g × " + q[4] + " kcal ≈ " + nf(Math.round(ok / 10) * 10) + " kcal." + (oov ? " Alles Offene zusammen bringt dich über das Ziel (rötlich)." : "");
+    });
     if (gtxt) stats = (stats || "").replace(/(id="tip-gap"[^>]*>[\s\S]*?)(<\/p>)/, "$1" + gtxt.replace(/\$/g, "$$$$") + "$2");
     if (kc) top += '<div class="drow"><div class="dline"><span class="dlab">' + ic("flame", "dk") + (rest >= 0 ? 'Noch <b class="dbig">' + nf(rest) + "</b> kcal" : '<b class="dbig fover">' + nf(-rest) + "</b> kcal drüber") + '</span><span class="dside">' + nf(sum.kcal) + " / " + nf(kc) + "</span></div>" +
       '<div class="dtrack sgs' + (rest < 0 ? " over" : "") + '" role="img" aria-label="' + nf(sum.kcal) + " von " + nf(kc) + ' kcal gegessen">' + segs + "</div></div>";
     else top += '<div class="drow"><div class="dline"><span class="dlab">' + ic("flame", "dk") + 'Gegessen <b class="dbig">' + nf(sum.kcal) + '</b> kcal</span></div><p class="small muted">Für dein Kalorienziel trag unter „Körper“ dein Gewicht und deine Angaben ein.</p></div>';
     var mcol = function (k, lab, v, goal, warnOver) { return '<div class="mcol"><span class="mlab"><span class="mdt ' + k + '"></span>' + lab + '</span><span class="mval' + (goal && warnOver && v > goal * 1.05 ? " fover" : "") + '"><b>' + nf(v) + "</b>" + (goal ? " / " + nf(goal) : "") + " g</span></div>"; };
     /* Legende: „offen“ steht direkt neben Protein (seit v73), wie im Balken. */
-    var mOpen = function (k, kk, over) { return '<div class="mcol"><span class="mlab"><span class="mdt ' + k + (over ? " gov" : "") + '"></span>offen</span><span class="mval">≈ <b>' + nf(Math.round(kk / 10) * 10) + "</b> kcal</span></div>"; };
-    top += '<div class="mgrid' + (gseg && fseg ? " m5" : gseg || fseg ? " m4" : "") + '">' + mcol("p", "Protein", sum.p, pg, false) +
-      (gseg ? '<div class="mcol"><span class="mlab"><span class="mdt pg' + (sum.kcal + gk > kc ? " gov" : "") + '"></span>offen</span><span class="mval">≈ <b>' + nf(Math.round(gk / 10) * 10) + "</b> kcal</span></div>" : "") +
-      mcol("f", "Fett", sum.f, mc ? mc.f : 0, true) + (fseg ? mOpen("fg", gkf, fseg.indexOf(" gov") >= 0) : "") + mcol("c", "Kohlenh.", sum.c, mc ? mc.c : 0, true) + "</div>";
+    /* v311: „offen“ steht als kleine Zeile unter dem jeweiligen Makro (drei Spalten statt bis zu sechs) */
+    var mOpen = function (k, kk, over) { return '<span class="mopen"><span class="mdt ' + k + (over ? " gov" : "") + '"></span>≈ ' + nf(Math.round(kk / 10) * 10) + " kcal offen</span>"; };
+    var mcol2 = function (k, lab, v, goal, warnOver, op) { return mcol(k, lab, v, goal, warnOver).replace(/<\/div>$/, (op || "") + "</div>"); };
+    top += '<div class="mgrid">' + mcol2("p", "Protein", sum.p, pg, false, gseg ? mOpen("pg", gk, sum.kcal + gk > kc) : "") +
+      mcol2("f", "Fett", sum.f, mc ? mc.f : 0, true, OPN.f ? mOpen("fg", OPN.f[0], OPN.f[1]) : "") + mcol2("c", "Kohlenh.", sum.c, mc ? mc.c : 0, true, OPN.c ? mOpen("cg", OPN.c[0], OPN.c[1]) : "") + "</div>";
     if (sum.nofc) top += '<p class="small muted">' + sum.nofc + (sum.nofc === 1 ? " Eintrag" : " Einträge") + " ohne Fett- und KH-Werte, im Balken grau.</p>";
     top += (stats || "") + "</div>";
     var h = top, past = nDay() !== t;
