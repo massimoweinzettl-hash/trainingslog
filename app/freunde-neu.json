@@ -177,6 +177,31 @@
           "text": "Dazu Darstellungs- und Komfortverbesserungen."
         }
       ]
+    },
+    {
+      "v": 318,
+      "punkte": [
+        {
+          "tab": "home",
+          "text": "Ernährung übersichtlicher: Koffein, Trinken und Kalorien stehen in eigenen Kästen. Der Kalorienbalken zeigt blass, was bei Eiweiß, Fett und Kohlenhydraten noch offen ist, und das Defizit richtet sich nach dem, was du heute schon gegessen hast."
+        },
+        {
+          "tab": "home",
+          "text": "Genauere Kalorienziele: Nach etwa zwei Wochen mit Gewicht und Essen rechnet die App mit deinem gemessenen Verbrauch statt mit einer Schätzung – die erste Woche einer Diät (vor allem Wasser) zählt dabei nicht mit."
+        },
+        {
+          "tab": "body",
+          "text": "Gewichtsdiagramm neu gestaltet: höher, Skala für jedes Kilo, gestrichelte Prognose für die nächsten 7 Tage und Vorschau bis zu deinem Ziel. Herausgezoomt siehst du den Schnitt Woche für Woche."
+        },
+        {
+          "tab": "train",
+          "text": "Kalender: Ein entferntes Training bleibt jetzt auch in Woche und Tag entfernt, „Heute“ springt zurück zum aktuellen Tag."
+        },
+        {
+          "tab": "home",
+          "text": "Dazu weitere Darstellungs- und Komfortverbesserungen."
+        }
+      ]
     }
   ]
 }

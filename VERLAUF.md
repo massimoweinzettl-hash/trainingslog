@@ -345,3 +345,4 @@ Repo ist öffentlich: hier nur technische Entscheidungen, keine persönlichen Da
 - v316: Fehler aus v315 behoben – Gewichtsskala nahm den Korridor bis zum Vorschau-Ende (`x1`, bis zum Ziel) auf und wurde gestaucht; jetzt nur bis `xr` = höchstens heute + 10 Tage.
 - v317 (Wunsch des Nutzers, nach Vorschau 250/320/380): Gewichtsdiagramm in der normalen Ansicht 320 statt 250 px hoch (`H = o.h || 320` in `weightCorridor`; Vollbild unverändert über `o.h`).
 - v318 (Wunsch des Nutzers): Gewichtsskala – Schrittweite der Beschriftung nach Platz (`pxk` = px je kg, kleinste Stufe aus 1/2/2,5/5/10/20 kg mit ≥ 22 px Abstand), bei 320 px meist jedes Kilo; Rasterlinien weiter bei halber Schrittweite (0,5 kg).
+- Freunde-Version auf v318 (Ansage des Nutzers): Block v318 in `app/freunde-neu.json` (Ernährung-Kästen/„offen“/Defizit, gemessener Verbrauch ohne Wasserwoche, Gewichtsdiagramm neu, Kalender-Fehler), `"trainingslog-port302-"` in `STORE` von `app/freunde-build.py`.

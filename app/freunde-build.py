@@ -41,6 +41,7 @@ STORE = {
     '"trainingslog-mzopen"',  # v260: auf-/zugeklappte Mahlzeiten
     '"trainingslog-meas-"',   # v204: Hinweis „Verbrauch jetzt gemessen“ (je Profil)
     '"trainingslog-bell-"',   # v226: ausgeblendete Nachrichten der Glocke (je Profil)
+    '"trainingslog-port302-"',  # v302: einmalige Umstellung der Standardportionen (je Profil)
 }
 # Texte, die bleiben müssen (Dateiformate und Dateinamen).
 KEEP = {

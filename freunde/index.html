@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Freunde-Version: eingefrorener Stand v296, erzeugt von app/freunde-build.py – nicht von Hand ändern. -->
+<!-- Freunde-Version: eingefrorener Stand v318, erzeugt von app/freunde-build.py – nicht von Hand ändern. -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -32,7 +32,7 @@ html { -webkit-text-size-adjust: 100% }
   --accent: #2447d6; --accent-ink: #ffffff; --accent-soft: #e4e9fb;
   --good: #17754a; --good-soft: #dff3e8; --nut-s: 82%; --nut-l: 44%; --nut-tl: 32%; --nut-lk: 1; --warn: #8a5a00; --warn-soft: #f8ecd0; --bad: #b3261e; --dot: #e0a000; --scrim: rgba(21, 26, 34, .5);
   --c1: #2447d6; --c2: #b4530a; --c3: #17754a; --c4: #8b3fc7; --c5: #b3265c; --c6: #0b7285; --c-ink: #ffffff;
-  --ph-cut: #ff6b00; --ph-bulk: #40c057; --band-op: .24; --pr: #e8590c; --m-f: #f2a900; --m-c: #00c99a; --ph-maint: #868e96;
+  --goal-g: #2f9e5f; /* v301: Ziellinie Gewicht, wird im Diagramm mit --ink gedämpft */ --ph-cut: #ff6b00; --ph-bulk: #40c057; --band-op: .24; --pr: #e8590c; --m-f: #f2a900; --m-c: #00c99a; --ph-maint: #868e96;
   --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -105,7 +105,7 @@ button:disabled { opacity: .4; cursor: default }
 .legend span { display: inline-flex; align-items: center; gap: 6px }
 .calhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px } .calt { display: flex; align-items: baseline; gap: 8px } .calt b { font-size: 18px }
 .calnb { width: 34px; height: 34px; padding: 0; font-size: 20px; flex: none }
-.calhead .calt { flex: 1 1 auto; min-width: 0; flex-direction: column; align-items: center; gap: 0; text-align: center } .calhead .calt b { font-size: 16px; white-space: nowrap } .calhead .calt .small { font-size: 12px; line-height: 1.2 }
+.calhead .calt { flex: 1 1 auto; min-width: 0; flex-direction: column; align-items: center; gap: 0; text-align: center } .calhead .calt b { font-size: 16px; white-space: nowrap } .calhead .calt .small { font-size: 12px; line-height: 1.2 } .calhead .caltd { display: inline; padding: 0; font-size: 12px; font-weight: 600 }
 .calseg { display: flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden } .calseg button { border: 0; border-radius: 0; padding: 6px 7px; font-size: 12px; background: none; color: var(--muted); min-height: 32px }
 .calseg button + button { border-left: 1px solid var(--line) } .calseg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600 }
 .calweek { display: flex; flex-direction: column; gap: 4px }
@@ -289,6 +289,7 @@ body.cardioonly .tabs button[data-tab="plan"] { display: none }
 .pill.ft { background: #7c3aed; color: #fff } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.ft { background: #b18cff; color: #160a33 } } :root[data-theme="dark"] .pill.ft, [data-look] .pill.ft { background: #b18cff; color: #160a33 }
 .pill.cdp { background: color-mix(in srgb, var(--c6) 22%, transparent); color: var(--c6) }
 .drow { display: flex; flex-direction: column; gap: 7px }
+.fsec { display: flex; flex-direction: column; gap: 10px; padding: 10px 6px; margin-inline: -6px; border-radius: 10px; min-width: 0 } .foodblk > .cafl { margin-inline: -6px } .fs-w { background: color-mix(in srgb, #2f7fc6 9%, var(--surface)) } .fs-k { background: color-mix(in srgb, var(--pr) 7%, var(--surface)) } .fsec .wline { border-bottom: none; padding: 0 } .fsec > :empty { display: none } /* v308 */
 .dline { display: flex; justify-content: space-between; align-items: center; gap: 8px }
 .dlab { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 16px; white-space: nowrap }
 .dbig { font: 700 28px/1 var(--display); font-variant-numeric: tabular-nums }
@@ -299,7 +300,8 @@ body.cardioonly .tabs button[data-tab="plan"] { display: none }
 .dtrack.sgs.over { box-shadow: 0 0 0 2px var(--warn) }
 .sg { height: 100%; border-right: 2px solid var(--surface) } .sg:last-child { border-right: 0 }
 .sg.p, .mdt.p { background: var(--pr) } .sg.f, .mdt.f { background: var(--m-f) } .sg.c, .mdt.c { background: var(--m-c) } .sg.x { background: var(--muted); opacity: .45 }
-.sg.pg, .mdt.pg { background: var(--pr); opacity: var(--pg-op) } .sg.pg.gov, .mdt.pg.gov { background: var(--bad) } .sg.p.pj { border-right: 0 }
+.sg.pg, .mdt.pg { background: var(--pr); opacity: var(--pg-op) } .sg.pg.gov, .mdt.pg.gov { background: var(--bad) } .sg.p.pj, .sg.f.pj, .sg.c.pj { border-right: 0 } .sg.fg, .mdt.fg { background: var(--m-f); opacity: var(--pg-op) } .sg.cg, .mdt.cg { background: var(--m-c); opacity: var(--pg-op) } .sg.fg.gov, .mdt.fg.gov, .sg.cg.gov, .mdt.cg.gov { background: var(--bad) } .mopen { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; margin-top: 1px } .mopen .mdt { width: 7px; height: 7px } /* v310/v311 */
+.foodblk .mgrid.m5 { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 4px } .foodblk .mgrid.m5 .mval b { font-size: 15px } .foodblk .mgrid.m5 .mval, .foodblk .mgrid.m5 .mlab { font-size: 12.5px; white-space: nowrap }
 .foodblk .mgrid.m4 { grid-template-columns: auto auto auto auto; justify-content: space-between; gap: 6px } .foodblk .mgrid.m4 .mval b { font-size: 17px } .foodblk .mgrid.m4 .mval { font-size: 14px }
 .mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-variant-numeric: tabular-nums }
 .mcol { display: flex; flex-direction: column; gap: 1px; min-width: 0 }
@@ -371,7 +373,7 @@ input[type="date"] { -webkit-appearance: none; appearance: none; display: block;
 input[type="date"]::-webkit-date-and-time-value { text-align: left }
 .bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
 .bgrid .full { grid-column: 1 / -1 }
-.hbox .hrow { margin-top: 12px }
+.hbox .hrow { margin-top: 12px } #wcorr .hbox .hrow { margin-top: 0 }
 .hbox .hmsg { margin: 8px 0 0 }
 .hbox textarea { margin-top: 8px }
 .hbox .row + .tip, .hbox .hmsg + .tip, .hbox .row + .row { margin-top: 8px }
@@ -433,15 +435,19 @@ button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } butto
 .chart .pt { fill: var(--surface); stroke: var(--accent); stroke-width: 2 }
 .chart .end { fill: var(--accent) }
 /* v292 (Vorlage des Nutzers „Variante B“): Gewichtsdiagramm als eigene Fläche. Farben aus vorhandenen Tokens gemischt → passt sich Hell/Dunkel und den Designs an. Nur .wchart. */
-.wchart { --wc-edge: color-mix(in srgb, var(--accent) 12%, transparent); --wc-grid: color-mix(in srgb, var(--accent) 11%, transparent); background: color-mix(in srgb, var(--accent) 3%, var(--surface)); border: 1px solid var(--wc-edge); border-radius: 16px; padding: 6px 0 } /* v293: ohne Schatten, Rand blasser (Nutzer: dezenter) */
+.wchart, .wleg { --s3: var(--s5); /* v306 (Wunsch des Nutzers): KFA im Gewichtsdiagramm pink statt lila (Lila lag zu nah an den Blautönen) */ --wc-edge: color-mix(in srgb, var(--accent) 12%, transparent); --wc-grid: color-mix(in srgb, var(--accent) 11%, transparent); --wc-meas: color-mix(in srgb, var(--accent) 45%, var(--surface)); --wc-goal: color-mix(in srgb, var(--goal-g) 78%, var(--ink)) }
+.wchart { padding: 2px 0 } /* v301 (Auftrag des Nutzers): ohne eigene Fläche und Rahmen, Diagramm liegt direkt im Kasten */
 #wcorr .wchart { margin-inline: -6px } .wfull .wchart { box-shadow: none }
 .wchart .grid, .wchart line.grid { stroke: var(--wc-grid) } .wchart .vday { stroke: var(--wc-grid); opacity: 1 }
 .wchart .todaycol { fill: var(--accent); opacity: .08 }
-.wchart .wavg { stroke-width: 4.5 } .wchart .ln.lnday { stroke-width: 2; opacity: .5 }
-.wchart .pt, .wchart .pt.ptday { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; opacity: 1 } .wchart .end { fill: var(--accent); stroke: var(--surface); stroke-width: 2 }
-.wchart .wlabg rect { fill: var(--surface); fill-opacity: .94; stroke: var(--wc-edge); stroke-width: 1 } .wchart .wlab { fill: var(--ink); stroke: none; font-size: 11.5px; letter-spacing: -.2px; font-weight: 700; paint-order: normal }
-.wchart .kfa { stroke-width: 1.6; opacity: .85 }
-.wchart .kfalabg rect { fill: color-mix(in srgb, var(--s3) 12%, var(--surface)); stroke: color-mix(in srgb, var(--s3) 30%, transparent); stroke-width: 1 } .wchart .kfalab { stroke: none; font-size: 11.5px; font-weight: 700 }
+.chart.wchart .wavg { stroke-width: 2 } /* v304 (Wunsch des Nutzers): 2 px statt 4,5 */ .chart.wchart .ln, .chart.wchart .ln.lnday { stroke: var(--wc-meas); stroke-width: 1.5; opacity: 1 }
+.chart.wchart .pt, .chart.wchart .pt.ptday { fill: var(--surface); stroke: var(--wc-meas); stroke-width: 1.5; opacity: 1 } .wchart .end { fill: var(--accent); stroke: var(--surface); stroke-width: 2 }
+.chart.wchart text.wlab { fill: var(--ink); stroke: var(--surface); stroke-width: 2.5px; paint-order: stroke; stroke-linejoin: round; font-size: 11.5px; letter-spacing: -.2px; font-weight: 700 } /* v301: ohne Kapsel, nur schmale Kontur in Hintergrundfarbe für Lesbarkeit über Linien */
+.chart.wchart .kfa { stroke-width: 2; opacity: .9 } .chart.wchart .kfapt { fill: var(--s3) }
+.chart.wchart .cband { opacity: calc(var(--band-op) * .55) } .chart.wchart .cline { stroke-width: 1; stroke-dasharray: 4 4; opacity: .55 } /* v301: Prognose dezent im Hintergrund */
+.chart.wchart .goalline { stroke: var(--wc-goal); stroke-width: 1.6; stroke-dasharray: 6 4; stroke-linecap: butt } .chart.wchart text.glg { fill: var(--wc-goal) } /* v301: Ziel gedeckt grün */
+.wchart .yunit { fill: var(--muted); font-size: 10px; font-weight: 600 } .wchart .yax2 .yunit { fill: var(--s3) }
+.chart.wchart text.kfalab { stroke-width: 2.5px; font-size: 11.5px; font-weight: 700 }
 .wchart .tcap rect { stroke-width: 1 } .wchart .tcap text { font-size: 10.5px; font-weight: 600 } .wchart .tico path { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
 .wchart .tcap.t-good rect { fill: color-mix(in srgb, var(--good) 5%, var(--surface)); stroke: color-mix(in srgb, var(--good) 22%, transparent) } .wchart .tcap.t-good text { fill: var(--good) } .wchart .tcap.t-good .tico path { stroke: var(--good) }
 .wchart .tcap.t-warn rect { fill: color-mix(in srgb, var(--warn) 5%, var(--surface)); stroke: color-mix(in srgb, var(--warn) 22%, transparent) } .wchart .tcap.t-warn text { fill: var(--warn) } .wchart .tcap.t-warn .tico path { stroke: var(--warn) }
@@ -505,7 +511,10 @@ button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } butto
 .wchart .yax2 { flex: none; width: 27px; height: auto } .wchart .yax2 text { fill: var(--s3); font-size: 11px }
 .chart .kfa { fill: none; stroke: var(--s3); stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; stroke-linecap: round } .chart .kfapt { fill: var(--s3) }
 .chart text.kfalab { fill: var(--s3); font-size: 11px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round }
-.wleg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px } .wleg .lgw, .wleg .lgf { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid var(--accent) } .wleg .lgf { border-top: 2px dashed var(--s3); margin-left: 8px } .wleg .lga { display: inline-block; width: 16px; height: 0; border-top: 3.5px solid var(--accent) } .wleg .lgd { opacity: .45; border-top-width: 1.5px; margin-left: 8px }
+.wleg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 4px; color: var(--muted); font-size: 12px } /* v301: Legende über dem Diagramm, ohne Kapseln */
+.wleg { min-height: 24px } .wleg.wlsel { display: block; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .wleg .lgi { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); white-space: nowrap } .wleg .lgi + .lgi { margin-left: 6px } .wleg .lgs { width: 18px; height: 10px; flex: none; overflow: visible }
+.wleg .lgs-a { stroke: var(--accent); stroke-width: 2; stroke-linecap: round } .wleg .lgs-w { stroke: var(--wc-meas); stroke-width: 1.5 } .wleg .lgs-wp { fill: var(--surface); stroke: var(--wc-meas); stroke-width: 1.5 }
+.wleg .lgs-f { stroke: var(--s3); stroke-width: 2; stroke-dasharray: 4 3 } .wleg .lgs-fp { fill: var(--s3) }
 .wscroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin }
 .wscroll svg { width: auto; height: auto; max-width: none; display: block }
 .chart .vday { stroke: var(--line); stroke-width: 1; opacity: .7 }
@@ -518,7 +527,7 @@ html.wfon, html.wfon body { overflow: hidden }
 /* v290 (Wunsch des Nutzers): App nicht drehen. iPhone-App: Info.plist nur Hochformat. Web-App: Safari kann die Ausrichtung nicht sperren – im Querformat eines Handys deckt ein Hinweis die App ab (außer im Diagramm-Vollbild). */
 #rotnote { display: none }
 @media (orientation: landscape) and (max-height: 520px) { html:not(.wfon):not(.natv) #rotnote { display: flex; position: fixed; inset: 0; z-index: 200; background: var(--bg); color: var(--ink); align-items: center; justify-content: center; flex-direction: column; gap: 10px; font-weight: 650; text-align: center; padding: 20px } html:not(.wfon):not(.natv) #rotnote svg { opacity: .8 } }
-.chart .vday.mon { opacity: 1; stroke-width: 1.5 }
+.chart .vday.mon { opacity: 1; stroke-width: 1.5 } .chart .wkpt { fill: var(--surface); stroke: var(--accent); stroke-width: 2 } .chart .wfc { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 4; opacity: .75 } .chart .wfcpt { stroke-dasharray: 2 2 } .chart.wchart text.wklab { fill: var(--accent) } /* v309 */
 .chart .goalline { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round }
 .chart text.glab { fill: var(--ink); font-weight: 700; font-size: 11px }
 .fbadge { display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 600 11px var(--body); letter-spacing: .02em; vertical-align: middle; white-space: nowrap }
@@ -1129,7 +1138,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 296; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 318; window.TL_VER = APP_VERSION;
   var CHANGES = [ /* Freunde-Version: kurze Liste aus app/freunde-neu.json */
     { v: 127, tab: "home", text: "Willkommen! Das ist deine eigene Version des Trainingslogs. Deine Daten bleiben nur auf deinem Gerät – denk ab und zu an ein Backup unter Daten → Sicherung." },
     { v: 159, tab: "home", text: "Neue Einstellungen hinter dem Zahnrad oben rechts: Hell/Dunkel, Farbenblind-Modus und mehr. Wer nur sein Essen erfassen will, wählt dort unter Training „Gar nicht, nur Ernährung“ – dann verschwinden Training und Plan." },
@@ -1163,7 +1172,12 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     { v: 284, tab: "data", text: "Das Eingabefeld unter Ernährung ist nach dem Eintragen wieder leer, damit nichts versehentlich doppelt eingetragen wird. Die Reiterleiste zittert beim Scrollen nicht mehr. Dazu viele kleine Verbesserungen." },
     { v: 296, tab: "body", text: "Gewichtsverlauf neu: kräftige Linie zeigt den 7-Tage-Schnitt, Pfeil zeigt die Veränderung zur Vorwoche; mit zwei Fingern zoomen." },
     { v: 296, tab: "train", text: "Fehlerbehebungen: Trainingstage gehen beim Wechsel der Trainingsart nicht mehr verloren, ein eingeplantes Training bleibt im Kalender sicher stehen." },
-    { v: 296, tab: "home", text: "Dazu Darstellungs- und Komfortverbesserungen." }
+    { v: 296, tab: "home", text: "Dazu Darstellungs- und Komfortverbesserungen." },
+    { v: 318, tab: "home", text: "Ernährung übersichtlicher: Koffein, Trinken und Kalorien stehen in eigenen Kästen. Der Kalorienbalken zeigt blass, was bei Eiweiß, Fett und Kohlenhydraten noch offen ist, und das Defizit richtet sich nach dem, was du heute schon gegessen hast." },
+    { v: 318, tab: "home", text: "Genauere Kalorienziele: Nach etwa zwei Wochen mit Gewicht und Essen rechnet die App mit deinem gemessenen Verbrauch statt mit einer Schätzung – die erste Woche einer Diät (vor allem Wasser) zählt dabei nicht mit." },
+    { v: 318, tab: "body", text: "Gewichtsdiagramm neu gestaltet: höher, Skala für jedes Kilo, gestrichelte Prognose für die nächsten 7 Tage und Vorschau bis zu deinem Ziel. Herausgezoomt siehst du den Schnitt Woche für Woche." },
+    { v: 318, tab: "train", text: "Kalender: Ein entferntes Training bleibt jetzt auch in Woche und Tag entfernt, „Heute“ springt zurück zum aktuellen Tag." },
+    { v: 318, tab: "home", text: "Dazu weitere Darstellungs- und Komfortverbesserungen." }
   ];
   CHANGES.sort(function (a, b) { return a.v - b.v; }); /* v104: Reihenfolge im Code egal – „Was ist neu?“ zeigt immer die neueste Version oben */
   var TABNAME = { home: "Ernährung", train: "Training", prog: "Fortschritt", body: "Körper", plan: "Plan", data: "Daten" };
@@ -1497,7 +1511,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       else if (d.data.kind === "cardio") cd[d.id] = d.data;
     });
     S.workouts = w; S.body = b; S.food = fo; S.nutri = nu; S.cardio = cd; GHOST = null; S.nutFixed = 0;
-    if (S.food && S.food.v !== 5) foodMigrate(); if (S.food) { suppFix(); cupFix(); mpTplFix(); } S.phases = ph; S.person = pe; S.sched = sc; S.macro = mo; S.hide = hc;
+    if (S.food && S.food.v !== 5) foodMigrate(); if (S.food) { suppFix(); portFix(); cupFix(); mpTplFix(); } S.phases = ph; S.person = pe; S.sched = sc; S.macro = mo; S.hide = hc;
     if (!planTimer) { S.plan = plan; if (S.plan) { favMigrate(); syncLib(); m58Check(); } }
   }
   function localApply(id, data) {
@@ -1929,7 +1943,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
      (Start: alle 30 min, Rückkehr in die App: alle 5 min), erscheint der Hinweis #upd in der Mitte (seit v85). */
   /* Seit v100 (Fable-Prüfung): Update leert den Cache nicht mehr (sonst fehlten offline zxing/Körperkarte), sondern legt die neue
      index.html vorher in den Cache. Ohne Netz kein Neuladen, damit keine leere Seite entsteht. SWC muss zu CACHE in sw.js passen. */
-  var SWC = "tlfreunde-v296", SWF = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./inter.woff2", "./space-grotesk.woff2", "./zxing.min.js", "./koerperkarte.png", "./koerperkarte-licht.jpg", "./maskottchen/quark-home.png", "./maskottchen/quark-train.png", "./maskottchen/quark-prog.png", "./maskottchen/quark-body.png", "./maskottchen/quark-plan.png", "./maskottchen/quark-nacht-home.png", "./maskottchen/quark-nacht-train.png", "./maskottchen/quark-nacht-prog.png", "./maskottchen/quark-nacht-body.png", "./maskottchen/quark-nacht-plan.png", "./maskottchen/quark-morgen-home.png", "./maskottchen/quark-morgen-train.png", "./maskottchen/quark-morgen-prog.png", "./maskottchen/quark-morgen-body.png", "./maskottchen/quark-morgen-plan.png", "./maskottchen/quark-mittag-home.png", "./maskottchen/quark-mittag-train.png", "./maskottchen/quark-mittag-prog.png", "./maskottchen/quark-mittag-body.png", "./maskottchen/quark-mittag-plan.png", "./maskottchen/quark-kaffee-home.png", "./maskottchen/quark-kaffee-train.png", "./maskottchen/quark-kaffee-prog.png", "./maskottchen/quark-kaffee-body.png", "./maskottchen/quark-kaffee-plan.png", "./vorrat/schrank.png", "./vorrat/quark.png", "./vorrat/flocken.png", "./vorrat/reis.png", "./vorrat/nudeln.png", "./vorrat/whey.png", "./vorrat/fischdose.png", "./vorrat/erdnuss.png", "./vorrat/oel.png", "./vorrat/obstkorb.png", "./vorrat/eier.png", "./vorrat/becher.png", "./vorrat/beeren.png", "./vorrat/karton.png", "./vorrat/kapseldose.png", "./vorrat/beutel.png", "./vorrat/tropfen.png", "./vorrat/schachtel.png", "./vorrat/riegelbox.png", "./vorrat/riegel.png"];
+  var SWC = "tlfreunde-v318", SWF = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./inter.woff2", "./space-grotesk.woff2", "./zxing.min.js", "./koerperkarte.png", "./koerperkarte-licht.jpg", "./maskottchen/quark-home.png", "./maskottchen/quark-train.png", "./maskottchen/quark-prog.png", "./maskottchen/quark-body.png", "./maskottchen/quark-plan.png", "./maskottchen/quark-nacht-home.png", "./maskottchen/quark-nacht-train.png", "./maskottchen/quark-nacht-prog.png", "./maskottchen/quark-nacht-body.png", "./maskottchen/quark-nacht-plan.png", "./maskottchen/quark-morgen-home.png", "./maskottchen/quark-morgen-train.png", "./maskottchen/quark-morgen-prog.png", "./maskottchen/quark-morgen-body.png", "./maskottchen/quark-morgen-plan.png", "./maskottchen/quark-mittag-home.png", "./maskottchen/quark-mittag-train.png", "./maskottchen/quark-mittag-prog.png", "./maskottchen/quark-mittag-body.png", "./maskottchen/quark-mittag-plan.png", "./maskottchen/quark-kaffee-home.png", "./maskottchen/quark-kaffee-train.png", "./maskottchen/quark-kaffee-prog.png", "./maskottchen/quark-kaffee-body.png", "./maskottchen/quark-kaffee-plan.png", "./vorrat/schrank.png", "./vorrat/quark.png", "./vorrat/flocken.png", "./vorrat/reis.png", "./vorrat/nudeln.png", "./vorrat/whey.png", "./vorrat/fischdose.png", "./vorrat/erdnuss.png", "./vorrat/oel.png", "./vorrat/obstkorb.png", "./vorrat/eier.png", "./vorrat/becher.png", "./vorrat/beeren.png", "./vorrat/karton.png", "./vorrat/kapseldose.png", "./vorrat/beutel.png", "./vorrat/tropfen.png", "./vorrat/schachtel.png", "./vorrat/riegelbox.png", "./vorrat/riegel.png"];
   function cacheHeal() { /* fehlende Offline-Dateien nachladen (z. B. nach altem Update mit Cache-Leeren) */
     if (!window.caches || navigator.onLine === false || location.protocol === "file:" || !("serviceWorker" in navigator)) return;
     caches.open(SWC).then(function (c) { SWF.forEach(function (f) { c.match(f, { ignoreSearch: true }).then(function (h) { if (!h) c.add(f).catch(function () {}); }); }); }).catch(function () {});
@@ -2288,7 +2302,8 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       var k = (nd.entries || []).reduce(function (a, e) { return a + (e.kcal || 0); }, 0);
       if (k >= bmr * 0.5) { sum += k; n++; }
     }
-    return days >= 14 && n >= 14 && n / days >= 0.7 ? { avg: sum / n, n: n, days: days } : null;
+    if (!(days >= 14 && n >= 14 && n / days >= 0.7)) return null;
+    return { avg: sum / n, n: n, days: days };
   }
   /* v204 (Wunsch des Nutzers): Wann rechnet die App mit dem gemessenen Verbrauch? Spiegelt die Bedingungen aus
      intakeLog/energy: Essen an ≥ 14 Tagen (≥ 70 % der Tage, je ≥ halber Grundumsatz) und Gewicht über ≥ 14 Tage mit ≥ 3 Messungen.
@@ -2296,7 +2311,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   function measProg(E, list) {
     if (!E || E.measured != null) return null;
     var t = today(), first = null; Object.keys(S.nutri).forEach(function (k) { var d = k.slice(2); if (!first || d < first) first = d; });
-    var from = addDays(t, -28); if (first && first > from) from = first;
+    var from = addDays(t, -28); if (first && first > from) from = first; var tf1 = trendFrom(phaseAt(t)); if (tf1 && tf1 > from) from = tf1; /* v312 */
     var days = 0, n = 0;
     for (var d = from; d < t; d = addDays(d, 1)) { days++; var nd = S.nutri["n_" + d]; if (nd && (nd.entries || []).reduce(function (a, e) { return a + (e.kcal || 0); }, 0) >= E.bmr * 0.5) n++; }
     var ws = list.filter(function (x) { return x.weight != null && x.date >= from && x.date <= t; });
@@ -2311,7 +2326,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     try { seen = localStorage.getItem(key); } catch (e) {}
     if (!mp) {
       if (!seen) { seen = today(); try { localStorage.setItem(key, seen); } catch (e) {} }
-      return seen > addDays(today(), -3) ? '<p class="mline mok">✓ Verbrauch jetzt gemessen aus Gewicht und Essen' + ib("meas") + "</p>" + itx("meas", "Die App hat genug Daten: Aus deinem Gewichtsverlauf und dem, was du gegessen hast, berechnet sie deinen echten Verbrauch. Das ist meist genauer als die Formel. Der Wechsel geschieht gleitend: Nach 2 Wochen zählt der gemessene Wert zu einem Drittel, ab 4 Wochen ganz. Die Aufstellung siehst du am i neben „Verbrauch“.") : "";
+      return seen > addDays(today(), -3) ? '<p class="mline mok">✓ Verbrauch jetzt gemessen aus Gewicht und Essen' + ib("meas") + "</p>" + itx("meas", "Die App hat genug Daten: Aus deinem Gewichtsverlauf und dem, was du gegessen hast, berechnet sie deinen echten Verbrauch. Das ist meist genauer als die Formel – auch wenn du nicht alles einträgst, solange du es ungefähr gleich machst: Die Messung stellt sich auf deine Art einzutragen ein. Die Aufstellung siehst du am i neben „Verbrauch“.") : "";
     }
     if (seen) { try { localStorage.removeItem(key); } catch (e) {} }
     var how = "Bis dahin rechnet die App mit einer Formel (Grundumsatz × Alltag). Danach berechnet sie deinen echten Verbrauch aus Gewichtsverlauf und Essen – das ist meist genauer.<br><br>Stand: Essen an " + mp.n + " von 14 Tagen eingetragen (mindestens 70 % der Tage, je ein ganzer Tag), Gewicht über " + mp.span + " von 14 Tagen (" + mp.wn + (mp.wn === 1 ? " Messung" : " Messungen") + ", mindestens 3).";
@@ -2319,7 +2334,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     return '<p class="mline">Verbrauch geschätzt · gemessen ab ≈ ' + dfmt(mp.date) + ib("meas") + "</p>" + itx("meas", "Das Datum gilt, wenn du ab jetzt jeden Tag dein Essen einträgst und dich regelmäßig wiegst. " + how);
   }
   /* v286: Erklärung zum gleitenden Wechsel (nur solange der gemessene Wert noch nicht voll zählt). */
-  function mwTxt(E) { return E.mw < 1 ? ". Übergang: Der gemessene Wert zählt erst zu " + Math.round(E.mw * 100) + " %, der Rest kommt aus der Formel – nach 2 Wochen Gewichtsverlauf zu einem Drittel, ab 4 Wochen ganz. So verfälscht der Wasserverlust am Anfang einer Diät die Rechnung weniger. Ergebnis: " + kc(E.maint) : ""; }
+  function mwTxt(E) { return E.mw < 1 ? ". Übergang: Der gemessene Wert zählt erst zu " + Math.round(E.mw * 100) + " %, der Rest kommt aus der Formel – ab 4 Wochen ganz. Ergebnis: " + kc(E.maint) : ""; }
   function energy(list) {
     var P = S.person, w = null; list.forEach(function (x) { if (x.weight != null) w = x.weight; });
     if (!P || w == null || !P.sex || !isN(P.year) || !isN(P.height) || !isN(P.act)) return null; /* v100: unvollständige Angaben (Einrichtung übersprungen) → keine Rechnung statt NaN */
@@ -2328,7 +2343,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var bmr = kf ? 370 + 21.6 * w * (1 - kf.v / 100) : mif, formula = bmr * P.act;
     /* Erhaltung aus dem Verlauf: bevorzugt aus den eingetragenen Mahlzeiten der letzten bis zu 28 Tage, sonst aus der festen Angabe. */
     var lf = null, first = null; Object.keys(S.nutri).forEach(function (k) { var d = k.slice(2); if (!first || d < first) first = d; });
-    if (first) { var from0 = addDays(today(), -28); if (first > from0) from0 = first; lf = intakeLog(from0, bmr); if (lf) lf.from = from0; }
+    /* v312 (Wunsch des Nutzers): Messung erst nach der Wasserwoche am Anfang einer Phase (trendFrom, wie beim Gewichtstrend) – Essen und Gewicht im selben Zeitraum. */
+    var tf0 = trendFrom(phaseAt(today()));
+    if (first) { var from0 = addDays(today(), -28); if (first > from0) from0 = first; if (tf0 && tf0 > from0) from0 = tf0; lf = intakeLog(from0, bmr); if (lf) lf.from = from0; }
     var tr = null, src = null, kin = null;
     if (lf) { tr = trendOf(list, lf.from); kin = lf.avg; src = "log"; }
     /* v286 (Wunsch des Nutzers): Die feste Angabe „Aktuelle Kalorien“ gilt nur noch, solange es keine Essenseinträge gibt –
@@ -2338,9 +2355,12 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var measured = tr && tr.span >= 14 && tr.n >= 3 ? kin - tr.perWeek * 1100 : null;
     if (measured != null && (measured < bmr || measured > formula * 1.6)) measured = null;
     if (measured == null) src = null;
-    /* v286 (Wunsch des Nutzers): gleitender Wechsel von der Formel zum gemessenen Verbrauch. Anteil des gemessenen Werts
-       wächst mit der Länge des Gewichtsverlaufs: nach 14 Tagen 1/3, nach 28 Tagen ganz. Wasserverlust am Diätstart wiegt so weniger. */
-    var mw = measured != null ? Math.min(1, Math.max(0, (tr.span - 7) / 21)) : 0;
+    /* v286 → v314 (Wunsch des Nutzers, nach Simulation mit 1.000 Demo-Personen): Aus Essenseinträgen zählt die Messung voll, sobald sie
+       möglich ist (≥ 14 Tage, ≥ 70 % der Tage eingetragen, Wasserwoche am Phasenbeginn ausgeklammert). Die Messung lernt mit, wie jemand
+       einträgt (wer immer 20 % weglässt, bekommt ein passend niedrigeres Ziel); die Formel lag in der Simulation in jeder Gruppe weiter daneben.
+       v312 hatte nach Verlässlichkeit gewichtet – das holte gerade bei lückenhaften Eintragern die Formel nach vorn und war schlechter.
+       Nur bei der festen Angabe „Aktuelle Kalorien“ (ohne Einträge) bleibt der Wechsel nach Zeit. */
+    var mw = measured == null ? 0 : src === "log" && lf ? 1 : Math.min(1, Math.max(0, (tr.span - 7) / 21));
     var maint = measured != null ? formula + mw * (measured - formula) : formula, k = 11 * w; /* k: kcal pro Tag für 1 % Körpergewicht pro Woche */
     var range = { cut: [Math.max(bmr, maint - k), Math.max(bmr, maint - 0.5 * k)], bulk: [maint + 0.25 * k, maint + 0.5 * k] };
     var target = { maintain: maint, cut: range.cut[1], bulk: range.bulk[0] }, cols = {};
@@ -2403,7 +2423,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var sg = function (n) { n = Math.round(n); return (n < 0 ? "−" : "+") + Math.abs(n).toLocaleString("de-DE"); }, r = function (l, v, sum) { return '<span class="kst' + (sum ? " sum" : "") + '"><span>' + l + "</span><b>" + v + "</b></span>"; };
     var P = S.person || {}, tgt = E.target[di.type], bsrc = E.kf ? "aus Gewicht und " + fmt(E.kf.v) + " % Körperfett" + (E.kf.src === "scale" ? " (Waage)" : E.kf.src === "tape" ? " (Maßband)" : " (Körperbau)") : "aus Gewicht, Größe, Alter, Geschlecht";
     var h = '<span class="ksteps">' + r("Grundumsatz <i>" + bsrc + "</i>", kc(E.bmr)) +
-      r("Alltag und Training <i>" + (E.measured != null ? (E.mw < 1 ? "zu " + Math.round(E.mw * 100) + " % gemessen (" + kc(E.measured) + "), Rest Formel (" + kc(E.formula) + ")" : "gemessen aus Gewichtsverlauf und Essen") : "Faktor " + fmt(Math.round(P.act * 100) / 100) + ", geschätzt") + "</i>", sg(E.maint - E.bmr)) + r("Erhaltung", kc(E.maint), 1);
+      r("Alltag und Training <i>" + (E.measured != null ? (E.mw < 1 ? "zu " + Math.round(E.mw * 100) + " % gemessen (" + kc(E.measured) + "), Rest Formel (" + kc(E.formula) + ")" : "gemessen aus Gewichtsverlauf und Essen") + (E.log && E.src === "log" ? " · Essen an " + E.log.n + " von " + E.log.days + " Tagen" : "") : "Faktor " + fmt(Math.round(P.act * 100) / 100) + ", geschätzt") + "</i>", sg(E.maint - E.bmr)) + r("Erhaltung", kc(E.maint), 1);
     if (di.type !== "maintain") h += r(PH[di.type] + " <i>" + (di.type === "cut" ? "0,5 % Abnahme pro Woche" : "0,25 % Zunahme pro Woche") + "</i>", sg(tgt - E.maint)) + r("Ziel im Wochenschnitt", kc(tgt), 1);
     var ro = di.ramp ? di.ramp.off : 0;
     if (di.ramp) h += r("Übergang vom " + PH[di.ramp.prev] + " <i>Tag " + di.ramp.n + " von " + di.ramp.days + ", volles Ziel ab " + dfmt(di.ramp.end) + "</i>", sg(ro));
@@ -2457,7 +2477,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   }
   function personForm() {
     var P = S.person || {}, opt = function (v, l, cur) { return '<option value="' + v + '"' + (String(cur) === String(v) ? " selected" : "") + ">" + l + "</option>"; };
-    return '<div class="block"><h2>Angaben für die Kalorienempfehlung' + ib("pe") + "</h2>" + itx("pe", "Daraus berechnet der Tracker Grundumsatz, Erhaltungskalorien und Makros. Trägst du dein Essen ein (an mindestens 70 % der Tage), leitet er nach zwei Wochen deinen Erhaltungsbedarf aus Gewichtsverlauf und Essenseinträgen ab; sonst aus der festen Kalorienangabe. Die Zahl deiner Trainingstage geht in den Verbrauch ein. Mehr Kalorien gibt es an Tagen mit eingetragenem oder eingeplantem Training.") + '<div class="row">' +
+    return '<div class="block"><h2>Angaben für die Kalorienempfehlung' + ib("pe") + "</h2>" + itx("pe", "Daraus berechnet der Tracker Grundumsatz, Erhaltungskalorien und Makros. Trägst du dein Essen ein (an mindestens 70 % der Tage), leitet er nach zwei Wochen deinen Erhaltungsbedarf aus Gewichtsverlauf und Essenseinträgen ab (am Anfang einer Diät erst ab der zweiten Woche, die erste ist vor allem Wasser). Die Messung stellt sich auf deine Art einzutragen ein – wer immer etwas weglässt, bekommt ein entsprechend niedrigeres Ziel. Ohne Einträge gilt die feste Kalorienangabe. Die Zahl deiner Trainingstage geht in den Verbrauch ein. Mehr Kalorien gibt es an Tagen mit eingetragenem oder eingeplantem Training.") + '<div class="row">' +
       '<label style="flex:1 1 130px">Geschlecht<select id="pe-sex">' + opt("", "Bitte wählen", P.sex || "") + opt("m", "Männlich", P.sex) + opt("w", "Weiblich", P.sex) + "</select></label>" +
       '<label style="flex:1 1 110px">Geburtsjahr' + selWheel('id="pe-year"', YEARS(), P.year || "", String, "Bitte wählen") + "</label>" +
       '<label style="flex:1 1 110px">Größe (cm)' + selWheel('id="pe-height"', rng(130, 220, 1), P.height || "", null, "Bitte wählen") + "</label>" +
@@ -2603,6 +2623,18 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var r1 = function (v) { return fmt(Math.round(v * 10) / 10); }, dd = wd.dd;
     return '<p class="small">Ø letzte 7 Tage <b>' + r1(a) + " kg</b>" + (b != null ? " · 7 Tage davor " + r1(b) + " kg (" + (dd > 0 ? "+" : dd < 0 ? "−" : "±") + fmt(Math.abs(dd)) + ")" : "") + "</p>";
   }
+  /* v313 (Wunsch des Nutzers): „Langsamer als die Faustregel“ nicht als Vorwurf, wenn man sein Ziel hält. Unterscheidet:
+     zuletzt (7 Tage) deutlich übers Ziel gegessen → das sagen; Verbrauch gemessen → die App hat sich verschätzt und das Ziel
+     angepasst; sonst → Ziel noch geschätzt (v314: hängt nur noch an der Messung, nicht an einer Verlässlichkeits-Gewichtung). */
+  function slowWhy(p, list, v) {
+    var E = energy(list); if (!E) return v;
+    var t = today(), ks = [];
+    for (var d = addDays(t, -7); d < t; d = addDays(d, 1)) { var nd = S.nutri["n_" + d]; var k = nd ? (nd.entries || []).reduce(function (a, e) { return a + (e.kcal || 0); }, 0) : 0; if (k >= E.bmr * 0.5) ks.push(k); }
+    var tg = E.target[p.type], av = ks.length >= 4 ? ks.reduce(function (a, b) { return a + b; }, 0) / ks.length : null, cut = p.type === "cut";
+    if (av != null && (cut ? av > tg * 1.05 : av < tg * 0.95)) return ["hold", "Langsamer als die Faustregel · zuletzt Ø " + kc(Math.abs(av - tg)) + " kcal " + (cut ? "über" : "unter") + " deinem Ziel"]; /* kc = global, ganze kcal */;
+    if (E.measured != null && E.mw >= 1) return ["hold", "Du hältst dein Ziel – dein Verbrauch ist " + (cut ? "kleiner" : "größer") + " als anfangs geschätzt. Die App hat dein Ziel angepasst."];
+    return ["hold", "Langsamer als die Faustregel · dein Ziel ist noch " + (E.measured == null ? "geschätzt, bis genug Einträge da sind" : "teils geschätzt")];
+  }
   function phaseStatus(list) {
     var t = today(), p = phaseAt(t), tr = trendOf(list, trendFrom(p)), lastW = null;
     list.forEach(function (x) { if (x.weight != null) lastW = x.weight; });
@@ -2615,6 +2647,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     else if (tr.span < 14) h += '<p class="small muted">Trend und Bewertung ab ' + dfmt(addDays(trendFrom(p), 14), 1) + " (zwei Wochen Daten" + (p.type !== "maintain" && !(p.ramp && rampOf(p, p.start)) ? " nach der ersten Woche" : "") + ").</p>"; /* v287: Trend über weniger als 14 Tage schwankt zu stark */
     else {
       var v = verdict(p.type, tr.pct);
+      if (v[1] === "Langsamer als die Faustregel" && p.type !== "maintain") v = slowWhy(p, list, v);
       h += "<p>Trend über " + Math.round(tr.span) + " Tage (" + tr.n + " Messungen): <b>" + sign(tr.perWeek) + " kg pro Woche</b> (" + sign(tr.pct) + " %)" + (p.type !== "maintain" && !(p.ramp && rampOf(p, p.start)) ? ib("trw1") : "") + '</p><span class="hint ' + v[0] + '">' + v[1] + "</span>" +
         (p.type !== "maintain" && !(p.ramp && rampOf(p, p.start)) ? itx("trw1", "Die erste Woche nach Beginn des " + PH[p.type] + "s zählt hier nicht mit: Am Anfang einer Diät bzw. eines Aufbaus ändert sich vor allem Wasser und Glykogen, nicht Fett. Ab dem " + dfmt(trendFrom(p), 1) + " gilt der Trend.") : "");
     }
@@ -2996,7 +3029,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var ttl = V === "m" ? MONTHS[m - 1] + " " + y : V === "w" ? (wk0.slice(5, 7) === wk6.slice(5, 7) ? wk0.slice(8, 10) + "." : dfmt(wk0)) + "–" + dfmt(wk6) : WDAYS[dateOf(S.calRef).getDay()].slice(0, 2) + ". " + dlong(S.calRef);
     var unit = { m: "Monat", w: "Woche", d: "Tag" }[V];
     var seg = '<div class="calseg" role="group" aria-label="Ansicht">' + [["d", "Tag"], ["w", "Woche"], ["m", "Monat"]].map(function (x) { return '<button data-act="calview" data-id="' + x[0] + '" aria-pressed="' + (V === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
-    var h = '<div class="calhead"><button class="calnb" data-act="calnav" data-id="-1" aria-label="Vorheriger ' + unit + '">‹</button><div class="calt"><b>' + ttl + '</b><span class="small muted">' + (V === "w" ? "KW " + KW(wk0) + " · " : "") + (V === "d" ? (count ? (count === 1 ? "1 Einheit" : count + " Einheiten") : "") : count === 1 ? "1 Einheit" : count + " Einheiten") + '</span></div><button class="calnb" data-act="calnav" data-id="1" aria-label="Nächster ' + unit + '">›</button>' + seg + "</div>" + top;
+    var h = '<div class="calhead"><button class="calnb" data-act="calnav" data-id="-1" aria-label="Vorheriger ' + unit + '">‹</button><div class="calt"><b>' + ttl + '</b><span class="small muted">' + (V === "w" ? "KW " + KW(wk0) + " · " : "") + (V === "d" ? (count ? (count === 1 ? "1 Einheit" : count + " Einheiten") : "") : count === 1 ? "1 Einheit" : count + " Einheiten") +
+      /* v299 (Wunsch des Nutzers): „Heute“ springt zurück, nur sichtbar, wenn der gezeigte Zeitraum heute nicht enthält */
+      ((V === "m" ? S.calMonth !== t.slice(0, 7) : V === "w" ? (t < wk0 || t > wk6) : S.calRef !== t) ? ((V === "d" && !count) ? "" : " · ") + '<button class="linkbtn caltd" data-act="caltoday">Heute</button>' : "") + '</span></div><button class="calnb" data-act="calnav" data-id="1" aria-label="Nächster ' + unit + '">›</button>' + seg + "</div>" + top;
     if (V === "w") {
       h += '<div class="calweek">';
       for (var wi = 0; wi < 7; wi++) {
@@ -3039,7 +3074,8 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
           var k2 = dayMeta(sd2.id);
           none += '<div class="calw"><p><span class="pill o c' + k2.c + '">' + esc(k2.ab) + "</span> <b>" + esc(k2.name) + '</b> <span class="small muted">' + (guess ? "voraussichtlich" : "eingeplant") + "</span></p>" +
             /* v178 (Wunsch des Nutzers: Planung ließ sich nicht finden/zurücknehmen): Ändern und Entfernen direkt beim eingeplanten Training */
-            (!guess && S.calSel >= t ? (S.calPlanOpen ? calPlanChips(sd2, guess) : '<div class="row calpa"><button class="ghost xs" data-act="calplanopen">Anderen Trainingstag</button><button class="ghost xs danger" data-act="calunplan">Planung entfernen</button></div>') : "") +
+            /* v299: auch ein nur vorhergesagtes Training lässt sich absagen („-“ über calunplan) */
+            (S.calSel >= t ? (guess ? (S.calPlanOpen ? "" : '<div class="row calpa"><button class="ghost xs" data-act="calplanopen">Anderes Training</button><button class="ghost xs danger" data-act="calunplan">Kein Training</button></div>') : S.calPlanOpen ? calPlanChips(sd2, guess) : '<div class="row calpa"><button class="ghost xs" data-act="calplanopen">Anderen Trainingstag</button><button class="ghost xs danger" data-act="calunplan">Planung entfernen</button></div>') : "") +
             (S.calSel === S.date && S.tab === "train" ? '<p class="small muted">Übungen und Gewichtsvorschläge stehen unten bei der Einheit.</p>' : sd2.exercises.length ? sd2.exercises.map(function (e) {
               var adv = advise(e, S.calSel);
               return '<p class="small">' + esc(e.name) + ': <span class="muted">' + e.sets + " × " + e.repMin + "–" + e.repMax + " Wdh." + (adv && adv.w > 0 ? ", Vorschlag " + fmt(adv.w) + " kg" : "") + "</span></p>";
@@ -3047,7 +3083,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
         } else none += '<p class="small muted">' + (S.calSel >= t ? "Noch kein Training eingeplant." : "Kein Training eingetragen.") + "</p>";
         if (S.calSel === t && sd2) none += '<button class="primary" style="align-self:flex-start" data-act="homestart" data-id="' + sd2.id + '">Training starten</button>';
         else if (S.calSel <= t) none += '<button style="align-self:flex-start" data-act="calnew" data-id="' + S.calSel + '">' + (S.calSel === t ? "Training starten" : "Training nachtragen") + "</button>";
-        if (S.calSel >= t && S.plan && S.plan.days.length && !(sd2 && !guess)) none += S.calPlanOpen ? calPlanChips(sd2, guess) : '<button class="linkbtn" style="align-self:flex-start;padding:6px 0" data-act="calplanopen">' + (guess ? "Anderes Training einplanen" : "Training einplanen") + " ›</button>";
+        if (S.calSel >= t && S.plan && S.plan.days.length && (!sd2 || (guess && S.calPlanOpen))) none += S.calPlanOpen ? calPlanChips(sd2, guess) : '<button class="linkbtn" style="align-self:flex-start;padding:6px 0" data-act="calplanopen">' + (guess ? "Anderes Training einplanen" : "Training einplanen") + " ›</button>";
       }
       h += '<div class="caldet' + (V === "d" ? " dview" : "") + '">' + (V === "d" ? "" : "<h3>" + WDAYS[dd.getDay()] + ", " + dlong(S.calSel) + "</h3>") + phl + kd + (sel.length ? sel.map(function (w) {
         var k = wMeta(w);
@@ -3147,12 +3183,13 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       gavg: past.length && past[0].goal ? past.reduce(function (s, x) { return s + x.goal; }, 0) / past.length : null };
   }
   function eatChart(D) {
+    var lg = D.lg = {}; /* v297: Legende zeigt nur, was im Diagramm vorkommt */
     var n = D.days.length, W = 340, H = 210, L = 38, R = 34, T = 20, B = 22, bw = (W - L - R) / n, nf = function (v) { return Math.round(v).toLocaleString("de-DE"); };
     var mx = Math.max.apply(0, D.days.map(function (x) { return Math.max(x.kcal || 0, x.goal || 0); })), top = Math.max(1000, Math.ceil(mx * 1.08 / 500) * 500);
     var y = function (v) { return T + (1 - v / top) * (H - T - B); }, x = function (i) { return L + i * bw; }, h = "", st = top > 3000 ? 1000 : 500;
     for (var v = 0; v <= top; v += st) h += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/><text x="' + (L - 4) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + nf(v) + "</text>";
     D.gaps.forEach(function (g) {
-      var gx = x(g.i), gw = g.n * bw;
+      var gx = x(g.i), gw = g.n * bw; lg.gp = 1;
       h += '<rect class="egap" x="' + gx.toFixed(1) + '" y="' + T + '" width="' + gw.toFixed(1) + '" height="' + (H - T - B) + '"/>';
       if (g.n >= 5 && g.dw != null && Math.abs(g.dw) >= 0.3) h += '<text class="egl" x="' + (gx + gw / 2).toFixed(1) + '" y="' + (T - 6) + '" text-anchor="middle">' + (g.dw > 0 ? "+" : "−") + fmt(Math.round(Math.abs(g.dw) * 10) / 10) + " kg</text>";
     });
@@ -3167,23 +3204,24 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       o.k = avg(o.ks); o.g = wk ? avg(o.gs) : avg(D.days.slice(Math.max(0, o.i - 3), o.i + 4).map(function (d) { return d.goal; }).filter(function (v) { return v; }));
       o.d = o.ds.length ? o.ds[o.ds.length - 1] : D.days[o.i].d;
       if (o.k == null) return;
+      if (o.g && o.k > o.g * 1.1) lg.over = 1; else lg.eb = 1;
       var cls = "eb" + (o.g && o.k > o.g * 1.1 ? " over" : "") + (sel >= D.days[o.i].d && sel <= D.days[o.i + o.n - 1].d ? " sel" : "") + (!wk && o.d === today() ? " now" : "");
       h += '<rect class="' + cls + '" x="' + (x(o.i) + o.n * bw * 0.12).toFixed(2) + '" y="' + y(o.k).toFixed(1) + '" width="' + Math.max(0.8, o.n * bw * 0.76).toFixed(2) + '" height="' + (y(0) - y(o.k)).toFixed(1) + '"/>';
     });
     var gp = ""; it.forEach(function (o) { if (o.g) gp += (gp ? "L" : "M") + (x(o.i) + o.n * bw / 2).toFixed(1) + " " + y(o.g).toFixed(1); });
-    if (gp) h += '<path class="egoal" d="' + gp + '"/>';
+    if (gp) { h += '<path class="egoal" d="' + gp + '"/>'; lg.gl = 1; }
     if (n > 35) {
       var wa = [], cur = null;
       D.days.forEach(function (d, i) { if (!cur || dateOf(d.d).getDay() === 1) wa.push(cur = { i: i, n: 0, ks: [] }); cur.n++; if (d.kcal != null && d.d < today()) cur.ks.push(d.kcal); });
       var ap = "", prev = false;
       wa.forEach(function (o) { var ok = o.ks.length >= 3; if (ok) ap += (prev ? "L" : "M") + x(o.i).toFixed(1) + " " + y(avg(o.ks)).toFixed(1) + "H" + x(o.i + o.n).toFixed(1); prev = ok; });
-      if (ap) h += '<path class="ewk" d="' + ap + '"/>';
+      if (ap) { h += '<path class="ewk" d="' + ap + '"/>'; lg.wa = 1; }
     }
     var wv = D.wl.filter(function (w) { return w != null; });
     if (wv.length > 1) {
       var wlo = Math.floor(Math.min.apply(0, wv) - 0.5), whi = Math.ceil(Math.max.apply(0, wv) + 0.5), wy = function (w) { return T + (whi - w) / (whi - wlo) * (H - T - B); }, wp = "";
       D.wl.forEach(function (w, i) { if (w != null) wp += (wp ? "L" : "M") + (x(i) + bw / 2).toFixed(1) + " " + wy(w).toFixed(1); });
-      h += '<path class="ew" d="' + wp + '"/>' + [whi, wlo].map(function (w) { return '<text class="ewt" x="' + (W - R + 4) + '" y="' + (wy(w) + 4).toFixed(1) + '">' + fmt(w) + "</text>"; }).join("");
+      lg.wl = 1; h += '<path class="ew" d="' + wp + '"/>' + [whi, wlo].map(function (w) { return '<text class="ewt" x="' + (W - R + 4) + '" y="' + (wy(w) + 4).toFixed(1) + '">' + fmt(w) + "</text>"; }).join("");
     }
     /* Eine Tippfläche fürs ganze Diagramm, der Tag ergibt sich aus der Position (Balken sind bei langen Zeiträumen schmal). */
     h += '<rect class="ehit" data-eat="pos" data-from="' + D.days[0].d + '" data-n="' + n + '" data-l="' + (L / W) + '" data-r="' + (R / W) + '" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/>';
@@ -3293,12 +3331,13 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   }
   function eatBlock() {
     var k = S.eatP || "3m", D = eatData(), nf = function (v) { return Math.round(v).toLocaleString("de-DE"); };
-    var h = tip("eatr", "Was zeigt das Diagramm?", "Balken: gegessene Kalorien pro Tag, rot ab 10 % über dem Ziel. Ab 5 Wochen zeigt eine dunkle Linie zusätzlich den Wochenschnitt (Wochen mit mindestens 3 erfassten Tagen). Gestrichelt: Ziel (Phase des Tages, Verbrauch nach heutigem Stand, geglättet). Blaue Linie: Gewicht in kg (Skala rechts), geglättet über 7 Tage. Grau: mindestens zwei Tage ohne Eintrag; ab 5 Tagen steht darüber, wie sich das Gewicht in dieser Zeit verändert hat (Schnitt der Woche davor gegen die Woche danach). Ein Sprung direkt nach Feiertagen ist oft zum Teil Wasser. Tippe auf einen Tag, um zu sehen, was du gegessen hast.");
+    var h = tip("eatr", "Was zeigt das Diagramm?", "Balken: gegessene Kalorien pro Tag, rot ab 10 % über dem Ziel. Umfasst das Diagramm mehr als 5 Wochen, zeigt eine dunkle Linie zusätzlich den Wochenschnitt (Wochen mit mindestens 3 erfassten Tagen). Das Diagramm beginnt frühestens bei deinem ersten Eintrag. Die Legende zeigt nur, was gerade zu sehen ist. Gestrichelt: Ziel (Phase des Tages, Verbrauch nach heutigem Stand, geglättet). Blaue Linie: Gewicht in kg (Skala rechts), geglättet über 7 Tage. Grau: mindestens zwei Tage ohne Eintrag; ab 5 Tagen steht darüber, wie sich das Gewicht in dieser Zeit verändert hat (Schnitt der Woche davor gegen die Woche danach). Ein Sprung direkt nach Feiertagen ist oft zum Teil Wasser. Tippe auf einen Tag, um zu sehen, was du gegessen hast.");
     if (!D) return h + '<p class="small muted">Sobald du Essen einträgst, siehst du hier jeden Tag im Rückblick.</p>';
     if (!S.eatSel || S.eatSel < D.days[0].d || S.eatSel > today()) { var lp = D.past.length ? D.past[D.past.length - 1].d : today(); S.eatSel = D.days[D.days.length - 1].kcal != null ? today() : lp; }
     h += '<div class="chips" role="group" aria-label="Zeitraum">' + EATP.map(function (x) { return '<button data-act="eatp" data-id="' + x[0] + '" aria-pressed="' + (x[0] === k) + '">' + x[1] + "</button>"; }).join("") + "</div>";
     h += '<p class="small muted">' + (D.avg != null ? "Schnitt <b>" + nf(D.avg) + " kcal</b>" + (D.gavg ? " (Ziel " + nf(D.gavg) + ")" : "") + " · " : "") + D.past.length + " von " + (D.days.length - 1 || 1) + " Tagen erfasst" + (D.over ? " · " + D.over + "× über Ziel" : "") + "</p>";
-    h += eatChart(D) + '<p class="small muted eleg"><span class="ek eb"></span>gegessen <span class="ek over"></span>über Ziel <span class="ek gl"></span>Ziel <span class="ek wa"></span>Wochenschnitt <span class="ek wl"></span>Gewicht <span class="ek gp"></span>ohne Eintrag</p>';
+    var ch = eatChart(D), lgt = [["eb", "gegessen"], ["over", "über Ziel"], ["gl", "Ziel"], ["wa", "Wochenschnitt"], ["wl", "Gewicht"], ["gp", "ohne Eintrag"]].filter(function (k) { return D.lg[k[0]]; });
+    h += ch + (lgt.length ? '<p class="small muted eleg">' + lgt.map(function (k) { return '<span class="ek ' + k[0] + '"></span>' + k[1]; }).join(" ") + "</p>" : "");
     return h + '<div id="eatday">' + eatDay(S.eatSel, D) + "</div>";
   }
   /* ---------- Kraft nach Körperbereichen (seit v61, ersetzt „Kraft seit Phasenstart“) ----------
@@ -3538,7 +3577,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     if (!keepForm || !$("bform")) {
       el.innerHTML = '<div id="bsecbar"></div><div class="block" id="wcorr" data-bsec="ov"></div><div class="block" id="phstat" data-bsec="ov"></div><div class="block" id="bform" data-bsec="ov"><h2>Gewicht, Körperfett und Umfänge eintragen</h2><div class="bgrid"><label class="full">Datum<input type="date" id="b-date" value="' + today() + '" max="' + today() + '"></label>' +
         BF.map(function (f) { var mh = MEASH[f[0]]; if (f[0] === "waist" && S.person && S.person.sex === "w") mh = MEASH.waistw; return mh ? "<label><span>" + f[1] + " (" + f[2] + ")" + ib("ms-" + f[0]) + '</span><input id="b-' + f[0] + '" inputmode="decimal" autocomplete="off"></label>' + itx("ms-" + f[0], measCard(f[0] === "waist" && mh === MEASH.waistw ? "waistw" : f[0], f[1])).replace('class="small muted itext"', 'class="small muted itext msinfo"') : "<label>" + f[1] + " (" + f[2] + ')<input id="b-' + f[0] + '" inputmode="decimal" autocomplete="off"></label>'; }).join("") +
-        '</div><div class="row" style="align-items:center"><button class="primary" data-act="bsave">Speichern</button><span class="small muted" id="bmsg">Leere Felder werden übersprungen.</span></div><div class="hbox" id="hbody"></div></div><div id="bout" data-bsec="mess" style="display:flex;flex-direction:column;gap:16px"></div>' +
+        '</div><div class="row" style="align-items:center"><button class="primary" data-act="bsave">Speichern</button><span class="small muted" id="bmsg">Leere Felder werden übersprungen.</span></div></div><div id="bout" data-bsec="mess" style="display:flex;flex-direction:column;gap:16px"></div>' +
         '<div class="block" data-bsec="ph"><h2>Phasen</h2><div class="row"><label style="flex:1 1 130px">Neue Phase<select id="ph-type"><option value="">Bitte wählen</option><option value="bulk">Aufbau</option><option value="cut">Cut</option><option value="maintain">Halten</option></select></label><label style="flex:1 1 150px">Start<input type="date" id="ph-date" value="' + today() + '" max="' + today() + '"></label><label style="flex:1 1 130px">Übergang<select id="ph-ramp"><option value="0">Ohne</option><option value="14">2 Wochen</option><option value="21">3 Wochen</option><option value="28">4 Wochen</option></select></label><button data-act="phstart">Phase starten</button></div><span class="small muted" id="phmsg">Eine Phase gilt ab ihrem Startdatum, bis die nächste beginnt.</span><div id="phlist"></div></div><div class="block" id="kcalbox" data-bsec="kcal"></div><div id="pbox" class="pbox"></div>'; /* v237: Angaben + Makros */
     }
     $("bsecbar").innerHTML = bsecHtml(); el.dataset.sec = S.bodySec || "ov"; /* v257 */
@@ -3554,7 +3593,6 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
         list.slice(S.bAll ? 0 : -12).reverse().map(function (b) { return "<tr><td>" + '<button class="linkbtn bedit" data-act="bedit" data-id="' + b.date + '">' + dfmt(b.date, 1) + "</button></td>" + BF.map(function (f) { return '<td class="r">' + fmt(b[f[0]]) + "</td>"; }).join("") + '<td class="r"><button class="danger" data-act="bdel" data-id="b_' + b.date + '">Löschen</button></td></tr>'; }).join("") + '</tbody></table></div><p class="small muted">Datum antippen zum Ändern.' + (list.length > 12 ? ' <button class="linkbtn" data-act="ball">' + (S.bAll ? "Nur die letzten 12" : "Alle " + list.length + " anzeigen") + "</button>" : "") + "</p></div>";
     }
     $("bout").innerHTML = h;
-    $("hbody").innerHTML = healthRow(true);
     $("phstat").innerHTML = phaseStatus(list);
     $("kcalbox").innerHTML = kcalBlock(list); renderPBox(); /* v237 */
     $("phlist").innerHTML = phaseList(list);
@@ -4644,10 +4682,10 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
      Bei jeder Version, die die Bedienung ändert, hier mitpflegen. Kurz halten, Details stehen hinter den blauen i. */
   var HELP = [
     ["Erste Schritte", "@@FIRST@@"],
-    ["Ernährung", "<p>Hier trägst du ein, was du isst, und siehst, was heute noch offen ist.</p><ul><li><b>Bereiche oben:</b> Heute (Eintragen, Ziel, Rückblick), Vorrat (Vorratsschrank mit Supplementen und Vorräten), Meal Prep und Lebensmittel. Beim Öffnen der App ist immer „Heute“ gewählt; wechselst du den Reiter, bleibt der Bereich, in dem du warst.</li><li><b>Die große Zahl</b> sind die Kalorien, die heute noch offen sind. Der Balken darunter zeigt Eiweiß, Fett und Kohlenhydrate. Der blasse orange Abschnitt sind die Kalorien, die dein noch fehlendes Eiweiß brauchen wird. Darunter stehen Defizit bzw. Überschuss und dein geschätzter Verbrauch; das i daneben zeigt Schritt für Schritt, wie dein Ziel von heute zustande kommt.</li><li><b>Mahlzeiten:</b> Die Einträge stehen unter Frühstück, Mittag, Abendessen und Snacks, automatisch nach Uhrzeit. Überschrift antippen klappt eine Mahlzeit ein oder aus; eingeklappt stehen rechts ihre Makros und kcal, unten bleibt die Tagessumme. Passt die Mahlzeit nicht: Eintrag gedrückt halten und auf eine andere Mahlzeit ziehen – oder Eintrag antippen und bei „Mahlzeit“ wählen.</li><li><b>Essen eintragen:</b> ins Suchfeld tippen, Lebensmittel oder Mahlzeit antippen, Menge angeben, „Eintragen“. Ohne Suchbegriff siehst du Meal Prep, Favoriten, eigene Lebensmittel und die ganze Bibliothek zum Durchscrollen. Wischst du in der Trefferliste, geht die Tastatur weg; zum Weitertippen wieder ins Suchfeld tippen.</li><li><b>Barcode:</b> Das Barcode-Symbol neben dem Suchfeld öffnet die Kamera. Bekannte Produkte werden ohne Internet erkannt. Unbekannte fragt die App mit Internet einmal bei Open Food Facts ab und speichert sie, danach gehen auch sie offline.</li><li><b>Ohne Waage:</b> „Schätzen“ trägt eine kleine, mittlere oder große Mahlzeit als Schätzung ein. „Gericht berechnen“: alle Zutaten eines selbst gekochten Gerichts eintragen (wiegen oder scannen), wählen, wie viele Portionen es ergibt, und 1 Portion eintragen – der Rest steht unter „Reste“ und ist mit einem Tippen eingetragen. Ein eingetragenes Gericht antippen zeigt die Zutaten; „Zutaten ändern“ bzw. ✎ bei den Resten passt Zutaten, Mengen und Portionen nachträglich an, schon eingetragene Portionen rechnen sich mit.</li><li><b>Liste:</b> Unter jedem Eintrag stehen Eiweiß (orange), Fett (gelb), Kohlenhydrate (mint) und die kcal, ganz unten die Summe. „–“ heißt, der Wert fehlt beim Lebensmittel und zählt nicht zur Summe. Die Uhrzeit links lässt sich antippen und ändern, wichtig vor allem bei Koffein.</li><li><b>Einträge ändern oder löschen:</b> Einen Eintrag antippen, dann Menge (bzw. Portionen) ändern – die Werte rechnen sich neu. Bei Gerichten stehen dort auch die Zutaten. Das ✕ rechts am Eintrag löscht ihn.</li><li><b>Wasser:</b> Mit „+ 250 ml“ trägst du ein Glas ein, „−“ nimmt das letzte zurück. Das Ziel richtet sich nach der EFSA (Frauen etwa 1,5 l, Männer 2 l getrunken, an Trainingstagen 0,5 l mehr), Glasgröße und Ziel stellst du über das Zahnrad oben unter „Nutzung“ ein. Hast du länger nichts getrunken, steht beim Öffnen ein Hinweis da. Getränke aus der Essensliste (alles in ml, auch gescannt) zählen automatisch mit.</li><li><b>Täglich:</b> Supplements, die du jeden Tag nimmst, legst du einmal unter Ernährung → Vorrat mit „+ Präparat“ an (je Kapsel, Anzahl mit dem Auswahlrad, Beginn über das Datum hinter „seit“). Sie zählen automatisch bei den Vitaminen mit, ohne Kalorien. Unter „Heute“ in der Zeile „Täglich“ tippst du eines an, wenn du es heute ausgelassen hast.</li><li><b>Koffein:</b> Oben steht immer eine Box: Summe, wie viel gerade im Körper ist, nach dem ersten Koffein der Verlauf als Kurve, was zu deiner Schlafenszeit noch übrig ist (orange ab 30 mg) und bis wann ein Kaffee noch geht. Gerechnet wird mit etwa 45 Minuten Aufnahme und 5 Stunden Halbwertszeit; bei dir kann das abweichen. Die Schlafenszeit stellst du über das Zahnrad oben unter „Nutzung“ ein.</li><li><b>Vitamine &amp; Mineralstoffe</b> (zum Aufklappen): heute oder im 7-Tage-Schnitt, gemessen an den Empfehlungen der DGE. Grün heißt im Rahmen, auch unter dem Ziel, Gelb bis Rot nähert sich der sicheren Obergrenze oder liegt darüber. Der kräftige Teil eines Balkens kommt aus deinem Essen, der blasse aus Präparaten. Tippe auf einen Nährstoff, dann siehst du darunter, aus welchen Einträgen und Präparaten er kommt. „Erfasst: x %“ sagt, für wie viel deiner Kalorien Werte vorliegen.</li><li><b>Essen im Rückblick</b> (unter „Heute“ ganz unten): Kalorien pro Tag gegen dein Ziel, dazu der Gewichtstrend. Tage ohne Eintrag sind grau. Tippe auf einen Tag oder blättere mit ‹ ›, um zu sehen, was du gegessen hast.</li><li><b>Nachtragen:</b> Unter „Heute“ ganz unten bei „Essen im Rückblick“ einen vergangenen Tag wählen. Dort kannst du Einträge genauso ändern, die Uhrzeit anpassen und mit ✕ löschen. „+ Eintragen für diesen Tag“ öffnet das Eintragen direkt darunter (Suche, Scan, Schätzen, Gericht, Reste), bis du „Fertig“ tippst.</li><li><b>Lebensmittel:</b> Über 550 Lebensmittel und viele Markenprodukte sind eingebaut. Mit ☆ markierst du Favoriten, sie stehen beim Eintragen oben und in der Liste zugeklappt unter „★ Favoriten“. Eigene und gescannte Produkte stehen in ihrer Gruppe ganz oben; die Gruppe änderst du beim Produkt. Lebensmittel antippen, um Werte von der Verpackung zu übernehmen; das wird dein eigener Eintrag.</li><li><b>Meal Prep:</b> Mahlzeiten stellst du aus Lebensmitteln zusammen. Die Gerichte stehen eingeklappt als Zeile; antippen zum Bearbeiten, ▴ klappt wieder zu. Für Meal Prep bei „Ergibt“ die Portionen eintragen, dann wird je eine Portion gezählt.</li><li><b>Vorratsschrank (Ernährung → Vorrat):</b> Oben stehen deine Supplemente, darunter Lebensmittel-Vorräte wie Whey. Die Zahl auf dem Brett zeigt, wie viele Tage es noch reicht (rot ab 7 Tagen). Behälter antippen: darunter alle Angaben – bei Supplementen Inhalt, Einnahme, Pausieren und Vorrat, bei Lebensmitteln Packungen und Behälter. Neues mit „+ Lebensmittel suchen“ (oder daneben den Barcode scannen) bzw. „+ Präparat“. Die App zieht ab, was du einnimmst bzw. einträgst (auch in Meal Prep und Gerichten), und rechnet bei Lebensmitteln aus deinem Schnitt der letzten 14 Tage, bis wann es reicht.</li><li><b>Vorratsschrank ordnen:</b> Reihenfolge ändern: Behälter kurz gedrückt halten und ziehen (Supplemente bleiben oben, Lebensmittel können aufs andere Brett). Größe: Behälter antippen, dann unter „Größe im Schrank“ klein, mittel oder groß – kleiner passt mehr aufs Brett. Unter „Behälter“ wählst du ein anderes Bild.</li><li><b>Bald leer – Einkaufszettel und rote Zahl:</b> Der Einkaufszettel an der rechten Schranktür zeigt, was bald leer ist. Die rote Zahl am Bereich „Vorrat“ oben zählt dasselbe: alles, was höchstens noch 7 Tage reicht oder leer ist. Zusätzlich steht ein Hinweis unter „Heute“ und in der Glocke oben.</li></ul>"],
+    ["Ernährung", "<p>Hier trägst du ein, was du isst, und siehst, was heute noch offen ist.</p><ul><li><b>Bereiche oben:</b> Heute (Eintragen, Ziel, Rückblick), Vorrat (Vorratsschrank mit Supplementen und Vorräten), Meal Prep und Lebensmittel. Beim Öffnen der App ist immer „Heute“ gewählt; wechselst du den Reiter, bleibt der Bereich, in dem du warst.</li><li><b>Die große Zahl</b> sind die Kalorien, die heute noch offen sind. Der Balken darunter zeigt Eiweiß, Fett und Kohlenhydrate. Der blasse orange Abschnitt sind die Kalorien, die dein noch fehlendes Eiweiß brauchen wird. Darunter stehen Defizit bzw. Überschuss nach dem, was du heute bis jetzt gegessen hast, dein geplantes Defizit („Ziel“) und dein geschätzter Verbrauch; das i daneben zeigt Schritt für Schritt, wie dein Ziel von heute zustande kommt.</li><li><b>Mahlzeiten:</b> Die Einträge stehen unter Frühstück, Mittag, Abendessen und Snacks, automatisch nach Uhrzeit. Überschrift antippen klappt eine Mahlzeit ein oder aus; eingeklappt stehen rechts ihre Makros und kcal, unten bleibt die Tagessumme. Passt die Mahlzeit nicht: Eintrag gedrückt halten und auf eine andere Mahlzeit ziehen – oder Eintrag antippen und bei „Mahlzeit“ wählen.</li><li><b>Essen eintragen:</b> ins Suchfeld tippen, Lebensmittel oder Mahlzeit antippen, Menge angeben, „Eintragen“. Ohne Suchbegriff siehst du Meal Prep, Favoriten, eigene Lebensmittel und die ganze Bibliothek zum Durchscrollen. Wischst du in der Trefferliste, geht die Tastatur weg; zum Weitertippen wieder ins Suchfeld tippen.</li><li><b>Barcode:</b> Das Barcode-Symbol neben dem Suchfeld öffnet die Kamera. Bekannte Produkte werden ohne Internet erkannt. Unbekannte fragt die App mit Internet einmal bei Open Food Facts ab und speichert sie, danach gehen auch sie offline.</li><li><b>Ohne Waage:</b> „Schätzen“ trägt eine kleine, mittlere oder große Mahlzeit als Schätzung ein. „Gericht berechnen“: alle Zutaten eines selbst gekochten Gerichts eintragen (wiegen oder scannen), wählen, wie viele Portionen es ergibt, und 1 Portion eintragen – der Rest steht unter „Reste“ und ist mit einem Tippen eingetragen. Ein eingetragenes Gericht antippen zeigt die Zutaten; „Zutaten ändern“ bzw. ✎ bei den Resten passt Zutaten, Mengen und Portionen nachträglich an, schon eingetragene Portionen rechnen sich mit.</li><li><b>Liste:</b> Unter jedem Eintrag stehen Eiweiß (orange), Fett (gelb), Kohlenhydrate (mint) und die kcal, ganz unten die Summe. „–“ heißt, der Wert fehlt beim Lebensmittel und zählt nicht zur Summe. Die Uhrzeit links lässt sich antippen und ändern, wichtig vor allem bei Koffein.</li><li><b>Einträge ändern oder löschen:</b> Einen Eintrag antippen, dann Menge (bzw. Portionen) ändern – die Werte rechnen sich neu. Bei Gerichten stehen dort auch die Zutaten. Das ✕ rechts am Eintrag löscht ihn.</li><li><b>Wasser:</b> Mit „+ 250 ml“ trägst du ein Glas ein, „−“ nimmt das letzte zurück. Das Ziel richtet sich nach der EFSA (Frauen etwa 1,5 l, Männer 2 l getrunken, an Trainingstagen 0,5 l mehr), Glasgröße und Ziel stellst du über das Zahnrad oben unter „Nutzung“ ein. Hast du länger nichts getrunken, steht beim Öffnen ein Hinweis da. Getränke aus der Essensliste (alles in ml, auch gescannt) zählen automatisch mit.</li><li><b>Täglich:</b> Supplements, die du jeden Tag nimmst, legst du einmal unter Ernährung → Vorrat mit „+ Präparat“ an (je Kapsel, Anzahl mit dem Auswahlrad, Beginn über das Datum hinter „seit“). Sie zählen automatisch bei den Vitaminen mit, ohne Kalorien. Unter „Heute“ in der Zeile „Täglich“ tippst du eines an, wenn du es heute ausgelassen hast.</li><li><b>Koffein:</b> Oben steht immer eine Box: Summe, wie viel gerade im Körper ist, nach dem ersten Koffein der Verlauf als Kurve, was zu deiner Schlafenszeit noch übrig ist (orange ab 30 mg) und bis wann ein Kaffee noch geht. Gerechnet wird mit etwa 45 Minuten Aufnahme und 5 Stunden Halbwertszeit; bei dir kann das abweichen. Die Schlafenszeit stellst du über das Zahnrad oben unter „Nutzung“ ein.</li><li><b>Vitamine &amp; Mineralstoffe</b> (zum Aufklappen): heute oder im 7-Tage-Schnitt, gemessen an den Empfehlungen der DGE. Grün heißt im Rahmen, auch unter dem Ziel, Gelb bis Rot nähert sich der sicheren Obergrenze oder liegt darüber. Der kräftige Teil eines Balkens kommt aus deinem Essen, der blasse aus Präparaten. Tippe auf einen Nährstoff, dann siehst du darunter, aus welchen Einträgen und Präparaten er kommt. „Erfasst: x %“ sagt, für wie viel deiner Kalorien Werte vorliegen.</li><li><b>Essen im Rückblick</b> (unter „Heute“ ganz unten): Kalorien pro Tag gegen dein Ziel, dazu der Gewichtstrend. Tage ohne Eintrag sind grau. Tippe auf einen Tag oder blättere mit ‹ ›, um zu sehen, was du gegessen hast.</li><li><b>Nachtragen:</b> Unter „Heute“ ganz unten bei „Essen im Rückblick“ einen vergangenen Tag wählen. Dort kannst du Einträge genauso ändern, die Uhrzeit anpassen und mit ✕ löschen. „+ Eintragen für diesen Tag“ öffnet das Eintragen direkt darunter (Suche, Scan, Schätzen, Gericht, Reste), bis du „Fertig“ tippst.</li><li><b>Lebensmittel:</b> Über 550 Lebensmittel und viele Markenprodukte sind eingebaut. Mit ☆ markierst du Favoriten, sie stehen beim Eintragen oben und in der Liste zugeklappt unter „★ Favoriten“. Eigene und gescannte Produkte stehen in ihrer Gruppe ganz oben; die Gruppe änderst du beim Produkt. Lebensmittel antippen, um Werte von der Verpackung zu übernehmen; das wird dein eigener Eintrag.</li><li><b>Meal Prep:</b> Mahlzeiten stellst du aus Lebensmitteln zusammen. Die Gerichte stehen eingeklappt als Zeile; antippen zum Bearbeiten, ▴ klappt wieder zu. Für Meal Prep bei „Ergibt“ die Portionen eintragen, dann wird je eine Portion gezählt.</li><li><b>Vorratsschrank (Ernährung → Vorrat):</b> Oben stehen deine Supplemente, darunter Lebensmittel-Vorräte wie Whey. Die Zahl auf dem Brett zeigt, wie viele Tage es noch reicht (rot ab 7 Tagen). Behälter antippen: darunter alle Angaben – bei Supplementen Inhalt, Einnahme, Pausieren und Vorrat, bei Lebensmitteln Packungen und Behälter. Neues mit „+ Lebensmittel suchen“ (oder daneben den Barcode scannen) bzw. „+ Präparat“. Die App zieht ab, was du einnimmst bzw. einträgst (auch in Meal Prep und Gerichten), und rechnet bei Lebensmitteln aus deinem Schnitt der letzten 14 Tage, bis wann es reicht.</li><li><b>Vorratsschrank ordnen:</b> Reihenfolge ändern: Behälter kurz gedrückt halten und ziehen (Supplemente bleiben oben, Lebensmittel können aufs andere Brett). Größe: Behälter antippen, dann unter „Größe im Schrank“ klein, mittel oder groß – kleiner passt mehr aufs Brett. Unter „Behälter“ wählst du ein anderes Bild.</li><li><b>Bald leer – Einkaufszettel und rote Zahl:</b> Der Einkaufszettel an der rechten Schranktür zeigt, was bald leer ist. Die rote Zahl am Bereich „Vorrat“ oben zählt dasselbe: alles, was höchstens noch 7 Tage reicht oder leer ist. Zusätzlich steht ein Hinweis unter „Heute“ und in der Glocke oben.</li></ul>"],
     ["Training", "<p><b>Ausdauer</b> (Laufen, Rad, Schwimmen …) trägst du unter dem Kalender ein: Sportart, Dauer, optional Strecke. Den Tag wählst du im Kalender, auch rückwirkend. Diese Tage zählen für die Kalorien als Trainingstage. Ob du Kraft, Ausdauer oder beides machst, stellst du über das Zahnrad oben unter „Nutzung“ → „Training“ ein.</p><p>Oben der Kalender, darunter die Einheit zum Eintragen.</p><ul><li><b>Training starten:</b> im Kalender einen Tag antippen, Trainingstag wählen, „Training starten“. Ansicht Tag, Woche oder Monat wählst du oben rechts. Vergangene Einheiten öffnest du genauso und trägst nach.</li><li><b>Sätze eintragen:</b> Gewicht und Wiederholungen eintippen, gespeichert wird automatisch. Ein Satz zählt, sobald Wiederholungen drinstehen.</li><li><b>Gewichtsvorschlag:</b> Ab der zweiten Einheit schlägt die App das Gewicht vor. Die Regel: erst in allen Sätzen die obere Wiederholungsgrenze schaffen, dann geht das Gewicht um den „Schritt“ der Übung hoch.</li><li><b>Aufwärmsätze</b> stehen eingeklappt über jeder Übung.</li><li><b>+ Übung für heute</b> und <b>Ersetzen</b> ändern nur diese Einheit, mit Häkchen auch den Plan. Hast du dich vertan, nimmt „eingetragene Sätze mitnehmen“ die Sätze zur richtigen Übung mit (nur am selben Tag).</li><li><b>Training beenden:</b> unten unter der Einheit. Bis dahin rechnet die App beim Kalorienziel mit deinem vollen Plan-Tag, danach nur mit den Sätzen, die du wirklich gemacht hast. „Weiter trainieren“ macht es rückgängig.</li><li><b>Krafttest:</b> ein Satz mit etwa 85 % deines geschätzten Maximums bis eine Wiederholung vor Schluss. Für Schwerpunktübungen erinnert die App alle 4 Wochen.</li><li><b>Plan ändern:</b> der Link hinter den Trainingstagen führt zum Plan-Assistenten.</li></ul>"],
     ["Fortschritt", "<p>Zeigt, ob du stärker wirst. Aussagekräftig wird es nach etwa drei bis vier Wochen.</p><ul><li><b>Kraft nach Körperbereichen:</b> Die Körperkarte färbt jede Muskelgruppe danach, wie sich dein geschätztes Maximum im Zeitraum verändert hat: orange = gleich, tiefrot = ab +20 %, graublau = schwächer, grau = keine Daten. Mit ▶ oder dem Regler läuft der Zeitraffer. Mit dem Zeitraum „Phase“ siehst du, ob du im Cut deine Kraft hältst. Im Diagramm darunter wählst du die Linien über die Knöpfe.</li><li><b>Verlauf pro Übung</b> als 1RM, schwerstes Gewicht oder Volumen.</li><li><b>Schwerpunkt:</b> deine wichtigsten Übungen mit geschätztem Maximum (1RM), Veränderung in der Phase, Rekord und nächstem Krafttest. Den Schwerpunkt setzt du im Plan unter „Übungskatalog“.</li><li><b>Rekorde</b> und Krafttest-Ergebnisse stehen am Ende.</li></ul><p class=\"small muted\">Das 1RM ist eine Schätzung aus Gewicht und Wiederholungen (Epley-Formel), kein gemessener Wert.</p>"],
-    ["Körper", "<p>Gewicht, Körperfett, Umfänge und deine Phasen.</p><ul><li><b>Gewicht eintragen und ansehen:</b> im Reiter Körper, mit Diagramm deines Verlaufs. Am besten täglich oder mehrmals pro Woche, morgens nach dem Aufstehen. Einzelne Werte schwanken um 1–2 kg, die App achtet auf den Verlauf: Die kräftige Linie ist der Schnitt der letzten 7 Tage, der Pfeil daneben zeigt die Veränderung zur Vorwoche (grün = in Richtung deiner Phase, gelb = schneller als empfohlen, rot = falsche Richtung). Mit zwei Fingern zoomst du die Zeitachse, ⤢ oben rechts öffnet das Diagramm im Vollbild quer. Trend und Bewertung im Cut und Aufbau starten nach der ersten Woche (Wasser) und brauchen zwei Wochen Daten. Auf dem iPhone holt „Aus Apple Health holen“ Gewicht und Körperfett über einen Kurzbefehl.</li><li><b>Bereiche oben:</b> Übersicht (Gewichtsdiagramm, Phase und Ziel, Eintragen), Messungen (Verläufe und Tabelle), Phasen, Kalorien (Tabelle und Makroverteilung) und Angaben. Beim Öffnen der App ist immer „Übersicht“ gewählt.</li><li><b>Messung korrigieren:</b> unter „Messungen“ in der Tabelle das Datum antippen. Die Werte stehen dann im Formular unter „Übersicht“: ändern oder ein Feld leeren, „Speichern“. „Löschen“ entfernt den ganzen Tag.</li><li><b>Gewichtsdiagramm:</b> deine Messungen mit dem Korridor deiner Phase. Liegst du im Korridor, passt das Tempo. Hast du Körperfettwerte, läuft das Körperfett als gestrichelte Linie mit (Schnitt der letzten 7 Tage, Skala rechts). Tippe auf einen Tag, dann stehen unter dem Diagramm Datum, Gewicht und Körperfett dieses Tages; noch einmal tippen blendet es wieder aus.</li><li><b>Körperfett ohne Waage:</b> Ein Maßband reicht. Taille auf Höhe des Bauchnabels und Hals messen, Frauen zusätzlich die Hüfte an der breitesten Stelle.</li><li><b>Zielgewicht:</b> unter Körper → Übersicht, unter dem Gewichtsdiagramm (Feld „Zielgewicht im Cut“ bzw. „im Aufbau“).</li><li><b>Phasen:</b> Cut, Aufbau oder Halten mit Beginn und Zielgewicht. Mit „Übergang“ (Reverse Diet) wandert dein Kalorienziel nach einem Cut über 2 bis 4 Wochen gleichmäßig zum neuen Ziel, statt zu springen; 3 Wochen sind vorausgewählt. Der Korridor zeigt, ob du im Plan liegst. Fällst du heraus, schlägt die App Aufholen oder einen Neustart vor.</li><li><b>Kalorien und Makros:</b> Der Grundumsatz kommt aus Gewicht, Größe, Alter und Geschlecht, mit Körperfett genauer über die fettfreie Masse. Dazu kommen dein Alltag und dein Training. Trägst du Gewicht und Essen ein, leitet die App nach zwei Wochen deinen echten Bedarf aus dem Gewichtsverlauf ab. Die Tabelle zeigt den Wochenschnitt (Ø), die Zeile „Heute“ darunter dein Ziel für heute wie unter Ernährung.</li><li><b>Angaben und Makros</b> (Körper → Angaben bzw. Kalorien): die Angaben für deine Kalorien (Geschlecht, Geburtsjahr, Größe, Körperbau, Alltag, Trainingstage, Dauer) und Makros. Ändert sich dein Alltag oder Training, passe es hier an.</li></ul>"],
+    ["Körper", "<p>Gewicht, Körperfett, Umfänge und deine Phasen.</p><ul><li><b>Gewicht eintragen und ansehen:</b> im Reiter Körper, mit Diagramm deines Verlaufs. Am besten täglich oder mehrmals pro Woche, morgens nach dem Aufstehen. Einzelne Werte schwanken um 1–2 kg, die App achtet auf den Verlauf: Die kräftige Linie ist der Schnitt der letzten 7 Tage, der Pfeil daneben zeigt die Veränderung zur Vorwoche (grün = in Richtung deiner Phase, gelb = schneller als empfohlen, rot = falsche Richtung). Die gestrichelte Verlängerung zeigt, wo der Schnitt in 7 Tagen liegt, wenn dein aktuelles Tempo bleibt. Herausgezoomt ist der Schnitt alle 7 Tage mit Zahl markiert. Tippst du einen Tag an, stehen seine Werte oben in der Legendenzeile. Mit zwei Fingern zoomst du die Zeitachse, ⤢ oben rechts öffnet das Diagramm im Vollbild quer. Trend und Bewertung im Cut und Aufbau starten nach der ersten Woche (Wasser) und brauchen zwei Wochen Daten. Auf dem iPhone holt „Aus Apple Health holen“ Gewicht und Körperfett über einen Kurzbefehl.</li><li><b>Bereiche oben:</b> Übersicht (Gewichtsdiagramm, Phase und Ziel, Eintragen), Messungen (Verläufe und Tabelle), Phasen, Kalorien (Tabelle und Makroverteilung) und Angaben. Beim Öffnen der App ist immer „Übersicht“ gewählt.</li><li><b>Messung korrigieren:</b> unter „Messungen“ in der Tabelle das Datum antippen. Die Werte stehen dann im Formular unter „Übersicht“: ändern oder ein Feld leeren, „Speichern“. „Löschen“ entfernt den ganzen Tag.</li><li><b>Gewichtsdiagramm:</b> deine Messungen mit dem Korridor deiner Phase. Liegst du im Korridor, passt das Tempo. Hast du Körperfettwerte, läuft das Körperfett als gestrichelte Linie mit (Schnitt der letzten 7 Tage, Skala rechts). Tippe auf einen Tag, dann stehen unter dem Diagramm Datum, Gewicht und Körperfett dieses Tages; noch einmal tippen blendet es wieder aus.</li><li><b>Körperfett ohne Waage:</b> Ein Maßband reicht. Taille auf Höhe des Bauchnabels und Hals messen, Frauen zusätzlich die Hüfte an der breitesten Stelle.</li><li><b>Zielgewicht:</b> unter Körper → Übersicht, unter dem Gewichtsdiagramm (Feld „Zielgewicht im Cut“ bzw. „im Aufbau“).</li><li><b>Phasen:</b> Cut, Aufbau oder Halten mit Beginn und Zielgewicht. Mit „Übergang“ (Reverse Diet) wandert dein Kalorienziel nach einem Cut über 2 bis 4 Wochen gleichmäßig zum neuen Ziel, statt zu springen; 3 Wochen sind vorausgewählt. Der Korridor zeigt, ob du im Plan liegst. Fällst du heraus, schlägt die App Aufholen oder einen Neustart vor.</li><li><b>Kalorien und Makros:</b> Der Grundumsatz kommt aus Gewicht, Größe, Alter und Geschlecht, mit Körperfett genauer über die fettfreie Masse. Dazu kommen dein Alltag und dein Training. Trägst du Gewicht und Essen ein, leitet die App nach zwei Wochen deinen echten Bedarf aus dem Gewichtsverlauf ab. Die Tabelle zeigt den Wochenschnitt (Ø), die Zeile „Heute“ darunter dein Ziel für heute wie unter Ernährung.</li><li><b>Angaben und Makros</b> (Körper → Angaben bzw. Kalorien): die Angaben für deine Kalorien (Geschlecht, Geburtsjahr, Größe, Körperbau, Alltag, Trainingstage, Dauer) und Makros. Ändert sich dein Alltag oder Training, passe es hier an.</li></ul>"],
     ["Plan", "<p>Hier legst du fest, welche Übungen an welchem Trainingstag dran sind.</p><ul><li><b>Plan erstellen lassen:</b> Tage pro Woche, Dauer und Geräte wählen. Der Assistent zeigt eine Vorschau, mit ↻ tauschst du einzelne Übungen. Danach „Plan übernehmen“. Später heißt es „Plan neu erstellen“: Plan ersetzen oder Tage hinzufügen, dein Verlauf bleibt.</li><li><b>Übung hinzufügen:</b> ein Suchfeld je Tag. Namen eintippen und Treffer antippen, die Übung ist sofort im Plan. Ohne Suchbegriff stehen oben Vorschläge für Muskelgruppen mit zu wenig Sätzen, darunter alle Übungen nach Gruppen. Findet sich nichts, legst du sie als eigene Übung an.</li><li><b>Sätze pro Muskelgruppe</b> (ganz oben): Balken = was du trainiert hast, Strich = was dein Plan pro Woche vorsieht, grünes Feld = 10–20 Sätze, ein üblicher Bereich für Muskelaufbau.</li><li><b>Übungen ordnen:</b> ↑ ↓ ändert die Reihenfolge, „Verschieben“ bringt eine Übung zu einem anderen Tag, ✕ nimmt sie aus dem Plan (der Verlauf bleibt). „Einstellungen“ an einer Übung öffnet sie im Übungskatalog (Sätze, Wiederholungen, Schritt).</li><li><b>Tage:</b> umbenennen, duplizieren, löschen. Unter dem Namen stehen geschätzte Dauer und Sätze je Muskelgruppe.</li><li><b>Sätze pro Woche:</b> oben im Plan. ↓ heißt unter 10, ↑ über 20 Sätze.</li><li><b>Plan-Code:</b> ein Text, mit dem sich ein Trainingstag auf einmal einfügen lässt (einfügen, prüfen, übernehmen).</li><li><b>Plan teilen:</b> „Plan teilen“ oben im Plan schickt deinen ganzen Plan als Text, z. B. per WhatsApp (ohne Gewichte und Verlauf). Wer ihn bekommt, fügt ihn ganz unten bei „Plan-Code einfügen“ ein und wählt „Plan ersetzen“ oder „Tage hinzufügen“.</li><li><b>Übungskatalog</b> (im Plan unter den Trainingstagen, zum Aufklappen): Sätze, Wiederholungsbereich und Schritt je Übung, Sterne, Schwerpunkt, Muskelgruppe. Doppelte Übungen zusammenführen. „Katalog anpassen“ blendet Übungen aus, die du nie machst.</li></ul>"],
     ["Einstellungen (Zahnrad)", "<p>Das Zahnrad oben links öffnet die Einstellungen.</p><ul><li><b>Daten &amp; Hilfe:</b> Sicherung, Export, Bericht, Profile, Hilfe und „Was ist neu?“. Jeder Punkt öffnet eine eigene Seite. „‹ Einstellungen“ oben bringt dich zurück ins Menü, dort führt „Fertig“ zurück dorthin, wo du vorher warst.</li><li><b>Sicherung:</b> Backup speichern und einspielen. Leg die Datei zum Beispiel in iCloud Drive ab.</li><li><b>Export:</b> Sätze und Körperwerte als CSV-Datei für Excel.</li><li><b>Bericht</b> für den Arzt: Zeitraum und Inhalt wählen, „Bericht erstellen“, dann drucken, als PDF sichern oder als Datei teilen. Der Name im Bericht wird nicht gespeichert.</li><li><b>Profile</b> für mehrere Personen auf diesem Gerät, jedes mit eigenen Daten und eigenem Backup.</li><li><b>Darstellung:</b> Design („Magerquark“ als Standard, „Klassisch“, „Hähnchen, Reis & Brokkoli“, „Sky Blue“, „Aurora“, „Diät“, „Aufbau“), Hell/Dunkel, Farben (Rot-Grün-Schwäche) und Haptik.</li><li><b>Nutzung:</b> Training (Krafttraining, Ausdauer, Beides oder „Gar nicht, nur Ernährung“), Schlafenszeit und Wasser. <b>„Gar nicht, nur Ernährung“</b> blendet Training, Fortschritt und Plan samt Übungskatalog aus; die Kalorien rechnen dann ohne Trainingstage. Bei „Ausdauer“ entfällt der Plan. Zurückschalten geht jederzeit, nichts wird gelöscht.</li><li><b>App:</b> Version, Einführung und Fehlerprotokoll.</li></ul>"],
     ["Häufige Fragen", "<ul><li><b>Es werden keine Kalorien angezeigt.</b> Dann fehlt eine Angabe: Geschlecht, Geburtsjahr, Größe oder Alltag unter Körper → Angaben, oder ein Gewicht unter Körper.</li><li><b>Mein Kalorienziel ändert sich von Tag zu Tag.</b> An Tagen mit eingetragenem oder eingeplantem Training bekommst du mehr, an Ruhetagen weniger. Der Wochenschnitt bleibt gleich. Nach „Training beenden“ zählen nur die gemachten Sätze.</li><li><b>Ich habe die falsche Übung eingetragen.</b> Im Training auf „Ersetzen“ tippen und „eingetragene Sätze mitnehmen“ anhaken. Das geht am selben Tag.</li><li><b>Ein Lebensmittel fehlt.</b> Barcode scannen oder unter Ernährung → Lebensmittel selbst anlegen. Die Werte stehen auf der Verpackung.</li><li><b>Ich habe gestern vergessen, Essen einzutragen.</b> Unter Ernährung → Heute ganz unten bei „Essen im Rückblick“ den Tag antippen und „+ Eintragen für diesen Tag“ wählen. Ein Tag ohne Einträge bleibt grau und zählt nicht in die Schnitte.</li><li><b>Das vorgeschlagene Gewicht ist zu leicht oder zu schwer.</b> Trag einfach ein, was du wirklich gemacht hast. Der nächste Vorschlag richtet sich danach.</li><li><b>Neues Handy.</b> Auf dem alten Gerät über das Zahnrad → Sicherung ein Backup speichern, auf dem neuen einspielen. Einen automatischen Abgleich zwischen Geräten gibt es nicht.</li><li><b>Mehrere Personen.</b> Über das Zahnrad → Profile legst du Profile an. Jedes Profil hat eigene Daten und ein eigenes Backup.</li><li><b>Wo ist der Reiter „Daten“?</b> Den gibt es seit Version 238 nicht mehr. Lebensmittel, Meal Prep, Supplemente und Vorrat stehen oben unter Ernährung, deine Angaben unter Körper → Angaben, die Makros unter Körper → Kalorien, der Übungskatalog im Plan unter den Trainingstagen. Sicherung, Export, Bericht, Profile und Hilfe erreichst du über das Zahnrad oben.</li></ul>"],
@@ -4659,7 +4697,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var rows = L.map(function (x) { var d = TOUR[x[0]][4](), ok = d[0]; if (ok) n++; return '<button type="button" class="fstep' + (ok ? "" : " todo") + '" data-act="tourgo" data-id="' + x[0] + '"><span class="ck">' + (ok ? "✓" : "○") + "</span><span>" + x[1] + "</span></button>"; }).join("");
     return "<p>" + (n === L.length ? "Alles erledigt, die App ist eingerichtet." : n + " von " + L.length + " erledigt. Tippe auf einen Punkt, die App zeigt dir die Stelle.") + '</p><div class="fsteps">' + rows + "</div>" +
       "<p><b>Ein normaler Tag:</b> morgens wiegen und unter „Körper“ eintragen. Essen unter „Ernährung“ eintragen, sobald du isst. " + (foodOnly() ? "" : "Im Studio unter „Training“ die Einheit starten, Sätze eintragen, am Ende „Training beenden“. ") + "Mehr braucht es nicht.</p>" +
-      "<p><b>Nach zwei Wochen</b> mit Gewicht und Essen kennt die App deinen echten Verbrauch und passt dein Kalorienziel daran an.</p>" +
+      "<p><b>Nach zwei Wochen</b> mit Gewicht und Essen kennt die App deinen echten Verbrauch und passt dein Kalorienziel daran an. Am besten trägst du immer auf die gleiche Art ein.</p>" +
       '<p class="small muted">Im iPhone-Browser: über Safari → Teilen → „Zum Home-Bildschirm“ installieren und erst dort Daten eintragen. Die installierte App speichert getrennt von Safari.</p>';
   }
   function helpHtml() {
@@ -5025,6 +5063,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     for (var i = 0; i <= 21; i++) {
       var ds = addDays(t, i); if (workoutsOn(ds).length) continue;
       var sd = schedDay(ds); if (sd) return { date: ds, day: sd, sure: true };
+      if (S.sched && S.sched[ds] === "-") continue; /* v298: Planung entfernt */
       if (tdays.indexOf(dateOf(ds).getDay()) >= 0) return { date: ds, day: seq, sure: false };
     }
     return null;
@@ -5074,15 +5113,15 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var box = WC && WC.box, svg = box && box.querySelector(".wscroll svg"), leg = box && box.querySelector(".wleg"); if (!svg || !leg || !WC) return;
     var old = svg.querySelector(".wselg"); if (old) old.remove();
     var d = S.wSel, w = d && WC.w[d], f = d && WC.f[d], raw = d ? WC.raw[d] : null;
-    if (!w && !f && raw == null) { S.wSel = null; leg.innerHTML = WC.leg; leg.hidden = !WC.leg; return; }
+    if (!w && !f && raw == null) { S.wSel = null; leg.innerHTML = WC.leg; leg.hidden = !WC.leg; leg.classList.remove("wlsel"); return; }
     var x = (WC.PL + Math.round((Date.parse(d) - WC.x0) / 864e5) * WC.DAY).toFixed(1), g = document.createElementNS("http://www.w3.org/2000/svg", "g");
     g.setAttribute("class", "wselg");
     g.innerHTML = '<line class="wsell" x1="' + x + '" x2="' + x + '" y1="' + WC.T + '" y2="' + WC.B + '"/>' + (w ? '<circle class="wselc" cx="' + x + '" cy="' + w[1].toFixed(1) + '" r="7.5"/>' : "") + (f ? '<circle class="wselc" cx="' + x + '" cy="' + f[1].toFixed(1) + '" r="6"/>' : "");
     svg.appendChild(g);
     var r1 = function (v) { return fmt(Math.round(v * 10) / 10); }, wd = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][dateOf(d).getDay()];
-    leg.hidden = false;
-    leg.innerHTML = "<b>" + wd + " " + dfmt(d) + "</b> " + (w ? "<b>" + fmt(w[0]) + " kg</b>" + (w[2] != null ? " (Ø 7 T. " + r1(w[2]) + ")" : "") : "kein Gewicht") +
-      (f ? ' · <span class="wk">Körperfett Ø ' + r1(f[0]) + " %</span>" + (raw != null ? " (Waage " + r1(raw) + " %)" : "") : raw != null ? ' · <span class="wk">Körperfett ' + r1(raw) + " %</span>" : " · kein Körperfett");
+    leg.hidden = false; leg.classList.add("wlsel"); /* v301: Legende steht über dem Diagramm → Anzeige einzeilig und kurz, damit das Diagramm beim Antippen nicht springt */
+    leg.innerHTML = "<b>" + wd + " " + dfmt(d) + "</b> " + (w ? "<b>" + fmt(w[0]) + " kg</b>" + (w[2] != null ? " (Ø " + r1(w[2]) + ")" : "") : "kein Gewicht") +
+      (f ? ' · <span class="wk">KFA Ø ' + r1(f[0]) + " %</span>" + (raw != null ? " (Waage " + r1(raw) + ")" : "") : raw != null ? ' · <span class="wk">KFA ' + r1(raw) + " %</span>" : WC.leg.indexOf("KFA") >= 0 ? " · kein KFA" : "");
   }
   /* v288 (Wunsch des Nutzers): Gewichtsdiagramm zeichnen, Tippen, Zwei-Finger-Zoom (Zeitachse) und Vollbild quer.
      Beim Zoomen wird nur der Inhalt von .wscroll getauscht – sonst risse die Geste ab. Hörer nur am Diagramm, nicht an document. */
@@ -5090,6 +5129,10 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   function wcPaint(box, list, o) {
     var r = weightCorridor(list, { box: box, h: o.h, full: o.full });
     box.innerHTML = (o.title || "") + r.html;
+    if (box.id === "wcorr") { /* v303 (Wunsch des Nutzers): „Aus Apple Health holen“ direkt unter dem Diagramm (nach der Zeile „Tag antippen …“) */
+      var hb = document.createElement("div"); hb.className = "hbox"; hb.id = "hbody"; hb.innerHTML = healthRow(true);
+      var wc = box.querySelector(".wchart"), an = wc && wc.nextElementSibling && wc.nextElementSibling.classList.contains("muted") ? wc.nextElementSibling : wc;
+      if (an) an.after(hb); else box.appendChild(hb); }
     var sc = box.querySelector(".wscroll"); if (!sc) return;
     sc.scrollLeft = Math.max(0, +sc.dataset.today - sc.clientWidth * 0.5);
     sc.addEventListener("click", function (e) { if (!WC || WC.box !== box) return; var sv = sc.querySelector("svg"), rr = sv.getBoundingClientRect(); var d = wSelDay(WC.full ? e.clientY - rr.top : e.clientX - rr.left); S.wSel = d === S.wSel ? null : d; wSelPaint(); });
@@ -5142,12 +5185,28 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       var r = RULE[ph.type], sg = ph.type === "cut" ? -1 : 1;
       rates = ph.type === "maintain" ? [-r[1], r[1]] : [sg * r[0], sg * r[1]];
     }
-    var x0 = Date.parse(ph ? ph.start : pts[0].date), x1 = Math.max(Date.parse(addDays(t, 10)), Date.parse(pts[pts.length - 1].date)); /* 1,5 Wochen Vorschau */
+    var x0 = Date.parse(ph ? ph.start : pts[0].date), x1 = Math.max(Date.parse(addDays(t, 21)), Date.parse(addDays(pts[pts.length - 1].date, 9))); /* v315 (Wunsch des Nutzers: weiter in die Zukunft sehen): mindestens 3 Wochen Vorschau statt 1,5, mit Ziel bis dorthin (s. u.) */
     if (x1 - x0 < 14 * 864e5) x1 = x0 + 14 * 864e5;
     var cx0 = rates ? Date.parse(bp.date) : x0;
+    /* v315 (Nutzer: „warum gibt es da überhaupt ein Limit“): Vorschau bis eine Woche nach dem Tag, an dem die langsame Korridorkante
+       (Cut 0,5 %, Aufbau 0,25 % pro Woche) das Ziel erreicht – mindestens 3 Wochen, höchstens 12 Wochen ab heute. */
+    if (rates && ph.type !== "maintain" && isN(ph.goal) && rates[0]) {
+      var gd = (ph.goal / base - 1) * 100 / rates[0] * 7 * 864e5;
+      if (gd > 0) x1 = Math.max(x1, Math.min(cx0 + gd + 7 * 864e5, Date.parse(addDays(t, 84))));
+    }
     var line = function (rate, ms) { return base * (1 + rate / 100 * (ms - cx0) / (7 * 864e5)); };
     var ys = pts.map(function (p) { return p.weight; });
-    if (rates) rates.forEach(function (rt) { ys.push(line(rt, cx0), line(rt, x1)); });
+    /* v315 (Wunsch des Nutzers): 7-Tage-Prognose – wo der 7-Tage-Schnitt in einer Woche liegt, wenn das aktuelle Tempo bleibt.
+       Tempo = Gewichtstrend wie in der Bewertung (Ausgleichsgerade ab trendFrom, mindestens 14 Tage), Start = letzter Ø-7-Tage-Wert. */
+    var fc = null, ftr = ph && ph.type !== "maintain" && pts.length >= 3 ? trendOf(list, trendFrom(ph)) : null;
+    if (ftr && ftr.span >= 14) {
+      var lp0 = pts[pts.length - 1], w70 = all.filter(function (y) { return y.date >= addDays(lp0.date, -6) && y.date <= lp0.date; });
+      var v00 = w70.reduce(function (a, y) { return a + y.weight; }, 0) / w70.length;
+      fc = { d0: lp0.date, v0: v00, d1: addDays(lp0.date, 7), v1: v00 + ftr.perWeek, pw: ftr.perWeek }; ys.push(fc.v1);
+    }
+    /* v316: Skala nur nach dem Korridor bis 10 Tage nach heute – seit v315 reicht die Vorschau bis zum Ziel, das hätte die Skala gestaucht (95–85 statt 95–90). */
+    var xr = Math.min(x1, Date.parse(addDays(t, 10)));
+    if (rates) rates.forEach(function (rt) { ys.push(line(rt, cx0), line(rt, xr)); });
     /* Ziel in die Skala aufnehmen, solange es nicht mehr als 3 kg außerhalb liegt; sonst Hinweis am Rand. */
     var goal = ph && ph.type !== "maintain" && isN(ph.goal) ? ph.goal : null, gIn = false;
     if (goal != null) { var dmin = Math.min.apply(0, ys), dmax = Math.max.apply(0, ys); if (goal >= dmin - 3 && goal <= dmax + 3) { ys.push(goal); gIn = true; } }
@@ -5155,24 +5214,32 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var pd = (hi - lo) * 0.12; lo -= pd; hi += pd;
     /* Pixelgenaue Zeichnung: jeder Tag eine Spalte mit Hilfslinie und Datum; die Kurve scrollt seitlich,
        die Gewichtsachse bleibt links stehen. */
-    var DAY = o.day || S.wDay || 40, H = o.h || 250, T = 14, B = 40, PL = 14, /* v288: DAY per Zwei-Finger-Zoom, H im Vollbild größer */ nD = Math.round((x1 - x0) / 864e5), W = PL + nD * DAY + 18;
+    var DAY = o.day || S.wDay || 40, H = o.h || 320, /* v317 (Wunsch des Nutzers): 320 statt 250 px hoch */ T = 20, B = 40, PL = 14, /* v301: T 14 → 20 für die Einheiten „kg“/„%“ über den Achsen */ /* v288: DAY per Zwei-Finger-Zoom, H im Vollbild größer */ nD = Math.round((x1 - x0) / 864e5);
+    /* v300 (Nutzer: im Vollbild quer blieb rechts eine leere Fläche): Ist der Verlauf schmaler als der Platz, werden die Tage so breit, dass er die Fläche füllt (weiter herauszoomen bringt dann nichts mehr). */
+    if (o.box && o.box.clientWidth) { var bcs = getComputedStyle(o.box), avail = o.box.clientWidth - parseFloat(bcs.paddingLeft || 0) - parseFloat(bcs.paddingRight || 0) - 28 - (list.filter(function (x) { return x.fat != null && x.date >= from && x.date <= t; }).length >= 2 ? 27 : 0) - 2; if (nD > 0 && avail > PL + nD * DAY + 18) DAY = (avail - PL - 18) / nD; }
+    var W = PL + nD * DAY + 18;
     var X = function (ms) { return PL + (ms - x0) / 864e5 * DAY; }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
-    var raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].filter(function (m) { return m * mag >= raw; })[0] * mag, g = "", yl = "";
+    /* v318 (Wunsch des Nutzers): Beschriftung so fein wie Platz ist – jedes Kilo, solange zwischen zwei Zahlen ≥ 22 px liegen
+       (bei 320 px Höhe bis gut 11 kg Spanne), sonst 2/2,5/5/10 kg; Rasterlinien bei der halben Schrittweite (also 0,5 kg). */
+    var pxk = (H - T - B) / (hi - lo), step = [1, 2, 2.5, 5, 10, 20].filter(function (m) { return m * pxk >= 22; })[0] || 20, g = "", yl = "";
+    /* v304 (Wunsch des Nutzers): Raster doppelt so fein wie die Beschriftung (seit v318 meist Zahlen jedes Kilo, Linien alle 0,5 kg) */
+    for (var sv = Math.ceil(lo / (step / 2)) * (step / 2); sv <= hi + 1e-9; sv += step / 2) if (Math.abs(sv / step - Math.round(sv / step)) > 1e-6) g += '<line class="grid" x1="0" x2="' + W + '" y1="' + Y(sv).toFixed(1) + '" y2="' + Y(sv).toFixed(1) + '"/>';
     for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
       g += '<line class="grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>';
       yl += '<text x="25" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + fmt(Math.round(v * 10) / 10) + "</text>";
     }
     var tx = X(Date.parse(t)), vg = "", dl = "";
-    var lstep = DAY >= 28 ? 1 : DAY >= 12 ? 7 : DAY >= 6 ? 14 : 28, mon0 = null; /* v288: beim Herauszoomen nur Montage (bzw. jeder 2./4.) beschriften */
+    /* v309 (Wunsch des Nutzers): herausgezoomt im 7-Tage-Raster ab heute rückwärts statt nach Montagen – so liegen die beschrifteten
+       Tage genau eine (bzw. 2/4) Woche(n) auseinander und passen zu den hervorgehobenen Wochenwerten. */
+    var lstep = DAY >= 28 ? 1 : DAY >= 12 ? 7 : DAY >= 6 ? 14 : 28, kT = Math.round((Date.parse(t) - x0) / 864e5);
     for (var k = 0; k <= nD; k++) {
-      var ds = addDays(dayStr0(x0), k), xx = X(Date.parse(ds)), wd = dateOf(ds).getDay(), isT = ds === t;
-      if (wd === 1 && mon0 == null) mon0 = k;
-      var lab0 = lstep === 1 || isT || (wd === 1 && ((k - mon0) / 7) % (lstep / 7) === 0);
-      if (lstep > 1 && !isT && Math.abs(k - Math.round((Date.parse(t) - x0) / 864e5)) < Math.max(2, Math.ceil(44 / DAY)) ) lab0 = false;
-      if (DAY < 12 && wd !== 1 && !isT) { continue; }
+      var ds = addDays(dayStr0(x0), k), xx = X(Date.parse(ds)), wd = dateOf(ds).getDay(), isT = ds === t, wk = ((kT - k) % 7 + 7) % 7 === 0;
+      var lab0 = lstep === 1 || isT || ((kT - k) % lstep + lstep) % lstep === 0;
+      if (DAY < 12 && !wk && !isT) { continue; }
       if (lstep > 1 && !isT && xx < 22) lab0 = false; /* Beschriftung am linken Rand würde abgeschnitten */
-      if (!lab0) { vg += '<line class="vday' + (wd === 1 ? " mon" : "") + '" x1="' + xx.toFixed(1) + '" x2="' + xx.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>'; continue; }
-      vg += '<line class="vday' + (wd === 1 ? " mon" : "") + '" x1="' + xx.toFixed(1) + '" x2="' + xx.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+      var vcl = '<line class="vday' + (lstep > 1 && wk ? " mon" : "") + '" x1="' + xx.toFixed(1) + '" x2="' + xx.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+      if (!lab0) { vg += vcl; continue; }
+      vg += vcl;
       dl += '<text class="wdl' + (isT ? " now" : "") + '" x="' + xx.toFixed(1) + '" y="' + (H - B + 15) + '" text-anchor="middle">' + (isT ? "heute" : ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][wd]) + "</text>" +
         '<text class="dl' + (isT ? " now" : "") + '" x="' + xx.toFixed(1) + '" y="' + (H - B + 30) + '" text-anchor="middle">' + dfmt(ds) + "</text>";
     }
@@ -5186,11 +5253,13 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var d = pts.map(function (p, i) { return (i ? "L" : "M") + X(Date.parse(p.date)).toFixed(1) + " " + Y(p.weight).toFixed(1); }).join(" ");
     /* v287 (Wunsch des Nutzers): Gewicht als 7-Tage-Schnitt (ruhige Linie), Tageswerte blass dahinter. */
     var apts = pts.map(function (p) { var lo7 = addDays(p.date, -6), w7 = all.filter(function (y) { return y.date >= lo7 && y.date <= p.date; }); return { date: p.date, v: w7.reduce(function (s2, y) { return s2 + y.weight; }, 0) / w7.length }; });
+    var wbx = [], wHit = function (b) { return wbx.some(function (q) { return b.x < q.x + q.w && b.x + b.w > q.x && b.y < q.y + q.h && b.y + b.h > q.y; }); }; /* v301: belegte Flächen (Kapsel, KFA-, Ziel- und Gewichtsbeschriftungen) */
     var avg = pts.length >= 3, wdl = weekDelta(list), tc = avg ? arrowCls(ph, wdl) : null, la = apts[apts.length - 1], tarr = "";
     /* v292 (Vorlage des Nutzers, Variante B): Vergleich als Kapsel mit gezeichnetem Pfeil, Zahl ohne Vorzeichen + „kg“. */
     if (tc && la) {
-      var tdd = wdl.dd, flat = Math.abs(tdd) < 0.1, num = flat ? "±0 kg" : fmt(Math.abs(tdd)) + " kg", cw = 26 + num.length * 6, ch = 19, tlx = X(Date.parse(la.date)) + 10, tly = Y(la.v), ax = tlx + 7, ay = tly; /* v294: Kapsel kleiner (Nutzer: „immer noch zu groß“) */
+      var tdd = wdl.dd, flat = Math.abs(tdd) < 0.1, num = flat ? "±0 kg" : fmt(Math.abs(tdd)) + " kg", cw = 26 + num.length * 6, ch = 19, tlx = X(Date.parse(la.date)) + 10, tly = Y(la.v) - (fc ? (fc.pw <= 0 ? 16 : -16) : 0), ax = tlx + 7, ay = tly; /* v315: mit Prognose-Linie sitzt die Kapsel daneben (oberhalb bei sinkendem Gewicht) */ /* v294: Kapsel kleiner (Nutzer: „immer noch zu groß“) */
       var ico = flat ? '<path d="M' + ax + " " + ay + "h9m-3.8 -3.8l3.8 3.8l-3.8 3.8" + '"/>' : '<g transform="rotate(' + (tdd < 0 ? 0 : 180) + " " + (ax + 4.5) + " " + ay + ')"><path d="M' + (ax + 4.5) + " " + (ay - 5) + "v10M" + (ax + 0.7) + " " + (ay + 1.2) + "l3.8 3.8l3.8 -3.8" + '"/></g>';
+      wbx.push({ x: tlx - 2, y: tly - ch / 2 - 2, w: cw + 4, h: ch + 4 }); /* v301: Platz für Beschriftungen freihalten */
       tarr = '<g class="tcap t-' + tc + '"><title>Ø letzte 7 Tage gegen die 7 Tage davor</title><rect x="' + tlx.toFixed(1) + '" y="' + (tly - ch / 2).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="' + ch / 2 + '"/><g class="tico">' + ico + '</g><text x="' + (tlx + 19).toFixed(1) + '" y="' + (tly + 3.8).toFixed(1) + '">' + num + "</text></g>";
     }
     var da = apts.map(function (q, i) { return (i ? "L" : "M") + X(Date.parse(q.date)).toFixed(1) + " " + Y(q.v).toFixed(1); }).join(" ");
@@ -5204,11 +5273,15 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       if (fhi - flo < 2) { var fm = (fhi + flo) / 2; flo = fm - 1; fhi = fm + 1; }
       var fpd = (fhi - flo) * 0.15; flo -= fpd; fhi += fpd;
       var YF = function (v) { return T + (fhi - v) / (fhi - flo) * (H - T - B); }, fst = (fhi - flo) > 6 ? 2 : (fhi - flo) > 3 ? 1 : 0.5;
+      fax += '<text class="yunit" x="4" y="11">%</text>';
       for (var fq = Math.ceil(flo / fst) * fst; fq <= fhi + 1e-9; fq += fst) if (YF(fq) >= T + 6 && YF(fq) <= H - B) fax += '<text x="4" y="' + (YF(fq) + 4).toFixed(1) + '">' + fmt(Math.round(fq * 10) / 10) + "</text>";
       var fl = fpts[fpts.length - 1];
       fk = '<path class="kfa" d="' + fpts.map(function (q, i) { return (i ? "L" : "M") + X(Date.parse(q.date)).toFixed(1) + " " + YF(q.v).toFixed(1); }).join(" ") + '"/>' +
         fpts.map(function (q) { return '<circle class="kfapt" cx="' + X(Date.parse(q.date)).toFixed(1) + '" cy="' + YF(q.v).toFixed(1) + '" r="3"><title>' + dfmt(q.date, 1) + ": Körperfett ≈ " + fmt(Math.round(q.v * 10) / 10) + " % (7-Tage-Schnitt)</title></circle>"; }).join("") +
-        (function () { var kt = fmt(Math.round(fl.v * 10) / 10) + " %", kx = X(Date.parse(fl.date)), ky = YF(fl.v) + 18, kw = 14 + kt.length * 6.8; return '<g class="kfalabg"><rect x="' + (kx - kw / 2).toFixed(1) + '" y="' + (ky - 9.5).toFixed(1) + '" width="' + kw.toFixed(1) + '" height="19" rx="9.5"/><text class="kfalab" x="' + kx.toFixed(1) + '" y="' + (ky + 4.3).toFixed(1) + '" text-anchor="middle">' + kt + "</text></g>"; })();
+        (function () { /* v301: schlichter Text ohne Kapsel, unter dem letzten Punkt (sonst darüber) */
+          var kt = fmt(Math.round(fl.v * 10) / 10) + " %", kx = X(Date.parse(fl.date)), kw = kt.length * 6.6 + 2, ky = YF(fl.v) + 19; if (ky > H - B - 2) ky = YF(fl.v) - 8;
+          wbx.push({ x: kx - kw / 2, y: ky - 10, w: kw, h: 12 });
+          return '<text class="kfalab" x="' + kx.toFixed(1) + '" y="' + ky.toFixed(1) + '" text-anchor="middle">' + kt + "</text>"; })();
     }
     WC = { box: o.box || null, full: !!o.full, x0: x0, DAY: DAY, PL: PL, T: T, B: H - B, w: {}, f: {}, raw: {}, leg: "" };
     pts.forEach(function (q, i) { WC.w[q.date] = [q.weight, Y(q.weight), avg ? apts[i].v : null]; });
@@ -5216,17 +5289,63 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     if (fk) fpts.forEach(function (q) { WC.f[q.date] = [q.v, YF(q.v)]; });
     var lp = pts[pts.length - 1], gl = "";
     if (goal != null && gIn) {
-      var gy = Y(goal).toFixed(1), lab = function (x) { return '<text class="glab" x="' + x.toFixed(1) + '" y="' + (Y(goal) - 6).toFixed(1) + '">Ziel ' + fmt(goal) + " kg</text>"; };
+      var gy = Y(goal).toFixed(1), lab = function (x) { var gt = "Ziel " + fmt(goal) + " kg", gw = gt.length * 6.3 + 2, ty = Y(goal) - 6;
+        /* v307 (Wunsch des Nutzers): Ziel-Beschriftung darf die grüne Kapsel nicht berühren – erst über, dann unter der Linie, sonst rechts daneben */
+        var tries = [[x, Y(goal) - 6], [x, Y(goal) + 15]]; wbx.forEach(function (q) { tries.push([q.x + q.w + 4, Y(goal) - 6]); });
+        for (var ti = 0; ti < tries.length; ti++) { var bx = { x: tries[ti][0] - 1, y: tries[ti][1] - 11, w: gw, h: 13 }; if (!wHit(bx)) { x = tries[ti][0]; ty = tries[ti][1]; break; } }
+        wbx.push({ x: x - 1, y: ty - 11, w: gw, h: 13 }); return '<text class="glab glg" x="' + x.toFixed(1) + '" y="' + ty.toFixed(1) + '">' + gt + "</text>"; };
       gl = '<line class="goalline" x1="0" x2="' + W + '" y1="' + gy + '" y2="' + gy + '"/>' + lab(PL + 4) + (tx - PL > 160 ? lab(tx + DAY / 2 + 6) : "");
-      yl += '<text class="glab" x="25" y="' + (Y(goal) + 4).toFixed(1) + '" text-anchor="end">' + fmt(goal) + "</text>";
-    } else if (goal != null) yl += '<text class="glab" x="25" y="' + (goal < lo ? H - B : T + 10) + '" text-anchor="end">' + (goal < lo ? "↓" : "↑") + fmt(goal) + "</text>";
-    var svg = '<div class="chart wchart"><svg class="yax" width="28" height="' + H + '" aria-hidden="true">' + yl + '</svg><div class="wscroll" data-today="' + tx.toFixed(0) + '"><svg width="' + W + '" height="' + H + '" role="img" aria-label="Gewichtsverlauf' + (rates ? " mit Zielkorridor" : "") + '">' +
+      yl += '<text class="glab glg" x="25" y="' + (Y(goal) + 4).toFixed(1) + '" text-anchor="end">' + fmt(goal) + "</text>";
+    } else if (goal != null) yl += '<text class="glab glg" x="25" y="' + (goal < lo ? H - B : T + 10) + '" text-anchor="end">' + (goal < lo ? "↓" : "↑") + fmt(goal) + "</text>";
+    yl += '<text class="yunit" x="25" y="11" text-anchor="end">kg</text>';
+    /* v301 (Auftrag des Nutzers): Gewichtswerte als schlichter Text ohne Kapsel. Von der neuesten Messung rückwärts, je Wert auf der Seite weg von der Ø-Linie
+       (sonst gegenüber, beim letzten Punkt auch links daneben); übersprungen, wenn er eine andere Beschriftung berühren würde. */
+    var wl = "", wxs = [];
+    pts.map(function (p, i) { return i; }).filter(function (i) { return DAY >= 30 || i === pts.length - 1; }).reverse().forEach(function (i) {
+      var p = pts[i], last = i === pts.length - 1, lx = X(Date.parse(p.date)), py = Y(p.weight), lt = fmt(p.weight), lw = lt.length * 6.6 + 2, rr = last ? 6 : DAY >= 20 ? 3.5 : 2.2;
+      var up = !avg || p.weight >= apts[i].v - 0.02, opts = [];
+      [up ? 1 : -1, up ? -1 : 1].forEach(function (sd) { var by = sd > 0 ? py - rr - 15 : py + rr + 3; opts.push({ x: lx - lw / 2, y: by, w: lw, h: 12 }); if (last) opts.push({ x: lx + 2 - lw, y: by, w: lw, h: 12 }); });
+      var ok = opts.filter(function (b) { return b.y >= T - 4 && b.y + b.h <= H - B - 1 && !wHit(b) && !wxs.some(function (q) { return b.x < q[1] + 14 && b.x + b.w > q[0] - 14; }); })[0];
+      if (!ok && last) ok = opts[0];
+      if (!ok) return;
+      wbx.push(ok); wxs.push([ok.x, ok.x + ok.w]);
+      wl += '<text class="wlab" x="' + (ok.x + ok.w / 2).toFixed(1) + '" y="' + (ok.y + 10).toFixed(1) + '" text-anchor="middle">' + lt + "</text>";
+    });
+    /* v309 (Wunsch des Nutzers): herausgezoomt (keine Einzelwerte mehr) alle 7 Tage ab heute rückwärts den Ø-7-Tage-Wert hervorheben,
+       damit man Woche für Woche vergleichen kann. Bei sehr kleinem Zoom alle 14/21/28 Tage, damit sich die Zahlen nicht berühren. */
+    var wkm = "";
+    if (avg && DAY < 30) {
+      var hst = 7 * Math.max(1, Math.ceil(44 / (7 * DAY)));
+      for (var kq = hst; addDays(t, -kq) >= pts[0].date; kq += hst) (function (qd) {
+        /* Ø der Messungen in den 7 Tagen bis zu diesem Tag – auch wenn an genau dem Tag nicht gewogen wurde */
+        var w7q = all.filter(function (y) { return y.date >= addDays(qd, -6) && y.date <= qd; }); if (!w7q.length) return;
+        var q = { date: qd, v: w7q.reduce(function (s2, y) { return s2 + y.weight; }, 0) / w7q.length };
+        var qx = X(Date.parse(q.date)), qy = Y(q.v), qt = fmt(Math.round(q.v * 10) / 10), qw = qt.length * 6.6 + 2;
+        wkm += '<circle class="wkpt" cx="' + qx.toFixed(1) + '" cy="' + qy.toFixed(1) + '" r="3.5"><title>' + dfmt(q.date, 1) + ": Ø 7 Tage " + qt + " kg</title></circle>";
+        var qo = [{ x: qx - qw / 2, y: qy - 19, w: qw, h: 12 }, { x: qx - qw / 2, y: qy + 7, w: qw, h: 12 }].filter(function (b) { return b.y >= T - 4 && b.y + b.h <= H - B - 1 && !wHit(b); })[0];
+        if (qo) { wbx.push(qo); wkm += '<text class="wlab wklab" x="' + (qo.x + qo.w / 2).toFixed(1) + '" y="' + (qo.y + 10).toFixed(1) + '" text-anchor="middle">' + qt + "</text>"; }
+      })(addDays(t, -kq));
+    }
+    var fch = "";
+    if (fc && avg) {
+      var fx0 = X(Date.parse(fc.d0)), fy0 = Y(fc.v0), fx1 = X(Date.parse(fc.d1)), fy1 = Y(fc.v1), ft = "≈ " + fmt(Math.round(fc.v1 * 10) / 10), fw = ft.length * 6.6 + 2;
+      fch += '<path class="wfc" d="M' + fx0.toFixed(1) + " " + fy0.toFixed(1) + " L" + fx1.toFixed(1) + " " + fy1.toFixed(1) + '"/>';
+      fch += '<circle class="wkpt wfcpt" cx="' + fx1.toFixed(1) + '" cy="' + fy1.toFixed(1) + '" r="3.5"><title>Prognose ' + dfmt(fc.d1, 1) + ": Ø 7 Tage ≈ " + fmt(Math.round(fc.v1 * 10) / 10) + " kg bei " + sign(fc.pw) + " kg pro Woche</title></circle>";
+      var fo = [{ x: fx1 - fw / 2, y: fy1 + 7, w: fw, h: 12 }, { x: fx1 - fw / 2, y: fy1 - 19, w: fw, h: 12 }, { x: fx1 + 6, y: fy1 - 6, w: fw, h: 12 }].filter(function (b) { return b.y >= T - 4 && b.y + b.h <= H - B - 1 && !wHit(b); })[0];
+      if (fo) { wbx.push(fo); fch += '<text class="wlab wklab wfclab" x="' + (fo.x + fo.w / 2).toFixed(1) + '" y="' + (fo.y + 10).toFixed(1) + '" text-anchor="middle">' + ft + "</text>"; }
+    }
+    /* v301: Legende über dem Diagramm, je Reihe ein kleines Linien-/Punktsymbol */
+    var lgS = function (c) { return '<svg class="lgs" viewBox="0 0 22 10" aria-hidden="true">' + c + "</svg>"; };
+    var WC_leg = (avg ? '<span class="lgi">' + lgS('<line class="lgs-a" x1="2" y1="5" x2="20" y2="5"/>') + "Gewicht (Ø 7 Tage)</span>" : "") +
+      (avg || fk ? '<span class="lgi">' + lgS('<line class="lgs-w" x1="1" y1="5" x2="21" y2="5"/><circle class="lgs-wp" cx="11" cy="5" r="3"/>') + "Gewicht (Messung)</span>" : "") +
+      (fk ? '<span class="lgi">' + lgS('<line class="lgs-f" x1="1" y1="5" x2="21" y2="5"/><circle class="lgs-fp" cx="11" cy="5" r="2.6"/>') + "KFA" + ib("kfaw") + "</span>" : "");
+    var svg = '<p class="small wleg"' + (WC_leg ? "" : " hidden") + ">" + (WC.leg = WC_leg) + "</p>" + (fk ? itx("kfaw", "Körperfett von der Waage schwankt mit dem Wasserhaushalt oft um 1–2 % von Tag zu Tag. Deshalb zeigt die Linie den Schnitt der letzten 7 Tage. Im Cut sollte sie mit dem Gewicht sinken. Im Aufbau steigt sie im besten Fall kaum: Das Gewicht kommt dann vor allem aus fettfreier Masse (eigenes Diagramm weiter unten). Tippst du einen Tag an, steht hier der Schnitt und in Klammern der Waagenwert dieses Tages.") : "") +
+      '<div class="chart wchart"><svg class="yax" width="28" height="' + H + '" aria-hidden="true">' + yl + '</svg><div class="wscroll" data-today="' + tx.toFixed(0) + '"><svg width="' + W + '" height="' + H + '" role="img" aria-label="Gewichtsverlauf' + (rates ? " mit Zielkorridor" : "") + '">' +
       '<rect class="todaycol" x="' + (tx - DAY / 2).toFixed(1) + '" y="' + T + '" width="' + DAY + '" height="' + (H - T - 4) + '" rx="' + Math.min(12, DAY / 3).toFixed(1) + '"/>' + g + vg + band + gl +
-      fk + (pts.length > 1 ? '<path class="ln' + (avg ? " lnday" : "") + '" d="' + d + '"/>' : "") + (avg ? '<path class="wavg" d="' + da + '"/>' : "") + tarr +
-      pts.filter(function (p, i) { return DAY >= 30 || i === pts.length - 1; }).map(function (p) { var lx = X(Date.parse(p.date)), ly = Y(p.weight) - 17, lt = fmt(p.weight), lw = Math.min(DAY - 3, 9 + lt.length * 6.6); return '<g class="wlabg"><rect x="' + (lx - lw / 2).toFixed(1) + '" y="' + (ly - 8.5).toFixed(1) + '" width="' + lw.toFixed(1) + '" height="17" rx="8.5"/><text class="wlab" x="' + lx.toFixed(1) + '" y="' + (ly + 4.2).toFixed(1) + '" text-anchor="middle">' + lt + "</text></g>"; }).join("") +
-      pts.map(function (p, i) { var e = i === pts.length - 1; return '<circle class="' + (e ? "end" : "pt") + (avg ? " ptday" : "") + '" cx="' + X(Date.parse(p.date)).toFixed(1) + '" cy="' + Y(p.weight).toFixed(1) + '" r="' + (e ? 6 : DAY >= 20 ? 4.5 : 2.5) + '"><title>' + dfmt(p.date, 1) + ": " + fmt(p.weight) + " kg</title></circle>"; }).join("") +
+      fk + (pts.length > 1 ? '<path class="ln' + (avg ? " lnday" : "") + '" d="' + d + '"/>' : "") + (avg ? '<path class="wavg" d="' + da + '"/>' : "") + fch + tarr + wl + wkm +
+      pts.map(function (p, i) { var e = i === pts.length - 1; return '<circle class="' + (e ? "end" : "pt") + (avg ? " ptday" : "") + '" cx="' + X(Date.parse(p.date)).toFixed(1) + '" cy="' + Y(p.weight).toFixed(1) + '" r="' + (e ? 6 : DAY >= 20 ? 3.5 : 2.2) + '"><title>' + dfmt(p.date, 1) + ": " + fmt(p.weight) + " kg</title></circle>"; }).join("") +
       dl + "</svg></div>" + (fk ? '<svg class="yax2" width="27" height="' + H + '" aria-hidden="true">' + fax + "</svg>" : "") + "</div>" +
-      '<p class="small muted wleg"' + (fk || avg ? "" : " hidden") + ">" + (WC.leg = (avg ? '<span class="lga"></span>Ø 7 Tage <span class="lgw lgd"></span>Tageswert' + (fk ? " " : "") : "") + (fk ? '<span class="lgf"></span>Körperfett (%, rechts)' + ib("kfaw") : "")) + "</p>" + (fk ? itx("kfaw", "Körperfett von der Waage schwankt mit dem Wasserhaushalt oft um 1–2 % von Tag zu Tag. Deshalb zeigt die Linie den Schnitt der letzten 7 Tage. Im Cut sollte sie mit dem Gewicht sinken. Im Aufbau steigt sie im besten Fall kaum: Das Gewicht kommt dann vor allem aus fettfreier Masse (eigenes Diagramm weiter unten). Tippst du einen Tag an, steht hier der Schnitt und in Klammern der Waagenwert dieses Tages.") : "") + '<p class="small muted">Tag antippen für die Werte' + (nD > 7 ? ", seitlich wischen zum Blättern" : "") + ".</p>";
+      '<p class="small muted">Tag antippen für die Werte' + (nD > 7 ? ", seitlich wischen zum Blättern" : "") + ".</p>";
     var info = "", short = "";
     if (rates) {
       var ms = Date.parse(lp.date), c1 = line(rates[0], ms), c2 = line(rates[1], ms), cmin = Math.min(c1, c2), cmax = Math.max(c1, c2);
@@ -5291,7 +5410,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     ["f_gummy", "Fruchtgummi", "g", 6, 340, 50, 6, 0.2, 77], ["f_kuchen", "Kuchen (Stück)", "st", 4, 300, 1, 6, 14, 38], ["f_eis", "Eis (Kugel)", "st", 2, 90, 2, 6, 4.5, 11],
     ["f_beer", "Bier (0,5 l)", "st", 2.5, 210, 1, 7, 0, 16], ["f_wine", "Wein (Glas 0,2 l)", "st", 0, 150, 1, 7, 0, 4], ["f_cola", "Cola (0,33 l)", "st", 0, 140, 1, 7, 0, 35]];
   var FOOD0 = [
-    ["f_skyr", "Skyr natur", "g", 11, 63, 250, 0, 0.2, 4], ["f_quark", "Magerquark", "g", 12, 67, 250, 0, 0.3, 4], ["f_greek", "Griechischer Joghurt fettarm", "g", 9, 60, 200, 0, 0.5, 4],
+    ["f_skyr", "Skyr natur", "g", 11, 63, 250, 0, 0.2, 4], ["f_quark", "Magerquark", "g", 12, 67, 500, 0, 0.3, 4], ["f_greek", "Griechischer Joghurt fettarm", "g", 9, 60, 200, 0, 0.5, 4],
     ["f_cottage", "Körniger Frischkäse", "g", 12, 98, 200, 0, 4.3, 2.6], ["f_harz", "Harzer Käse", "g", 28, 120, 100, 0, 0.5, 0], ["f_moz", "Mozzarella light", "g", 18, 165, 125, 0, 10, 1],
     ["f_gouda", "Gouda", "g", 25, 360, 30, 0, 29, 0], ["f_egg", "Ei (Größe M)", "st", 7, 80, 3, 0, 5.5, 0.4], ["f_white", "Eiklar", "g", 11, 48, 200, 0, 0.2, 0.7], ["f_milk", "Milch 1,5 %", "ml", 3.4, 47, 200, 0, 1.5, 4.8],
     ["f_chick", "Hähnchenbrust (roh)", "g", 23, 110, 200, 1, 1.5, 0], ["f_turkey", "Putenbrust (roh)", "g", 24, 105, 200, 1, 1, 0], ["f_beef", "Rinderhack 5 % Fett (roh)", "g", 21, 125, 200, 1, 5, 0],
@@ -5528,7 +5647,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     ["f_l_gluehwein", "Glühwein (Becher 0,2 l)", "st", 0, 200, 1, 7, 0, 30],
     ["f_l_latte", "Latte macchiato (0,3 l)", "st", 7, 130, 1, 7, 7, 10],
     ["f_l_cappu", "Cappuccino", "st", 3.5, 65, 1, 7, 3.5, 5],
-    ["f_l_kaffee", "Kaffee schwarz", "ml", 0.2, 2, 200, 7, 0, 0.3],
+    ["f_l_kaffee", "Kaffee schwarz", "ml", 0.2, 2, 100, 7, 0, 0.3],
     ["f_l_smoothie", "Smoothie", "ml", 0.6, 55, 250, 7, 0.2, 12],
     ["f_l_kakao", "Kakao/Schokomilch", "ml", 3.4, 70, 250, 7, 1.5, 10],
     ["f_l_proteinmilch", "Proteindrink (fertig)", "ml", 6.5, 60, 330, 7, 0.5, 5]];
@@ -5836,6 +5955,14 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Ab Version 42: Kategorien und erweiterte Liste. Eigene Werte bleiben, fehlende Lebensmittel kommen dazu.
      Ab Version 46 (food.v 3): vorbelegte Lebensmittel bekommen Fett und Kohlenhydrate, falls noch keine Werte da sind. */
   /* v102: Supplement-Vorlagen gelten je Kapsel. Als eigene Einträge kopierte alte „Tagesportion“-Vorlagen werden angeglichen. */
+  /* v302 (Wunsch des Nutzers): neue Standardportionen in der Bibliothek – Magerquark 500 g (vorher 250), Kaffee schwarz 100 ml (vorher 200).
+     Eigene, geänderte Kopien mit der alten Vorgabe werden einmal je Profil nachgezogen; danach bleibt eine bewusst geänderte Portion unangetastet. */
+  var PORT302 = { f_quark: [250, 500], f_l_kaffee: [200, 100] };
+  function portFix() {
+    var k = "tlfreunde-port302-" + PROF.active; try { if (localStorage.getItem(k)) return; } catch (e) { return; }
+    var fd = S.food, ch = 0; (fd.items || []).forEach(function (it) { var q = PORT302[it.id]; if (q && it.amt === q[0]) { it.amt = q[1]; ch = 1; } });
+    if (ch) { DOCS.food = clone(fd); persist("food"); } try { localStorage.setItem(k, "1"); } catch (e) {}
+  }
   function suppFix() {
     var fd = S.food, ch = 0;
     (fd.items || []).forEach(function (it) { var x = LIBMAP[it.id]; if (!x || !/^f_v8_(athmen|athwomen|o3vb)$/.test(it.id) || !/Tagesportion/.test(it.name || "")) return;
@@ -6558,7 +6685,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var sum = ent.reduce(function (a, e) { var ok = e.f != null && e.c != null; return { p: a.p + e.p, kcal: a.kcal + e.kcal, f: a.f + (ok ? e.f : 0), c: a.c + (ok ? e.c : 0), nofc: a.nofc + (ok ? 0 : 1) }; }, { p: 0, kcal: 0, f: 0, c: 0, nofc: 0 });
     var nf = function (v) { return Math.round(v).toLocaleString("de-DE"); }, kc = di ? di.kcal : 0, rest = kc - sum.kcal, pg = mc ? mc.p : 0;
     /* Kopf: was heute an Kalorien noch offen ist, Balken in Makrofarben, darunter Protein, Fett und Kohlenhydrate. */
-    var top = head + cafLine(cafEvents(t, ent)) + waterLine(t, !!(di && di.train)); /* v146 (Wunsch des Nutzers): Wasser zwischen Koffein und kcal */ /* v105 (Wunsch des Nutzers): Koffein ganz oben, wird sonst unterschätzt */
+    var top = head + cafLine(cafEvents(t, ent)) + '<div class="fsec fs-w">' + waterLine(t, !!(di && di.train)) + '</div><div class="fsec fs-k">'; /* v308 (Wunsch des Nutzers, Variante A): Trinken und Kalorien je in einem getönten Kasten wie das Koffein */ /* v146 (Wunsch des Nutzers): Wasser zwischen Koffein und kcal */ /* v105 (Wunsch des Nutzers): Koffein ganz oben, wird sonst unterschätzt */
     /* Kalorienbalken in Makrofarben: Anteile aus Eiweiß × 4, Fett × 9, Kohlenhydrate × 4. Kalorien ohne Makroangabe (ältere Einträge) grau. */
     var km = { p: sum.p * 4, f: sum.f * 9, c: sum.c * 4 }, kx = Math.max(0, sum.kcal - km.p - km.f - km.c);
     /* Rundungsreste (Packungsangaben passen selten genau zu 4/9/4 kcal je g) nicht als grauen Strich zeigen, nur echte Einträge ohne Makros (seit v74). */
@@ -6576,18 +6703,33 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       segs = segs.indexOf('class="sg p"') >= 0 ? segs.replace(/(<div class="sg p"[^>]*><\/div>)/, function (m) { return m.replace('class="sg p"', 'class="sg p pj"') + gseg; }) : gseg + segs;
       gtxt = " Blass im Balken direkt hinter dem Protein („offen“): Kalorien für das noch fehlende Eiweiß, " + nf(gp) + " g × ≈ 5 kcal ≈ " + nf(Math.round(gk / 10) * 10) + " kcal (magere Quellen wie Hähnchen, Skyr oder Shake bringen etwas Fett und Kohlenhydrate mit)." +
         (gover ? " Damit landest du ≈ " + nf(Math.round((sum.kcal + gk - kc) / 10) * 10) + " kcal über dem Ziel." : " Danach bleiben ≈ " + nf(Math.round((kc - sum.kcal - gk) / 10) * 10) + " kcal.");
-      stats = (stats || "").replace(/(id="tip-gap"[^>]*>[\s\S]*?)(<\/p>)/, "$1" + gtxt.replace(/\$/g, "$$$$") + "$2");
     }
+    /* v310/v311 (Wunsch des Nutzers): wie beim Protein auch für Fett (× 9 kcal) und Kohlenhydrate (× 4 kcal) ein blasser Abschnitt „offen“
+       direkt hinter dem jeweiligen Makro; jeder nimmt nur den Platz, der nach den vorherigen „offen“-Abschnitten bis zum Ziel bleibt. */
+    var oUsed = gseg ? Math.min(gk, kc - sum.kcal) : 0, oSum = gseg ? gp * 4 : 0, OPN = {}; /* Prüfung „übers Ziel“ mit 4 kcal je g Eiweiß wie im Kalorienziel – die 5 kcal beim Protein schließen schon etwas Fett/KH ein */
+    [["f", "fg", mc ? mc.f : 0, sum.f, 9, "Fett"], ["c", "cg", mc ? mc.c : 0, sum.c, 4, "Kohlenhydrate"]].forEach(function (q) {
+      var og = Math.max(0, q[2] - q[3]), ok = og * q[4];
+      if (!(kc && og >= 1 && sum.kcal < kc)) return;
+      var ofit = Math.max(0, Math.min(ok, kc - sum.kcal - oUsed)); oUsed += ofit; oSum += ok;
+      var oov = sum.kcal + oSum > kc + 50, /* 50 kcal Spielraum: Makroziele sind gerundet */ oseg = '<div class="sg ' + q[1] + (oov ? " gov" : "") + '" style="width:' + (ofit / kc * 100).toFixed(2) + '%"></div>';
+      OPN[q[0]] = [ok, oov];
+      var re = new RegExp('(<div class="sg ' + q[0] + '"[^>]*><\\/div>)');
+      segs = re.test(segs) ? segs.replace(re, function (m) { return m.replace('class="sg ' + q[0] + '"', 'class="sg ' + q[0] + ' pj"') + oseg; }) : segs.replace(/(<div class="sg x"|$)/, oseg + "$1");
+      gtxt += " Blass hinter " + (q[0] === "f" ? "dem Fett" : "den Kohlenhydraten") + " („offen“): noch fehlend " + nf(og) + " g × " + q[4] + " kcal ≈ " + nf(Math.round(ok / 10) * 10) + " kcal." + (oov ? " Alles Offene zusammen bringt dich über das Ziel (rötlich)." : "");
+    });
+    if (gtxt) stats = (stats || "").replace(/(id="tip-gap"[^>]*>[\s\S]*?)(<\/p>)/, "$1" + gtxt.replace(/\$/g, "$$$$") + "$2");
     if (kc) top += '<div class="drow"><div class="dline"><span class="dlab">' + ic("flame", "dk") + (rest >= 0 ? 'Noch <b class="dbig">' + nf(rest) + "</b> kcal" : '<b class="dbig fover">' + nf(-rest) + "</b> kcal drüber") + '</span><span class="dside">' + nf(sum.kcal) + " / " + nf(kc) + "</span></div>" +
       '<div class="dtrack sgs' + (rest < 0 ? " over" : "") + '" role="img" aria-label="' + nf(sum.kcal) + " von " + nf(kc) + ' kcal gegessen">' + segs + "</div></div>";
     else top += '<div class="drow"><div class="dline"><span class="dlab">' + ic("flame", "dk") + 'Gegessen <b class="dbig">' + nf(sum.kcal) + '</b> kcal</span></div><p class="small muted">Für dein Kalorienziel trag unter „Körper“ dein Gewicht und deine Angaben ein.</p></div>';
     var mcol = function (k, lab, v, goal, warnOver) { return '<div class="mcol"><span class="mlab"><span class="mdt ' + k + '"></span>' + lab + '</span><span class="mval' + (goal && warnOver && v > goal * 1.05 ? " fover" : "") + '"><b>' + nf(v) + "</b>" + (goal ? " / " + nf(goal) : "") + " g</span></div>"; };
     /* Legende: „offen“ steht direkt neben Protein (seit v73), wie im Balken. */
-    top += '<div class="mgrid' + (gseg ? " m4" : "") + '">' + mcol("p", "Protein", sum.p, pg, false) +
-      (gseg ? '<div class="mcol"><span class="mlab"><span class="mdt pg' + (sum.kcal + gk > kc ? " gov" : "") + '"></span>offen</span><span class="mval">≈ <b>' + nf(Math.round(gk / 10) * 10) + "</b> kcal</span></div>" : "") +
-      mcol("f", "Fett", sum.f, mc ? mc.f : 0, true) + mcol("c", "Kohlenh.", sum.c, mc ? mc.c : 0, true) + "</div>";
+    /* v311: „offen“ steht als kleine Zeile unter dem jeweiligen Makro (drei Spalten statt bis zu sechs) */
+    var mOpen = function (k, kk, over) { return '<span class="mopen"><span class="mdt ' + k + (over ? " gov" : "") + '"></span>≈ ' + nf(Math.round(kk / 10) * 10) + " kcal offen</span>"; };
+    var mcol2 = function (k, lab, v, goal, warnOver, op) { return mcol(k, lab, v, goal, warnOver).replace(/<\/div>$/, (op || "") + "</div>"); };
+    top += '<div class="mgrid">' + mcol2("p", "Protein", sum.p, pg, false, gseg ? mOpen("pg", gk, sum.kcal + gk > kc) : "") +
+      mcol2("f", "Fett", sum.f, mc ? mc.f : 0, true, OPN.f ? mOpen("fg", OPN.f[0], OPN.f[1]) : "") + mcol2("c", "Kohlenh.", sum.c, mc ? mc.c : 0, true, OPN.c ? mOpen("cg", OPN.c[0], OPN.c[1]) : "") + "</div>";
     if (sum.nofc) top += '<p class="small muted">' + sum.nofc + (sum.nofc === 1 ? " Eintrag" : " Einträge") + " ohne Fett- und KH-Werte, im Balken grau.</p>";
-    top += stats || "";
+    top += (stats || "") + "</div>";
     var h = top, past = nDay() !== t;
     /* v218 (Wunsch des Nutzers): beim Nachtragen steht das Formular unten im Rückblick (kein Springen nach oben) */
     if (past) h += '<div class="ndatebar" role="status"><span>Nachtragen für <b>' + WDAYS[dateOf(nDay()).getDay()].slice(0, 2) + ". " + dfmt(nDay(), 1) + '</b> läuft unten im Rückblick</span><button class="ghost" data-act="ndate" data-id="">Beenden</button></div>';
@@ -6985,9 +7127,13 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       /* Defizit heute: Verbrauch des Tages minus Kalorienziel. Der Verbrauch wird wie das Ziel auf Trainings- und
          Ruhetage verteilt (Trainingstag rund 3,5 kcal pro kg mehr), im Wochenschnitt ergibt das die Erhaltungskalorien. */
       var use = E.maint + (E.n ? (di.train ? E.d * ((di.fac || 1) - E.n / 7) : -E.d * E.n / 7) : 0), gap = Math.round(use) - di.kcal;
-      var gl = Math.abs(gap) < 50 ? ["even", "Ausgeglichen", "±0", "maintain"] : gap > 0 ? ["def", "Defizit", "−" + gap.toLocaleString("de-DE"), "down"] : ["sur", "Überschuss", "+" + (-gap).toLocaleString("de-DE"), "bulk"];
-      stats = '<p class="dline1">' + ic(gl[3], gl[0]) + "<span>" + gl[1] + ' <b class="' + gl[0] + '">' + gl[2] + " kcal</b> · Verbrauch <b>" + Math.round(use).toLocaleString("de-DE") + " kcal</b></span>" + ib("gap") + "</p>" +
-        itx("gap", kcalSteps(E, di, use) + "Geplantes Defizit: geschätzter Verbrauch " + (E.measured != null ? "(aus Gewichtsverlauf und Kalorienzufuhr)" : "(nach Formel)") + " minus Ziel von heute" + (E.n ? " (" + (di.train ? "Trainingstag" : "Ruhetag") + ")" : "") + ". Was du tatsächlich isst, zeigt der Balken oben.") + measLine(E, list);
+      /* v304→v305 (Wunsch des Nutzers): Die Zeile zeigt das Defizit nach dem, was heute bis jetzt eingetragen ist (Verbrauch − gegessen);
+         das geplante Defizit (Verbrauch − Ziel) steht klein dahinter. */
+      var dEnt = (S.nutri["n_" + t] || {}).entries || [], eaten = Math.round(dEnt.reduce(function (a, e) { return a + (e.kcal || 0); }, 0)), now = Math.round(use) - eaten;
+      var sgn = function (v) { return Math.abs(v) < 50 ? "±0" : (v > 0 ? "−" : "+") + Math.abs(v).toLocaleString("de-DE"); };
+      var gl = Math.abs(now) < 50 ? ["even", "Ausgeglichen", "maintain"] : now > 0 ? ["def", "Defizit", "down"] : ["sur", "Überschuss", "bulk"];
+      stats = '<p class="dline1">' + ic(gl[2], gl[0]) + "<span>" + gl[1] + ' <b class="' + gl[0] + '">' + sgn(now) + " kcal</b> · Ziel " + sgn(gap) + " · Verbrauch " + Math.round(use).toLocaleString("de-DE") + "</span>" + ib("gap") + "</p>" +
+        itx("gap", kcalSteps(E, di, use) + "Defizit bis jetzt: geschätzter Verbrauch " + (E.measured != null ? "(aus Gewichtsverlauf und Kalorienzufuhr)" : "(nach Formel)") + " " + Math.round(use).toLocaleString("de-DE") + " kcal minus heute gegessen " + eaten.toLocaleString("de-DE") + " kcal. Es wird im Lauf des Tages kleiner, je mehr du einträgst. Ziel: das geplante Defizit, also Verbrauch minus Kalorienziel von heute" + (E.n ? " (" + (di.train ? "Trainingstag" : "Ruhetag") + ")" : "") + ". Isst du genau dein Ziel, landest du am Abend dort.") + measLine(E, list);
     }
     var head = '<div class="dhead"><span class="ddate">' + ic("cal") + "<span>" + WDAYS[dateOf(t).getDay()].slice(0, 2) + ". " + dfmt(t) + (E && E.n && !di.train ? '<span class="muted"> · Ruhetag</span>' : "") + "</span></span>" + '<span class="dpills">' +
       /* v128 (Wunsch des Nutzers): Trainingstag deutlich als Pille statt grauer Text */
@@ -7259,7 +7405,8 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     else if (a === "nutp") { S.nutP = id; if ($("nutbox")) $("nutbox").innerHTML = nutBlock(); }
     else if (a === "calplanopen") { S.calPlanOpen = true; renderCal(); }
     else if (a === "calplanx") { S.calPlanOpen = false; renderCal(); }
-    else if (a === "calunplan") { var scu = clone(S.sched || {}); delete scu[S.calSel]; S.sched = scu; S.calPlanOpen = false; saveSettings(); renderCal(); if (S.tab === "home") renderHome(); }
+    else if (a === "calunplan") { var scu = clone(S.sched || {}); /* v298: an üblichen Trainingstagen „-“ = bewusst kein Training, sonst sagte nextTraining den Tag gleich wieder „voraussichtlich“ voraus (Woche/Tag) */
+      if (((S.person || {}).tdays || []).indexOf(dateOf(S.calSel).getDay()) >= 0) scu[S.calSel] = "-"; else delete scu[S.calSel]; S.sched = scu; S.calPlanOpen = false; saveSettings(); renderCal(); if (S.tab === "home") renderHome(); }
     else if (a === "wlog") { S.wOpen = !S.wOpen; renderHome(); }
     else if (a === "wplus" || a === "wminus" || a === "wdel") {
       var wd = S.nutri["n_" + today()] ? clone(S.nutri["n_" + today()]) : { kind: "nutri", date: today(), entries: [] }, wl = Array.isArray(wd.water) ? wd.water.slice() : [];
@@ -7339,6 +7486,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     else if (a === "open") { S.trainView = "edit"; S.date = b.dataset.date; S.dayId = id; draft = null; showTab("train"); goSess(); }
     else if (a === "calsel") { S.calPlanOpen = false; S.calSel = S.calSel === id ? null : id; if (S.calSel) { S.calRef = id; S.calMonth = id.slice(0, 7); } renderCal(); }
     else if (a === "calview") { S.calView = id; S.calRef = S.calSel || S.calRef || today(); S.calSel = id === "d" ? S.calRef : S.calSel; S.calMonth = S.calRef.slice(0, 7); try { localStorage.setItem("tlfreunde-calview", id); } catch (e) {} renderCal(); }
+    else if (a === "caltoday") { var tt = today(); S.calPlanOpen = false; S.calRef = tt; S.calMonth = tt.slice(0, 7); S.calSel = tt; renderCal(); }
     else if (a === "calnav") {
       var V2 = S.calView || "m";
       if (V2 === "m") { var cm = new Date(+S.calMonth.slice(0, 4), +S.calMonth.slice(5, 7) - 1 + (+id), 1); S.calMonth = cm.getFullYear() + "-" + pad(cm.getMonth() + 1); S.calSel = null; S.calRef = S.calMonth + "-01"; }
