@@ -1154,8 +1154,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 319; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 320; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 320, tab: "home", text: "Schlichtere Symbole bei den Mahlzeiten: Tasse, Teller mit Besteck, Mond und ein angebissener Keks." },
     { v: 319, tab: "home", text: "Essensliste übersichtlicher: Frühstück, Mittag, Abendessen und Snacks stehen als eigene Karten mit Symbol, Anzahl der Einträge und den kcal der Mahlzeit. Kopf antippen klappt auf und zu. Alle ✕ zum Löschen sind jetzt rot wie die anderen Lösch-Knöpfe." },
     { v: 318, tab: "body", text: "Gewichtsdiagramm: Die Skala zeigt jetzt jedes Kilo (90, 91, 92 …), dazwischen Rasterlinien alle 0,5 kg." },
     { v: 317, tab: "body", text: "Gewichtsdiagramm: etwas höher (320 statt 250 Pixel), damit man den Verlauf besser sieht." },
@@ -6589,12 +6590,12 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
      (Frühstück 05:00–10:29, Mittag 11:00–14:29, Abendessen ab 17:30, sonst Snacks) oder fest über e.mz (Ziehen oder Auswahl im Eintrag).
      Alle vier immer sichtbar, je Gruppe auf-/zuklappbar (Merker trainingslog-mzopen, gilt für alle Tage); eingeklappt rechts Makros + kcal. */
   var MZ = [["f", "Frühstück"], ["m", "Mittag"], ["a", "Abendessen"], ["s", "Snacks"]];
-  var MZSV = function (d, tr) { return '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="' + tr + '">' + d + "</g></svg>"; }; /* tr: jede Form auf 21 × 21 in der Mitte (v319: größer auf Wunsch des Nutzers); Strich bleibt gleich (non-scaling-stroke) */
-  var MZICO = { /* v319: Symbole nach Vorlage des Nutzers nachgezeichnet – Frühstück Müslischale, Mittag Suppe mit Dampf, Abendessen Servierglocke, Snacks Apfel mit Blatt */
-    f: MZSV('<ellipse cx="12" cy="10" rx="8.5" ry="2"/><path d="M3.5 10c.3 4.8 3.9 8 8.5 8s8.2-3.2 8.5-8"/><path d="M9.3 18v1.6h5.4V18"/><path d="M6.4 12.6c.4 1.2 1.1 2 2 2.6"/><path d="M6.6 10.4c.3-.9 1.3-1.1 1.9-.4M9.6 9.8c.3-.9 1.4-1 2-.2M8.4 8.6c.3-.8 1.2-.9 1.7-.2"/><path d="M14.3 10.2 18 4.1a1.25 1.25 0 0 1 2.1 1.3l-3.9 5.2"/>', "translate(-2.82 -2.37) scale(1.235)"),
-    m: MZSV('<ellipse cx="12" cy="11.6" rx="8" ry="1.6"/><path d="M4 11.6c.6 3.8 3.9 6.3 8 6.3s7.4-2.5 8-6.3"/><path d="M6.4 16.8c-1.3.4-2.1.9-2.1 1.4 0 1.1 3.4 1.9 7.7 1.9s7.7-.8 7.7-1.9c0-.5-.8-1-2.1-1.4"/><path d="M9 4.2c-.8.9-.8 1.6 0 2.4s.8 1.5 0 2.3M12 3.2c-.9 1-.9 1.8 0 2.7s.9 1.8 0 2.7M15 4.2c-.8.9-.8 1.6 0 2.4s.8 1.5 0 2.3"/>', "translate(-2.91 -2.48) scale(1.243)"),
-    a: MZSV('<path d="M10.5 7.9a1.5 1.5 0 1 1 3 0"/><path d="M4.6 16a7.4 8.2 0 0 1 14.8 0"/><rect x="3" y="16" width="18" height="2.6" rx="1.3"/>', "translate(-2.0 -2.58) scale(1.167)"),
-    s: MZSV('<path d="M12 8.6c-1.6-1.2-3.5-1.4-5-.6-1.7.9-2.5 2.8-2.3 5.1.3 3.6 2.6 7.3 5.2 7.3.9 0 1.4-.5 2.1-.5s1.2.5 2.1.5c2.6 0 4.9-3.7 5.2-7.3.2-2.3-.6-4.2-2.3-5.1-1.5-.8-3.4-.6-5 .6z"/><path d="M12 8.6c.1-2-.4-3.4-1.9-4.3"/><path d="M12.5 6.6c.3-1.9 1.9-3 4.1-2.9-.3 2-1.9 3-4.1 2.9z"/>', "translate(-3.08 -3.14) scale(1.257)") };
+  var MZSV = function (d, tr) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="' + tr + '">' + d + "</g></svg>"; }; /* tr: jede Form auf 16 hoch in der Mitte (Teller bis 21 breit), Bild 22 px (v320, Wunsch des Nutzers); Strich bleibt gleich (non-scaling-stroke) */
+  var MZICO = { /* v320 (Wunsch des Nutzers: „minimalistischer“): schlichte Symbole – Frühstück Tasse mit Dampf, Mittag Teller mit Gabel und Messer (mit Abstand), Abendessen Mond, Snacks angebissener Keks */
+    f: MZSV('<path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c-.8 1 .8 2 0 3M12 3.5c-.8 1 .8 2 0 3"/>', "translate(0 .75)"),
+    m: MZSV('<circle cx="12" cy="12" r="5.4"/><path d="M2.2 4v5.5M1 4v3a1.2 1.2 0 0 0 2.4 0V4M2.2 9.5V20"/><path d="M22.8 4c-1.4.9-2 3-2 5.6 0 .5.4.9.9.9h1.1V4zM22.8 10.5V20"/>', "translate(0.54 0.44) scale(0.963)"),
+    a: MZSV('<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/><path d="M16 4.5v3M14.5 6h3"/>', "translate(.09 -.57) scale(1.02)"),
+    s: MZSV('<path d="M20 12.2A8 8 0 1 1 11.3 4.03a3.1 3.1 0 0 0 3.8 4.2 3.1 3.1 0 0 0 2.7 2.8 3.1 3.1 0 0 0 2.2 1.17z"/><path d="M8.5 10h.01M11.5 13.5h.01M8.5 15.5h.01M15 16h.01"/>', "translate(-0.0 -0.02) scale(1.0)") };
   function mzAuto(t) { if (!HMRE.test(t || "")) return "s"; var m = +t.slice(0, 2) * 60 + +t.slice(3, 5); return m >= 300 && m < 630 ? "f" : m >= 660 && m < 870 ? "m" : m >= 1050 ? "a" : "s"; }
   function mzOf(e) { return /^[fmas]$/.test(e.mz) ? e.mz : mzAuto(e.t); }
   function mzOpen() { try { var o = JSON.parse(localStorage.getItem("trainingslog-mzopen") || "{}"); return o && typeof o === "object" ? o : {}; } catch (x) { return {}; } }
