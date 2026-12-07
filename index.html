@@ -1155,8 +1155,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 322; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 323; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 323, tab: "body", text: "Gewichtsdiagramm: An der Ziellinie liegt keine graue Zahl und Rasterlinie mehr unter der grünen – sauber statt übereinander." },
     { v: 322, tab: "train", text: "Kalender mit Kalenderwochen: In der Monatsansicht steht die KW links neben jeder Woche, in der Tag- und Wochenansicht oben im Kopf." },
     { v: 321, tab: "home", text: "„Mittag“ heißt jetzt „Mittagessen“." },
     { v: 320, tab: "home", text: "Schlichtere Symbole bei den Mahlzeiten: Tasse, Teller mit Besteck, Mond und ein angebissener Keks." },
@@ -5571,10 +5572,12 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
        (bei 320 px Höhe bis gut 11 kg Spanne), sonst 2/2,5/5/10 kg; Rasterlinien bei der halben Schrittweite (also 0,5 kg). */
     var pxk = (H - T - B) / (hi - lo), step = [1, 2, 2.5, 5, 10, 20].filter(function (m) { return m * pxk >= 22; })[0] || 20, g = "", yl = "";
     /* v304 (Wunsch des Nutzers): Raster doppelt so fein wie die Beschriftung (seit v318 meist Zahlen jedes Kilo, Linien alle 0,5 kg) */
-    for (var sv = Math.ceil(lo / (step / 2)) * (step / 2); sv <= hi + 1e-9; sv += step / 2) if (Math.abs(sv / step - Math.round(sv / step)) > 1e-6) g += '<line class="grid" x1="0" x2="' + W + '" y1="' + Y(sv).toFixed(1) + '" y2="' + Y(sv).toFixed(1) + '"/>';
+    for (var sv = Math.ceil(lo / (step / 2)) * (step / 2); sv <= hi + 1e-9; sv += step / 2) if (Math.abs(sv / step - Math.round(sv / step)) > 1e-6 && !(gIn && Math.abs(Y(sv) - Y(goal)) < 1)) g += '<line class="grid" x1="0" x2="' + W + '" y1="' + Y(sv).toFixed(1) + '" y2="' + Y(sv).toFixed(1) + '"/>';
     for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
-      g += '<line class="grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>';
-      yl += '<text x="25" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + fmt(Math.round(v * 10) / 10) + "</text>";
+      /* v323: an der Ziellinie keine graue Zahl/Linie darunter (lag sonst übereinander); Zahlen, die die Ziel-Zahl berühren würden, entfallen */
+      var gNear = gIn, gOn = gNear && Math.abs(Y(v) - Y(goal)) < 1;
+      if (!gOn) g += '<line class="grid" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>';
+      if (!(gNear && Math.abs(Y(v) - Y(goal)) < 14)) yl += '<text x="25" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + fmt(Math.round(v * 10) / 10) + "</text>";
     }
     var tx = X(Date.parse(t)), vg = "", dl = "";
     /* v309 (Wunsch des Nutzers): herausgezoomt im 7-Tage-Raster ab heute rückwärts statt nach Montagen – so liegen die beschrifteten
