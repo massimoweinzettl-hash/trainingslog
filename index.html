@@ -1155,8 +1155,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 323; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 324; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 324, tab: "home", text: "Rundgang: Im Modus „Nur Ernährung“ fehlt die Station Fortschritt, und die Station Ernährung zeigt immer „Heute“." },
     { v: 323, tab: "body", text: "Gewichtsdiagramm: An der Ziellinie liegt keine graue Zahl und Rasterlinie mehr unter der grünen – sauber statt übereinander." },
     { v: 322, tab: "train", text: "Kalender mit Kalenderwochen: In der Monatsansicht steht die KW links neben jeder Woche, in der Tag- und Wochenansicht oben im Kopf." },
     { v: 321, tab: "home", text: "„Mittag“ heißt jetzt „Mittagessen“." },
@@ -5175,7 +5176,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   }
   /* v128: im Modus „Nur Ernährung“ ohne die Stationen Plan und Training */
   function tourIdx(t) { for (var i = 0; i < TOUR.length; i++) if (TOUR[i][0] === t) return i; return -1; }
-  function tourList() { var l = []; TOUR.forEach(function (st, i) { if (!(foodOnly() && (st[2] === "plan" || st[2] === "train")) && !(cardioOnly() && st[2] === "plan")) l.push(i); }); return l; }
+  function tourList() { var l = []; TOUR.forEach(function (st, i) { if (!(foodOnly() && (st[2] === "plan" || st[2] === "train" || st[2] === "prog")) && !(cardioOnly() && st[2] === "plan")) l.push(i); }); return l; } /* v324: „Nur Ernährung“ ohne Fortschritt (Reiter fehlt dort) */
   var tourStep = -1, tourFrom = 0; /* tourFrom = 1: nach der Einrichtung ohne „Willkommen“ */
   function tourKey() { return "trainingslog-tour-" + PROF.active; }
   function tourDue() {
@@ -5191,8 +5192,10 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     document.querySelectorAll(".tfocus").forEach(function (x) { x.classList.remove("tfocus"); }); document.body.classList.remove("tfocusing");
     if (tab !== "settings" && $("setp")) setClose();
     tourStep = i;
+    var hsecFix = tab === "home" && (S.homeSec || "today") !== "today"; if (hsecFix) S.homeSec = "today"; /* v324: Station Ernährung erklärt „Heute“ – auch wenn vorher ein anderer Bereich offen war */
     if (tab === "settings") setOpen();
     else if (tab !== "gear") showTab(tab);
+    if (hsecFix && S.tab === "home") renderHome();
     /* Nur zwischen Hauptreitern gleiten; innerhalb eines Reiters (z. B. Ernährung-Unterbereiche) bleibt alles ruhig. */
     if (tab !== "settings" && previousTab !== tab && previousIndex >= 0 && nextIndex >= 0 && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       var pane = $("tab-" + tab), slideClass = nextIndex > previousIndex ? "tour-slide-forward" : "tour-slide-back";
