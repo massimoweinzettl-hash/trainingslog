@@ -392,6 +392,7 @@ button.ghost { border-color: transparent; background: none; color: var(--accent)
    zwischen zwei Reste-Zeilen (10 px) überlappen sich die Tippflächen nicht. */
 button.xs.rbtn { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 50%; font-size: 16px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto }
 button.xs.rbtn::after { inset: -6px -4px }
+button.xs.rbtn[data-armed] { width: auto; padding: 0 10px; border-radius: 17px; font-size: 13px; font-weight: 650; white-space: nowrap; background: var(--bad); border-color: var(--bad); color: var(--bg, #fff) !important } .restc:has(> .rbtn[data-armed]) > .rbtn:not([data-armed]) { display: none } /* v325: Löschabfrage an runden ✕-Knöpfen als rote Kapsel statt Text über den Knöpfen; der Stift daneben weicht solange */
 .restc { display: inline-flex; align-items: center; gap: 6px } .dlyline:has(> .restc) { row-gap: 10px }
 button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } /* v319 (Wunsch des Nutzers): auch jedes ✕, das etwas löscht, rot */ button.danger:not(.ghost):not(.mv) { border-color: var(--bad) } /* v176 (Wunsch des Nutzers): Löschen überall rot und deutlich */
 
@@ -1155,8 +1156,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 324; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 325; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 325, tab: "home", text: "Löschabfrage an runden ✕-Knöpfen (z. B. Reste, Meal Prep) erscheint als kompakte rote Kapsel statt als Text über den Knöpfen." },
     { v: 324, tab: "home", text: "Rundgang: Im Modus „Nur Ernährung“ fehlt die Station Fortschritt, und die Station Ernährung zeigt immer „Heute“." },
     { v: 323, tab: "body", text: "Gewichtsdiagramm: An der Ziellinie liegt keine graue Zahl und Rasterlinie mehr unter der grünen – sauber statt übereinander." },
     { v: 322, tab: "train", text: "Kalender mit Kalenderwochen: In der Monatsansicht steht die KW links neben jeder Woche, in der Tag- und Wochenansicht oben im Kopf." },
@@ -8143,7 +8145,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       else if (a === "ckx") { if (!ck2 || !arm(b, "Gericht verwerfen?")) return; fdk.cooks = fdk.cooks.filter(function (c) { return c !== ck2; }); S.nForm = null; }
       else if (a === "ckeat") { if (!ck2 || !ck2.parts.length) return; cookEat(fdk, ck2); ck2.done = true; ck2.left = mealPortions(ck2) - 1; ck2.date = nDay(); S.nForm = null; } /* v182: bleibt auch ohne Reste 14 Tage, damit die Zutaten änderbar bleiben */
       else { var cr = (fdk.cooks || []).filter(function (c) { return c.id === id; })[0]; if (!cr) return;
-        if (a === "ckrx" && !arm(b, "Reste entfernen?")) return;
+        if (a === "ckrx" && !arm(b, "Löschen?")) return;
         if (a === "ckrest") { cookEat(fdk, cr); cr.left = Math.max(0, cr.left - 1); }
         if (a === "ckrx") { cr.left = 0; if (S.ckEdit === cr.id) { S.ckEdit = null; S.nForm = null; } } }
       (fdk.cooks || []).forEach(function (c) { if (c.done && c.date < addDays(today(), -14)) cookSnap(fdk, c); }); /* v215: Zutaten vor dem Löschen in die Einträge schreiben */
