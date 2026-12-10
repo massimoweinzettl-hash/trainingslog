@@ -2,7 +2,7 @@
 
 Diese Datei ist der gemeinsame Stand für alle KI-Assistenten, die an diesem Repo arbeiten (Claude, ChatGPT/Codex). **Zuerst lesen, bei jeder Änderung mitpflegen.** Kurz halten: nur der aktuelle Stand, keine Geschichte (die steht in `VERLAUF.md`). Das Repo ist öffentlich – hier nichts Persönliches eintragen.
 
-**Stand:** v326 (10.12.2026)
+**Stand:** v327 (10.12.2026)
 
 ## Vor jeder Arbeit
 1. `git pull` und `git log --oneline -15`: Hat der andere Assistent seit dem letzten Mal etwas geändert? Dann diese Änderungen zuerst durchsehen und Auffälligkeiten dem Besitzer melden, nicht ungefragt im fremden Bereich umbauen.
@@ -32,7 +32,7 @@ Diese Datei ist der gemeinsame Stand für alle KI-Assistenten, die an diesem Rep
 - Docs: `workout` (`w_<Datum>_<Tag>`), `body` (`b_<Datum>`), `nutri` (`n_<Datum>`, Einträge mit `p`, `kcal`, `f`, `c`, `n` = Nährstoffvektor nach `NUTK`, `it`/`amt` = Lebensmittel und Menge), `settings`, `food` (eigene Lebensmittel, Favoriten, Meal Prep, Präparate, Gerichte), `cardio` (`c_<Datum>_<id>`), `plan`.
 - **Farben nur über CSS-Tokens** (`:root`, Dunkel-Blöcke, Design-Blöcke `data-look`/`data-skin`). Makros: Protein `--pr` Orange, Fett `--m-f` Gelb, Kohlenhydrate `--m-c` Neon Mint, Koffein `--caf` Lila.
 - Klick-Handler reagiert auf `button[data-act]`; Ausnahmen mit eigenem Zweig davor (`[data-eat]`, `.nutrow[data-ns]`).
-- Lebensmittel: Bibliothek `FOODLIB` im Code, Nährstoffe `NUTR` (Bundeslebensmittelschlüssel 4.0), Markenprodukte `PROD` (Open Food Facts). Eigene Lebensmittel ohne Nährstoffwerte nutzen die Bibliothekswerte gleichen Namens (`nutSrc`/`nutTwin`).
+- Lebensmittel: Bibliothek `FOODLIB` im Code, Nährstoffe `NUTR` (Bundeslebensmittelschlüssel 4.0), Markenprodukte `PROD` (Open Food Facts). Eigene Lebensmittel ohne Nährstoffwerte nutzen die Bibliothekswerte gleichen Namens (`nutSrc`/`nutTwin`). Suche über `fMatch()` (Umlaute, Mehrzahl, Synonyme `FSYN`); Open-Food-Facts-Textsuche nur auf Knopfdruck („Online suchen …“), Treffer werden lokal gespeichert.
 - **Verbrauch (`energy()`):** Formel (Grundumsatz × Aktivität), ab 14 Tagen Gewicht + Essen gemessen (Zufuhr − Trend × 1100), Zeitraum höchstens 28 Tage und erst ab `trendFrom(Phase)` (erste Woche einer Phase = Wasser, v312). Aus Essenseinträgen (≥ 70 % der Tage) zählt die Messung voll (`E.mw = 1`, v314 – Simulation mit 1.000 Demo-Personen: in jeder Eintrage-Gruppe genauer als Formel oder Gewichtung); nur die feste Angabe „Aktuelle Kalorien“ (ohne Einträge) wechselt nach Zeit. „Langsamer als die Faustregel“ wird in `slowWhy()` begründet (v313).
 - Keine persönlichen Daten in den Code. Keine fremden Bilder; Piktogramme und Symbole sind eigene SVGs.
 - **iPhone-App:** Capacitor (`package.json`, `capacitor.config.json`, `app/copy-web.mjs`); `ios/`, `www/`, `node_modules/` nur lokal beim Besitzer. Lokale KI „Frag die App“ nur dort (Plugin `app/ki-plugin`, Apples On-Device-Modell); in der Web-App kein KI-Knopf.
@@ -60,5 +60,6 @@ Diese Datei ist der gemeinsame Stand für alle KI-Assistenten, die an diesem Rep
 - **Rundgang** (`TOUR`): Willkommen → Ernährung → Training → Fortschritt → Körper → Plan → Zahnrad → Einstellungen.
 
 ## Offen
+- Bibliothek um ~1000 Lebensmittel aus BLS 4.0 erweitern (Wunsch des Besitzers; braucht Zugriff auf blsdb.de, Umgebung „trainingslog“). Dabei v326-Einträge (Kürbisse, Rinderhack 20 %, Tatar) gegen BLS prüfen und `NUTR` ergänzen; BLS-Quelle/Lizenz (CC BY 4.0) mit Änderungshinweis nennen.
 - Markenprodukte ohne Nährstoffwerte (z. B. Haferflocken einer Marke) haben keine Ballaststoffe/Vitamine – Übernahme vom Grundlebensmittel angeboten, nicht beauftragt.
 - Kohlenhydrat-Mint und das Grün abgehakter Supplemente liegen nah beieinander – Besitzer prüft.
