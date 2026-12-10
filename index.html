@@ -524,6 +524,22 @@ button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } /* v3
 .wscroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin }
 .wscroll svg { width: auto; height: auto; max-width: none; display: block }
 .chart .vday { stroke: var(--line); stroke-width: 1; opacity: .7 }
+/* v334: Gewichtsdiagramm im Depot-Stil */
+.wdtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px } .wdtop .eyebrow { margin: 0 }
+.chips.wdr { flex-wrap: nowrap; gap: 2px; margin: 0 } #wcorr .chips.wdr button, #wcorr .chips.wdr button[aria-pressed] { min-height: 32px; min-width: 38px; padding: 0 8px; border: 0; background: none; color: var(--muted); font-weight: 700; font-size: 14px; border-radius: 9px; box-shadow: none }
+#wcorr .chips.wdr button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 7%, var(--surface)); color: var(--ink) }
+.wdhead { min-height: 54px; margin: 2px 0 2px } .wdval { font: 750 30px/1.1 var(--body); color: var(--ink); letter-spacing: -.5px; font-variant-numeric: tabular-nums } .wdval small { font-size: 16px; font-weight: 650; color: var(--muted) }
+.wdsub { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 18px } .wdsub b { color: var(--ink) }
+.wdplot { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-y; margin-bottom: 4px } .wdplot svg { display: block; overflow: visible }
+.wdplot .wdln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round }
+.wdplot .wdln.wd-g, .wdsub .wd-g { stroke: var(--good); color: var(--good) } .wdplot .wdln.wd-b, .wdsub .wd-b { stroke: var(--bad); color: var(--bad) } .wdplot .wdln.wd-n { stroke: var(--accent) } .wdsub .wd-n { color: var(--ink) }
+.wdsub .wd-g, .wdsub .wd-b, .wdsub .wd-n { font-weight: 700 }
+.wdplot .wddot, .wdplot .wdcurc { stroke: var(--surface); stroke-width: 2 } .wdplot .wd-g:is(.wddot, .wdcurc) { fill: var(--good) } .wdplot .wd-b:is(.wddot, .wdcurc) { fill: var(--bad) } .wdplot .wd-n:is(.wddot, .wdcurc) { fill: var(--accent) }
+.wdplot .wdbase { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 0 7; stroke-linecap: round; opacity: .45 }
+.wdplot .wdgoal { stroke: var(--goal-g); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .8 }
+.wdplot text.wdy, .wdplot text.wdx { fill: var(--muted); font: 600 12px var(--body); font-variant-numeric: tabular-nums } .wdplot text.wdg { fill: var(--goal-g) }
+.wdplot .wdcur { stroke: var(--ink); stroke-width: 1; opacity: .35 }
+#wcorr.wdon .wdval { color: var(--ink) }
 .wfhead { display: flex; align-items: center; justify-content: space-between; gap: 8px } .wfbtn { flex: none; min-width: 36px; min-height: 36px; padding: 0 10px; border-radius: 10px; font-size: 18px; line-height: 1 } /* v288 */
 .wfull { position: fixed; inset: 0; z-index: 90; background: var(--surface); overflow: hidden; overscroll-behavior: none }
 .wfull .wfrot { position: absolute; top: 0; left: 100vw; width: 100vh; width: 100dvh; height: 100vw; transform-origin: top left; transform: rotate(90deg); padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-left)) 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px }
@@ -3982,7 +3998,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     $("kcalbox").innerHTML = kcalBlock(list); renderPBox(); /* v237 */
     $("phlist").innerHTML = phaseList(list);
     var phw = phaseAt(today());
-    wcPaint($("wcorr"), list, { title: '<p class="eyebrow wfhead">Gewicht' + (phw ? " im " + PH[phw.type] : "") + '<button class="wfbtn" data-act="wfopen" aria-label="Diagramm im Vollbild (quer)">⤢</button></p>' });
+    wdPaint($("wcorr"), list);
     if ($("wfull")) wfPaint();
   }
 
@@ -5530,6 +5546,107 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     leg.innerHTML = "<b>" + wd + " " + dfmt(d) + "</b> " + (w ? "<b>" + fmt(w[0]) + " kg</b>" + (w[2] != null ? " (Ø " + r1(w[2]) + ")" : "") : "kein Gewicht") +
       (f ? ' · <span class="wk">KFA Ø ' + r1(f[0]) + " %</span>" + (raw != null ? " (Waage " + r1(raw) + ")" : "") : raw != null ? ' · <span class="wk">KFA ' + r1(raw) + " %</span>" : WC.leg.indexOf("KFA") >= 0 ? " · kein KFA" : "");
   }
+  /* v334 (Wunsch des Nutzers, Vorlage: Depot-Chart): Gewichtsdiagramm schlicht mit Zeitraum-Knöpfen (1W/1M/3M/1J/Max), einer durchgehenden Linie
+     (Ø 7 Tage), wenigen Werten rechts und gepunkteter Startlinie. Gedrückt halten und ziehen zeigt groß Gewicht und Datum über dem Diagramm,
+     bei jedem neuen Punkt ein haptischer Tick. Kein Scrollen/Zoomen mehr – der Zeitraum ersetzt das. Korridor/Prognose stehen als Text darunter. */
+  var WR = [["1w", 7, "1W", "letzte Woche"], ["1m", 30, "1M", "letzter Monat"], ["3m", 91, "3M", "letzte 3 Monate"], ["1j", 365, "1J", "letztes Jahr"], ["max", 0, "Max", "seit "]], WD = null;
+  var MONS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"], WDS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  function wRange() { var v = null; try { v = localStorage.getItem("trainingslog-wrange"); } catch (e) {} return WR.some(function (r) { return r[0] === v; }) ? v : "3m"; }
+  /* Haptik beim Ziehen: iPhone-App mit Apples Auswahl-Tick (wie im Aktien-Diagramm), Web-App über den Schalter-Umweg aus haptic() */
+  function hapTick(k) {
+    if (!hapOn()) return;
+    if (NATHAP) { try { Capacitor.nativePromise("Haptics", k === "start" ? "selectionStart" : k === "end" ? "selectionEnd" : "selectionChanged").catch(function () {}); } catch (e) {} if (k === "start") haptic(); return; }
+    if (k !== "end") haptic();
+  }
+  function wDepot(list, box) {
+    var t = today(), ph = phaseAt(t), all = list.filter(function (x) { return x.weight != null; });
+    if (!all.length) return null;
+    var rg = WR.filter(function (r) { return r[0] === wRange(); })[0], from = rg[1] ? addDays(t, -(rg[1] - 1)) : all[0].date;
+    var avg = all.length >= 3, pts = all.filter(function (x) { return x.date >= from && x.date <= t; }).map(function (p) {
+      var w7 = all.filter(function (y) { return y.date >= addDays(p.date, -6) && y.date <= p.date; });
+      return { date: p.date, w: p.weight, v: avg ? w7.reduce(function (s, y) { return s + y.weight; }, 0) / w7.length : p.weight, fat: p.fat };
+    });
+    var W = Math.max(260, (box && box.clientWidth) || 400), H = 220, T = 10, B = 26, RA = 44, PW = W - RA - 4;
+    if (!pts.length) return { W: W, H: H, html: '<p class="small muted wdnone">Im gewählten Zeitraum keine Messung.</p>' };
+    var x0 = Date.parse(rg[1] ? from : pts[0].date), x1 = Date.parse(t); if (x1 - x0 < 6 * 864e5) x0 = x1 - 6 * 864e5;
+    var vs = pts.map(function (p) { return p.v; }), lo = Math.min.apply(0, vs), hi = Math.max.apply(0, vs);
+    var goal = ph && ph.type !== "maintain" && isN(ph.goal) ? ph.goal : null, gIn = goal != null && goal >= lo - 1.5 && goal <= hi + 1.5;
+    if (gIn) { lo = Math.min(lo, goal); hi = Math.max(hi, goal); }
+    if (hi - lo < 1) { var mid = (hi + lo) / 2; lo = mid - 0.5; hi = mid + 0.5; }
+    var pd = (hi - lo) * 0.1; lo -= pd; hi += pd;
+    var X = function (ms) { return 4 + (ms - x0) / Math.max(1, x1 - x0) * (PW - 8); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+    /* wenige Achsenwerte rechts (wie im Depot): Schrittweite so, dass 3–4 Zahlen passen */
+    var step = [0.5, 1, 2, 2.5, 5, 10, 20].filter(function (s) { return (hi - lo) / s <= 3.2; })[0] || 20, ya = "";
+    for (var v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) if (!(gIn && Math.abs(Y(v) - Y(goal)) < 14)) ya += '<text class="wdy" x="' + (W - 2) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + fmt(Math.round(v * 10) / 10) + "</text>";
+    /* Zeitachse: 1W Wochentage, 1M/3M Datum im Wochenraster ab heute, ab 1J nur Monate (Wunsch des Nutzers) */
+    var xl = "", span = (x1 - x0) / 864e5, lastX = -99, put = function (ms, txt) { var xx = X(ms); if (xx < 12 || xx > PW - 6 || xx - lastX < 40) return; lastX = xx; xl += '<text class="wdx" x="' + xx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + txt + "</text>"; };
+    if (span <= 10) { for (var k = Math.round(span); k >= 0; k--) { var d1 = addDays(t, -k); put(Date.parse(d1), WDS[dateOf(d1).getDay()]); } }
+    else if (span < 180) { var ks = span <= 45 ? 7 : 21, ds = []; for (var k2 = 0; k2 <= span; k2 += ks) ds.unshift(addDays(t, -k2)); ds.forEach(function (d2) { put(Date.parse(d2), dfmt(d2)); }); }
+    else { var ms = Object.keys(pts.reduce(function (a, p) { a[p.date.slice(0, 7)] = 1; return a; }, {})), md = dateOf(dayStr0(x0)), mm = [];
+      for (var q = new Date(md.getFullYear(), md.getMonth() + 1, 1); q.getTime() <= x1; q = new Date(q.getFullYear(), q.getMonth() + 1, 1)) mm.push(q);
+      var ev = Math.max(1, Math.ceil(mm.length / Math.floor((PW - 20) / 46))); mm.forEach(function (q2, i) { if (i % ev === 0) put(q2.getTime(), MONS[q2.getMonth()] + (span > 400 && q2.getMonth() === 0 ? " " + String(q2.getFullYear()).slice(2) : "")); }); }
+    var first = pts[0], last = pts[pts.length - 1], dd = Math.round((last.v - first.v) * 10) / 10;
+    var cls = !ph || pts.length < 2 ? "n" : ph.type === "maintain" ? (Math.abs(dd / last.v * 100) <= RULE.maintain[1] * Math.max(1, span / 7) ? "g" : "b") : Math.abs(dd) < 0.1 ? "n" : (ph.type === "cut") === (dd < 0) ? "g" : "b";
+    var path = pts.map(function (p, i) { return (i ? "L" : "M") + X(Date.parse(p.date)).toFixed(1) + " " + Y(p.v).toFixed(1); }).join(" ");
+    var base = '<line class="wdbase" x1="0" x2="' + PW + '" y1="' + Y(first.v).toFixed(1) + '" y2="' + Y(first.v).toFixed(1) + '"/>';
+    var gl = gIn ? '<line class="wdgoal" x1="0" x2="' + PW + '" y1="' + Y(goal).toFixed(1) + '" y2="' + Y(goal).toFixed(1) + '"/><text class="wdy wdg" x="' + (W - 2) + '" y="' + (Y(goal) + 4).toFixed(1) + '" text-anchor="end">Ziel ' + fmt(goal) + "</text>" : "";
+    WD = { box: box, pts: pts.map(function (p) { return { date: p.date, w: p.w, v: p.v, fat: p.fat, x: X(Date.parse(p.date)), y: Y(p.v) }; }), sel: -1, avg: avg, dd: dd, cls: cls, rg: rg, H: H, T: T, B: B, first: first };
+    var svg = '<svg class="wdsvg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Gewichtsverlauf ' + rg[3] + '">' + base + gl +
+      (pts.length > 1 ? '<path class="wdln wd-' + cls + '" d="' + path + '"/>' : "") + '<circle class="wddot wd-' + cls + '" cx="' + X(Date.parse(last.date)).toFixed(1) + '" cy="' + Y(last.v).toFixed(1) + '" r="' + (pts.length > 1 ? 3.5 : 5) + '"/>' + ya + xl + '<g class="wdsel"></g></svg>';
+    return { W: W, H: H, html: svg };
+  }
+  /* Kopf über dem Diagramm: groß der Wert (Ø 7 Tage), darunter Veränderung im Zeitraum – beim Ziehen Wert und Datum des Punkts */
+  function wdHead(i) {
+    var box = WD && WD.box, hv = box && box.querySelector(".wdval"), hs = box && box.querySelector(".wdsub"), g = box && box.querySelector(".wdsel"); if (!hv || !WD.pts.length) return;
+    var r1 = function (v) { return fmt(Math.round(v * 10) / 10); };
+    if (i < 0) {
+      var l = WD.pts[WD.pts.length - 1], dd = WD.dd, ar = Math.abs(dd) < 0.1 ? "±" : dd < 0 ? "▼ " : "▲ ";
+      hv.innerHTML = r1(l.v) + "<small> kg</small>";
+      hs.innerHTML = (WD.pts.length > 1 ? '<span class="wd-' + WD.cls + '">' + ar + fmt(Math.abs(dd)) + " kg</span> " + (WD.rg[0] === "max" ? WD.rg[3] + dfmt(WD.first.date, 1) : WD.rg[3]) : "Letzte Messung " + dfmt(l.date)) + (WD.avg ? " · Ø 7 Tage" : "");
+      box.classList.remove("wdon"); if (g) g.innerHTML = ""; return;
+    }
+    var p = WD.pts[i]; box.classList.add("wdon");
+    hv.innerHTML = r1(p.v) + "<small> kg</small>";
+    hs.innerHTML = "<b>" + WDS[dateOf(p.date).getDay()] + " " + dfmt(p.date, 1) + "</b>" + (WD.avg ? " · Ø 7 Tage · Waage " + fmt(p.w) + " kg" : "") + (p.fat != null ? " · KFA " + r1(p.fat) + " %" : "");
+    if (g) g.innerHTML = '<line class="wdcur" x1="' + p.x.toFixed(1) + '" x2="' + p.x.toFixed(1) + '" y1="' + WD.T + '" y2="' + (WD.H - WD.B) + '"/><circle class="wdcurc wd-' + WD.cls + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="6"/>';
+  }
+  function wdAt(cx) {
+    if (!WD || !WD.pts.length) return; var sv = WD.box.querySelector(".wdsvg"); if (!sv) return;
+    var x = cx - sv.getBoundingClientRect().left, bi = 0, bd = 1e9; WD.pts.forEach(function (p, i) { var d = Math.abs(p.x - x); if (d < bd) { bd = d; bi = i; } });
+    if (bi !== WD.sel) { var had = WD.sel >= 0; WD.sel = bi; wdHead(bi); if (had) hapTick(); }
+  }
+  /* Gedrückt halten (180 ms ohne Bewegung) startet das Ziehen; vorher bleibt normales Scrollen und Reiter-Wischen möglich.
+     Hörer nur am Diagramm (nicht an document, s. v274); nicht-passives touchmove nur, um während des Ziehens das Scrollen zu sperren. */
+  function wdBind(box) {
+    var pl = box.querySelector(".wdplot"); if (!pl) return; var st = null, eat = 0;
+    var end = function () { if (!st) return; clearTimeout(st.tm); var on = st.on; st = null; if (on) { eat = Date.now(); WD.sel = -1; wdHead(-1); hapTick("end"); } };
+    pl.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { end(); return; } var tc = e.touches[0];
+      st = { x: tc.clientX, y: tc.clientY, on: false }; var s = st;
+      s.tm = setTimeout(function () { if (st !== s) return; s.on = true; SW = null; hapTick("start"); WD.sel = -1; wdAt(s.x); }, 180);
+    }, { passive: true });
+    pl.addEventListener("touchmove", function (e) {
+      if (!st) return; var tc = e.touches[0];
+      if (!st.on) { if (Math.hypot(tc.clientX - st.x, tc.clientY - st.y) > 8) { clearTimeout(st.tm); st = null; } return; }
+      e.preventDefault(); wdAt(tc.clientX);
+    }, { passive: false });
+    pl.addEventListener("touchend", end, { passive: true }); pl.addEventListener("touchcancel", end, { passive: true });
+    pl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    /* Antippen: Punkt anzeigen, bis erneut getippt wird. Maus: Wert beim Darüberfahren. */
+    pl.addEventListener("click", function (e) { if (Date.now() - eat < 400 || !WD) return; if (WD.sel >= 0) { WD.sel = -1; wdHead(-1); } else { wdAt(e.clientX); } });
+    if (!("ontouchstart" in window)) { pl.addEventListener("mousemove", function (e) { wdAt(e.clientX); }); pl.addEventListener("mouseleave", function () { WD.sel = -1; wdHead(-1); }); }
+  }
+  function wdPaint(box, list) {
+    if (!box) return; var phw = phaseAt(today()), r = weightCorridor(list, {}), rg = wRange();
+    var cs = getComputedStyle(box), cw = box.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    var d = wDepot(list, { clientWidth: cw });
+    var top = '<div class="wdtop"><p class="eyebrow">Gewicht' + (phw ? " im " + PH[phw.type] : "") + '</p>' + (d ? '<div class="chips wdr" role="group" aria-label="Zeitraum">' + WR.map(function (x) { return '<button data-act="wrange" data-id="' + x[0] + '" aria-pressed="' + (x[0] === rg) + '">' + x[2] + "</button>"; }).join("") + "</div>" : "") + "</div>";
+    box.innerHTML = top + (d ? '<div class="wdhead"><div class="wdval"></div><div class="wdsub small"></div></div><div class="wdplot">' + d.html + "</div>" + (r.info || "") : r.html);
+    if (WD) WD.box = box;
+    var hb = document.createElement("div"); hb.className = "hbox"; hb.id = "hbody"; hb.innerHTML = healthRow(true);
+    var pl = box.querySelector(".wdplot"); if (pl) pl.after(hb); else box.appendChild(hb);
+    if (d && WD) { wdHead(-1); wdBind(box); }
+  }
   /* v288 (Wunsch des Nutzers): Gewichtsdiagramm zeichnen, Tippen, Zwei-Finger-Zoom (Zeitachse) und Vollbild quer.
      Beim Zoomen wird nur der Inhalt von .wscroll getauscht – sonst risse die Geste ab. Hörer nur am Diagramm, nicht an document. */
   function wcAlong(box, cx, cy) { var r = box.querySelector(".wscroll").getBoundingClientRect(); return WC && WC.full ? cy - r.top : cx - r.left; }
@@ -5769,7 +5886,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     if (!short) short = '<p>Letzte Messung ' + dfmt(lp.date) + ": <b>" + fmt(lp.weight) + " kg</b></p>";
     var sp = pts.slice(-14), smx = Math.max.apply(0, sp.map(function (q) { return q.weight; })), smn = Math.min.apply(0, sp.map(function (q) { return q.weight; }));
     if (sp.length > 1) short = '<div class="focusrow"><div>' + short + '</div><svg class="spark" viewBox="0 0 120 32" aria-hidden="true"><path d="' + sp.map(function (q, i) { return (i ? "L" : "M") + (i / (sp.length - 1) * 116 + 2).toFixed(1) + " " + (smx > smn ? 28 - (q.weight - smn) / (smx - smn) * 24 : 16).toFixed(1); }).join(" ") + '"/></svg></div>';
-    return { html: svg + info, short: short };
+    return { html: svg + info, short: short, info: info };
   }
   /* Ringdiagramm: Kalorien des Tages in der Mitte, Anteile von Eiweiß, Fett und Kohlenhydraten (nach kcal) im Ring. */
   /* Kompakte Kopfzeile: kleiner Ring mit den Makroanteilen, daneben die Kalorien, darunter die Makros in einer Zeile. */
@@ -8022,6 +8139,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       S.sched = sc; saveSettings(); renderCal(); if (S.tab === "home") renderHome();
     }
     else if (a === "wfopen") wfOpen();
+    else if (a === "wrange") { try { localStorage.setItem("trainingslog-wrange", id); } catch (e) {} wdPaint($("wcorr"), bodyList()); }
     else if (a === "wfclose") wfClose();
     else if (a === "bmetric") { S.bodyMetric = id; renderBody(true); }
     else if (a === "bsave") {
