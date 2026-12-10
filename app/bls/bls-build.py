@@ -87,4 +87,6 @@ head = ('/* Bundeslebensmittelschlüssel (BLS) 4.0 – Max Rubner-Institut (2025
 out = os.path.join(ROOT, 'bls.js')
 with open(out, 'w', encoding='utf-8') as fh:
     fh.write(head + 'window.BLSDATA=' + json.dumps(rows, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    # Buchstabe der BLS-Hauptgruppe je Bibliothekseintrag (für die Untergruppen der Lebensmittelliste)
+    fh.write('window.BLSLIBL=' + json.dumps({k: v[0] for k, v in sorted(zu.items()) if v}, separators=(',', ':')) + ';\n')
 print(len(rows), 'Lebensmittel,', skip, 'schon in der Bibliothek,', os.path.getsize(out), 'Bytes')
