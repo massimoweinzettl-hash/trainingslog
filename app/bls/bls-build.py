@@ -49,10 +49,11 @@ def rnd(x):
 NUT = re.compile(r'nuss|nüss|mandel|pistazie|kern|samen|sesam|leinsamen|chia|erdnuss|marone|kastanie|nussmus|mus\b', re.I)
 def cat(code, name):
     L = code[0]
+    if L == 'K' and re.search(r'pilz|champignon|pfifferling|morchel|shiitake|seitling|trüffel|egerling', name, re.I): return 3
     if L in 'BCK': return 2
     if L == 'E': return 0 if re.match(r'(Hühnerei|Ei |Eigelb|Eiklar|Eiweiß|Enten|Gänse|Wachtel|Vollei|Trockenvollei|Rührei|Spiegelei)', name) else 2
     if L in 'FG': return 3
-    if re.search(r'drink\b', name, re.I): return 7
+    if re.match(r'^\S*drink\b', name, re.I): return 7
     if L == 'H': return 4 if NUT.search(name) else 3
     if L == 'M': return 0
     if L in 'NP': return 7
@@ -61,7 +62,7 @@ def cat(code, name):
     return 6  # D, R, S, X, Y
 DRINK = re.compile(r'^(Vollmilch|Milch|Rohmilch|Vorzugsmilch|H-Milch|ESL-Milch|Magermilch|Trinkmilch|Buttermilch|Kefir|Trinkjoghurt|Milchmischgetränk|Molke|Kakaogetränk|Kakao \(Getränk|Ayran|Lassi)|drink\b|Drink\b|getränk', re.I)
 def per(code, name):
-    if code[0] in 'NP' or re.search(r'drink\b', name, re.I): return 1
+    if code[0] in 'NP' or re.match(r'^\S*drink\b', name, re.I): return 1
     if code[0] == 'M' and DRINK.search(name) and not re.search(r'pulver', name, re.I): return 1
     return 0
 
