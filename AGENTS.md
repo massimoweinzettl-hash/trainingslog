@@ -2,7 +2,7 @@
 
 Diese Datei ist der gemeinsame Stand für alle KI-Assistenten, die an diesem Repo arbeiten (Claude, ChatGPT/Codex). **Zuerst lesen, bei jeder Änderung mitpflegen.** Kurz halten: nur der aktuelle Stand, keine Geschichte (die steht in `VERLAUF.md`). Das Repo ist öffentlich – hier nichts Persönliches eintragen.
 
-**Stand:** v329 (10.12.2026)
+**Stand:** v330 (10.12.2026)
 
 ## Vor jeder Arbeit
 1. `git pull` und `git log --oneline -15`: Hat der andere Assistent seit dem letzten Mal etwas geändert? Dann diese Änderungen zuerst durchsehen und Auffälligkeiten dem Besitzer melden, nicht ungefragt im fremden Bereich umbauen.
@@ -46,6 +46,7 @@ Diese Datei ist der gemeinsame Stand für alle KI-Assistenten, die an diesem Rep
 
 ## Aufbau der App
 - **Reiterleiste bleibt oben** (Reiter unten wurde in v255 getestet und vom Besitzer verworfen). Sie klebt per `position: sticky`; seit v273 bewusst ohne `overflow`, `transform`/`translateZ` oder `will-change` – das ließ sie in Safari beim Scrollen zittern. **Kein `overflow` (außer `visible`) an Vorfahren der Leiste** (v276, Ursache des Zitterns): seitliches Abschneiden fürs Reiter-Wischen nur über `.tabclip` um die `section.tab`. **Keine nicht-passiven `touchmove`/`wheel`-Hörer an `document`/`window`** (v274): Safari wartet sonst bei jedem Scrollen auf das Skript, die Leiste zittert. Wischen zwischen Reitern läuft passiv über `section.tab { touch-action: pan-y }`, Drag and drop der Essenseinträge hört nicht-passiv nur an `.nlist` (`ndBind`).
+- **Bereichsknöpfe kleben mit** (v330): `#tab-home > .chips.hsec` und `#bsecbar` sticky unter der Reiterleiste (`--tabsh` aus `tabsH()`); dieselben Regeln wie für die Leiste gelten (kein overflow/transform an Vorfahren).
 - **Nur Hochformat** (v290): iPhone-App per Info.plist (`app/copy-web.mjs`), Web-App mit Hinweis `#rotnote` im Querformat (Safari kann nicht sperren); Ausnahme Diagramm-Vollbild.
 - **Kopfzeile:** oben links Zahnrad (Einstellungen), KI-Knopf (nur iPhone-App), Glocke (Hinweise, neue Version); rechts Status und Versionsnummer.
 - **Reiter:** Ernährung · Training · Fortschritt · Körper · Plan (Wischen zwischen Reitern).

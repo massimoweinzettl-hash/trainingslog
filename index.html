@@ -222,6 +222,11 @@ button.xs { min-height: 32px; padding: 2px 10px }
 .nextbtn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; font-weight: 400 }
 .nextbtn > span:nth-child(2) { flex: 1 1 auto }
 .linkbtn { border: 0; background: none; padding: 0 0 0 8px; min-height: 0; color: var(--accent); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 2px }
+#tab-home > .chips.hsec, #bsecbar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--tabsh, 67px)); z-index: 4; margin-left: calc(-1 * var(--wpl)); margin-right: calc(-1 * var(--wpr)); padding: 2px var(--wpr) 6px var(--wpl); background: var(--bg) } /* v330 (Wunsch des Nutzers): Bereichsknöpfe kleben unter der Reiterleiste; --tabsh setzt tabsH() */
+#bsecbar > .chips.hsec { margin: 0 }
+html[data-look] #tab-home > .chips.hsec, html[data-look] #bsecbar, html[data-skin] #tab-home > .chips.hsec, html[data-skin] #bsecbar { background: transparent; transition: background .2s }
+html[data-look].scr #tab-home > .chips.hsec, html[data-look].scr #bsecbar { background: color-mix(in srgb, var(--bg) 60%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) }
+html[data-skin].scr #tab-home > .chips.hsec, html[data-skin].scr #bsecbar { background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
 .chips.hsec { display: flex; flex-wrap: nowrap; gap: 4px } .chips.hsec button { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: 12px; padding: 7px 4px } /* v238 */
 @media (max-width: 374px) { .chips.hsec button { font-size: 12px; padding: 7px 3px } } /* v277: vier Bereiche passen in eine Zeile */
 .help h2 { margin-bottom: 0 }
@@ -1157,8 +1162,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 329; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 330; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 330, tab: "home", text: "Die Bereichsknöpfe unter Ernährung (Heute, Vorrat, Meal Prep, Lebensmittel) und Körper bleiben beim Scrollen oben unter der Reiterleiste stehen." },
     { v: 329, tab: "home", text: "Die BLS-Lebensmittel stehen jetzt auch in den Gruppen unter „Lebensmittel“ – je Gruppe eingeklappt nach Art (z. B. Fisch & Meeresfrüchte, Wurst & Schinken), lange Listen in Schritten von 150." },
     { v: 328, tab: "home", text: "Lebensmittelsuche kennt jetzt rund 6.800 weitere Lebensmittel und Gerichte aus dem Bundeslebensmittelschlüssel – offline, mit Vitaminen und Mineralstoffen. Sie erscheinen nur bei der Suche, die Liste zum Durchscrollen bleibt kurz. Kürbis (Hokkaido) und Tatar mit BLS-Werten." },
     { v: 327, tab: "home", text: "Lebensmittelsuche findet mehr: Umlaute, Mehrzahl und andere Namen (z. B. Möhre, Semmel, Hüttenkäse) klappen jetzt. Fehlt etwas, sucht „Online suchen …“ bei Open Food Facts; gewählte Treffer bleiben offline gespeichert. Meal Prep hat jetzt auch einen Scan-Knopf für Zutaten." },
@@ -1845,6 +1851,8 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   }
   /* Im Design sind Reiterleiste und Statusleiste oben durchsichtig (Berge sichtbar), erst beim Scrollen mit Unschärfe. */
   /* v261: Schwelle mit Abstand (an ab 48 px, aus unter 24 px), damit die Klasse beim Scrollen um die Grenze nicht flackert */
+  /* v330: Höhe der Reiterleiste für die klebenden Bereichsknöpfe (.chips.hsec) */
+  (function tabsH() { var t = document.querySelector(".tabs"); if (!t) return; var set = function () { document.documentElement.style.setProperty("--tabsh", Math.round(t.getBoundingClientRect().height) + "px"); }; set(); if (window.ResizeObserver) new ResizeObserver(set).observe(t); else window.addEventListener("resize", set); })();
   window.addEventListener("scroll", function () { var y = window.scrollY, de = document.documentElement, was = de.classList.contains("scr"), on = was ? y > 24 : y > 48; if (was !== on) de.classList.toggle("scr", on); }, { passive: true });
   /* v133 (Wunsch des Nutzers): Versionsnummer immer sichtbar unter dem Speicherstatus */
   try { document.getElementById("ver").textContent = "v" + APP_VERSION; document.getElementById("ver").title = "Version " + APP_VERSION; } catch (e) {}
