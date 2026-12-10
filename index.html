@@ -1156,8 +1156,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 325; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 326; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 326, tab: "home", text: "Neue Lebensmittel: Spaghettikürbis, Butternut, Muskat, Gelber Zentner, Patisson/Ufo, Eichelkürbis, Rinderhack 20 % Fett und Tatar." },
     { v: 325, tab: "home", text: "Löschabfrage an runden ✕-Knöpfen (z. B. Reste, Meal Prep) erscheint als kompakte rote Kapsel statt als Text über den Knöpfen." },
     { v: 324, tab: "home", text: "Rundgang: Im Modus „Nur Ernährung“ fehlt die Station Fortschritt, und die Station Ernährung zeigt immer „Heute“." },
     { v: 323, tab: "body", text: "Gewichtsdiagramm: An der Ziellinie liegt keine graue Zahl und Rasterlinie mehr unter der grünen – sauber statt übereinander." },
@@ -5813,6 +5814,8 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     ["f_l_haehnchenfl", "Hähnchenflügel (roh)", "g", 18, 220, 200, 1, 16, 0],
     ["f_l_putenhack", "Putenhack (roh)", "g", 20, 130, 200, 1, 6, 0],
     ["f_l_rinderhack15", "Rinderhack 15 % Fett (roh)", "g", 19, 215, 200, 1, 15, 0],
+    ["f_l_rinderhack20", "Rinderhack 20 % Fett (roh)", "g", 17.5, 255, 200, 1, 20, 0],
+    ["f_l_tatar", "Tatar (Rind, roh)", "g", 21, 115, 125, 1, 3, 0],
     ["f_l_rindergulasch", "Rindergulasch (roh)", "g", 21, 130, 200, 1, 5, 0],
     ["f_l_rinderfilet", "Rinderfilet (roh)", "g", 21, 120, 200, 1, 4, 0],
     ["f_l_schweinebauch", "Schweinebauch (roh)", "g", 15, 330, 150, 1, 30, 0],
@@ -5910,6 +5913,12 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     ["f_l_lauch", "Lauch", "g", 2, 25, 100, 3, 0.3, 3],
     ["f_l_spargel", "Spargel", "g", 2, 18, 250, 3, 0.2, 2],
     ["f_l_kuerbis", "Kürbis (Hokkaido)", "g", 1.7, 40, 200, 3, 0.6, 8],
+    ["f_l_spaghettikuerbis", "Spaghettikürbis", "g", 0.6, 31, 300, 3, 0.6, 5.5],
+    ["f_l_butternut", "Kürbis (Butternut)", "g", 1, 45, 200, 3, 0.1, 10],
+    ["f_l_muskatkuerbis", "Kürbis (Muskat)", "g", 1, 35, 200, 3, 0.1, 7],
+    ["f_l_gelberzentner", "Kürbis (Gelber Zentner)", "g", 1.1, 25, 200, 3, 0.1, 4.6],
+    ["f_l_patisson", "Kürbis (Patisson/Ufo)", "g", 1.2, 18, 200, 3, 0.2, 2.6],
+    ["f_l_eichelkuerbis", "Kürbis (Eichel)", "g", 0.8, 40, 200, 3, 0.1, 9],
     ["f_l_rotebete", "Rote Bete", "g", 1.5, 42, 100, 3, 0.1, 8.5],
     ["f_l_radieschen", "Radieschen", "g", 1, 15, 100, 3, 0.1, 2],
     ["f_l_rucola", "Rucola", "g", 2.6, 25, 50, 3, 0.7, 2],
