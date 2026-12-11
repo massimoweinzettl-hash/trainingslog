@@ -202,6 +202,31 @@
           "text": "Dazu weitere Darstellungs- und Komfortverbesserungen."
         }
       ]
+    },
+    {
+      "v": 336,
+      "punkte": [
+        {
+          "tab": "home",
+          "text": "Viel mehr Lebensmittel: Die Suche kennt jetzt rund 6.800 weitere Lebensmittel und Gerichte – offline, mit Vitaminen und Mineralstoffen. Sie findet auch Umlaute, Mehrzahl und andere Namen (z. B. Möhre, Semmel). Unter „Lebensmittel“ zeigt jede Gruppe oben ihre Untergruppen. Fehlt etwas, sucht „Online suchen …“ im Internet."
+        },
+        {
+          "tab": "home",
+          "text": "Essensliste als Karten: Frühstück, Mittagessen, Abendessen und Snacks mit schlichtem Symbol, Anzahl und kcal; Kopf antippen klappt auf und zu. Alle Lösch-Knöpfe sind rot, die Löschabfrage erscheint als kleine rote Kapsel."
+        },
+        {
+          "tab": "body",
+          "text": "Genauere Kalorienziele beim Phasenwechsel: Wechselst du z. B. vom Cut in den Aufbau, rechnet die App mit deinem gemessenen Verbrauch weiter statt wochenlang mit der Formel."
+        },
+        {
+          "tab": "train",
+          "text": "Kalender mit Kalenderwochen. Die Bereichsknöpfe unter Ernährung und Körper bleiben beim Scrollen oben stehen."
+        },
+        {
+          "tab": "home",
+          "text": "Neues App-Symbol (Planet) – erscheint, wenn du die App neu zum Home-Bildschirm hinzufügst. Dazu weitere Darstellungs- und Komfortverbesserungen."
+        }
+      ]
     }
   ]
 }

@@ -2,7 +2,7 @@
 /* Trainingslog – Service Worker: macht die App offline nutzbar.
    Antwortet aus dem Cache und holt im Hintergrund die neue Fassung. Anfragen mit dem Parameter „fresh“
    (Versionsprüfung der App) gehen direkt ans Netz. CACHE nur ändern, wenn sich FILES ändert – dann auch SWC/SWF in index.html anpassen (cacheHeal). */
-const CACHE = "tlfreunde-v318";
+const CACHE = "tlfreunde-v336";
 const FILES = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const FILES = [
   "./inter.woff2",
   "./space-grotesk.woff2",
   "./zxing.min.js",
+  "./bls.js",
   "./koerperkarte.png",
   "./koerperkarte-licht.jpg",
   "./maskottchen/quark-home.png",
