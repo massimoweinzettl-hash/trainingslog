@@ -95,6 +95,7 @@ button:disabled { opacity: .4; cursor: default }
 .calday.has { color: var(--ink); font-weight: 600 }
 .calday.today { border-color: var(--accent) }
 .calday.sel { background: var(--accent-soft); border-color: var(--accent) }
+.calday.today { box-shadow: inset 0 0 0 1px var(--accent) } .calday.today .num { display: grid; place-items: center; width: 21px; height: 21px; margin: -4px 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700 } /* v337: heute deutlicher (Wunsch des Nutzers) – gefüllter Kreis um die Zahl, doppelter Rahmen; ohne mehr Platz */
 .pill { display: inline-block; padding: 3px 5px; border-radius: 5px; font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: .02em; color: var(--c-ink); background: var(--muted) }
 .pill.c1 { background: var(--c1) } .pill.c2 { background: var(--c2) } .pill.c3 { background: var(--c3) }
 .pill.c4 { background: var(--c4) } .pill.c5 { background: var(--c5) } .pill.c6 { background: var(--c6) } .pill.c7 { background: var(--c7) } .pill.c8 { background: var(--c8) }
@@ -111,6 +112,7 @@ button:disabled { opacity: .4; cursor: default }
 .calweek { display: flex; flex-direction: column; gap: 4px }
 .cwrow { position: relative; display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 8px; text-align: left; padding: 9px 10px; border-radius: 8px; border: 1px solid transparent; background: var(--sunken); color: var(--ink); font-weight: 400; overflow: hidden }
 .cwrow.past { color: var(--muted) } .cwrow.today { border-color: var(--accent) } .cwrow.sel { background: var(--accent-soft); border-color: var(--accent) }
+.cwrow.today { box-shadow: inset 0 0 0 1px var(--accent) } .cwrow.today .cwd { color: var(--accent); font-weight: 700 } .cwrow.today .cwd b { display: inline-block; padding: 2px 5px; margin: -2px 0; border-radius: 5px; background: var(--accent); color: var(--accent-ink) } .calt .caltoday { color: var(--accent); font-weight: 700 }
 .cwrow .cwd { font-size: 13px; white-space: nowrap } .cwrow .cwt { font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .cwrow .kc { font-size: 12px; color: var(--muted) }
 .cwph { position: absolute; left: 0; top: 0; bottom: 0; width: 4px } .cwph.ph-cut { background: var(--ph-cut) } .cwph.ph-bulk { background: var(--ph-bulk) } .cwph.ph-maintain { background: var(--ph-maint) }
 .caldet.dview { border-top: 0; padding-top: 4px }
@@ -1162,8 +1164,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 336; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 337; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 337, tab: "train", text: "Kalender: Der heutige Tag ist jetzt deutlicher markiert – im Monat steht die Zahl in einem farbigen Kreis, in der Woche ist der Wochentag farbig hinterlegt, in der Tagesansicht steht „Heute“ im Kopf." },
     { v: 336, tab: "body", text: "Gewichtsdiagramm wieder wie vorher (die Umstellung aus Version 334 und 335 ist zurückgenommen)." },
     { v: 333, tab: "body", text: "Phasenwechsel ohne Sprung: Wechselst du z. B. vom Cut in den Aufbau oder aufs Halten, rechnet die App mit deinem gemessenen Verbrauch weiter, statt wochenlang auf die Formel zurückzufallen." },
     { v: 332, tab: "home", text: "Neues App-Symbol: ein pinker Planet mit Ring. Auf dem Home-Bildschirm erscheint es, sobald du die Web-App neu hinzufügst bzw. die iPhone-App neu aufspielst." },
@@ -3415,7 +3418,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     var ttl = V === "m" ? MONTHS[m - 1] + " " + y : V === "w" ? (wk0.slice(5, 7) === wk6.slice(5, 7) ? wk0.slice(8, 10) + "." : dfmt(wk0)) + "–" + dfmt(wk6) : WDAYS[dateOf(S.calRef).getDay()].slice(0, 2) + ". " + dlong(S.calRef);
     var unit = { m: "Monat", w: "Woche", d: "Tag" }[V];
     var seg = '<div class="calseg" role="group" aria-label="Ansicht">' + [["d", "Tag"], ["w", "Woche"], ["m", "Monat"]].map(function (x) { return '<button data-act="calview" data-id="' + x[0] + '" aria-pressed="' + (V === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
-    var h = '<div class="calhead"><button class="calnb" data-act="calnav" data-id="-1" aria-label="Vorheriger ' + unit + '">‹</button><div class="calt"><b>' + ttl + '</b><span class="small muted">' + (V !== "m" ? "KW " + KW(V === "w" ? wk0 : S.calRef) + (V === "w" || count ? " · " : "") : "") + (V === "d" ? (count ? (count === 1 ? "1 Einheit" : count + " Einheiten") : "") : count === 1 ? "1 Einheit" : count + " Einheiten") +
+    var h = '<div class="calhead"><button class="calnb" data-act="calnav" data-id="-1" aria-label="Vorheriger ' + unit + '">‹</button><div class="calt"><b>' + ttl + '</b><span class="small muted">' + (V === "d" && S.calRef === t ? '<span class="caltoday">Heute</span> · ' : "") + (V !== "m" ? "KW " + KW(V === "w" ? wk0 : S.calRef) + (V === "w" || count ? " · " : "") : "") + (V === "d" ? (count ? (count === 1 ? "1 Einheit" : count + " Einheiten") : "") : count === 1 ? "1 Einheit" : count + " Einheiten") +
       /* v299 (Wunsch des Nutzers): „Heute“ springt zurück, nur sichtbar, wenn der gezeigte Zeitraum heute nicht enthält */
       ((V === "m" ? S.calMonth !== t.slice(0, 7) : V === "w" ? (t < wk0 || t > wk6) : S.calRef !== t) ? ((V === "d" && !count) ? "" : " · ") + '<button class="linkbtn caltd" data-act="caltoday">Heute</button>' : "") + '</span></div><button class="calnb" data-act="calnav" data-id="1" aria-label="Nächster ' + unit + '">›</button>' + seg + "</div>" + top;
     if (V === "w") {
