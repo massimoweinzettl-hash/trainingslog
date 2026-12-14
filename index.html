@@ -1173,8 +1173,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 344; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 345; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 345, tab: "body", text: "Schlaf aus Apple Health: Abschnitte ohne Dauer melden nicht mehr „Zeile nicht erkannt“." },
     { v: 344, tab: "body", text: "Kurzbefehl einfacher: Die App versteht jetzt auch das normale Datum aus Kurzbefehle (z. B. „14.12.2026, 07:00“) und Zahlen mit Tausenderpunkt – „Datum formatieren“ ist nicht mehr nötig." },
     { v: 343, tab: "home", text: "Trinken ist jetzt immer aufgeklappt: Verlauf und die Gläser von heute stehen direkt darunter. Die Uhrzeit eines Glases (und eines Getränks aus der Essensliste) änderst du wie bei den Mahlzeiten durch Antippen." },
     { v: 342, tab: "home", text: "Trinken: Tippst du unter der Trinkanzeige auf „zuletzt …“ bzw. „Verlauf“, siehst du jetzt auch die letzten 14 Tage als Balken mit deinem Wochenschnitt." },
@@ -4057,6 +4058,7 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
       ln = hNorm(ln);
       var z = /^\s*Z\s*;\s*([^;]+?)\s*;\s*([^;]+?)\s*;\s*(.*\S)\s*$/.exec(ln); /* v340: Schlaf „Z;Beginn;Ende;Art“ */
       if (z) { var a0 = sleepT(z[1]), a1 = sleepT(z[2]), ty = sleepTy(z[3]);
+        if (a0 != null && a1 === a0 && ty) return; /* v345: Abschnitte ohne Dauer (Watch, z. B. „02:38–02:38 Wach“) still übergehen */
         if (a0 == null || a1 == null || !ty || a1 <= a0 || a1 - a0 > 20 * 36e5) { out.skip++; return; }
         var nk = localDay(new Date(a1 + 6 * 36e5)); if (nk > t) return; /* Nacht = Tag des Aufwachens (Ende + 6 h) */
         ((zi[nk] = zi[nk] || {})[ty] = zi[nk][ty] || []).push([a0, a1]); out.n++; return; }
