@@ -1173,8 +1173,9 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 343; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 344; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 344, tab: "body", text: "Kurzbefehl einfacher: Die App versteht jetzt auch das normale Datum aus Kurzbefehle (z. B. „14.12.2026, 07:00“) und Zahlen mit Tausenderpunkt – „Datum formatieren“ ist nicht mehr nötig." },
     { v: 343, tab: "home", text: "Trinken ist jetzt immer aufgeklappt: Verlauf und die Gläser von heute stehen direkt darunter. Die Uhrzeit eines Glases (und eines Getränks aus der Essensliste) änderst du wie bei den Mahlzeiten durch Antippen." },
     { v: 342, tab: "home", text: "Trinken: Tippst du unter der Trinkanzeige auf „zuletzt …“ bzw. „Verlauf“, siehst du jetzt auch die letzten 14 Tage als Balken mit deinem Wochenschnitt." },
     { v: 341, tab: "body", text: "Ruhepuls und HRV aus Apple Health: Der Kurzbefehl kann beide mitschicken, auch rückwirkend. Unter Körper → Übersicht stehen sie nebeneinander mit Verlauf der letzten 14 Tage und Wochenschnitt." },
@@ -4026,11 +4027,34 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
     return '<div class="row hrow"><button data-act="hfetch">' + (big ? "Aus Apple Health holen" : "Aus Health holen") + '</button><button data-act="hpaste"' + (hWait ? ' class="primary"' : "") + ">Einfügen</button></div>" +
       (hMsg ? '<p class="small hmsg">' + esc(hMsg) + "</p>" : "") +
       (hMan ? '<textarea rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Text vom Kurzbefehl" placeholder="Text vom Kurzbefehl hier einsetzen"></textarea><div class="row"><button data-act="hman">Übernehmen</button></div>' : "") +
-      (big ? tip("health", "Wie funktioniert das?", "Die App kann Apple Health nicht direkt lesen. „Aus Apple Health holen“ startet den Kurzbefehl „" + HSC + "“. Er kopiert Gewicht, Körperfett und (wenn eingerichtet) die Tagesschritte der letzten 30 Tage. Zurück in der App tippst du auf „Einfügen“. Beim Gewicht zählt je Tag die früheste Messung, schon Eingetragenes bleibt unverändert; Schritte werden jedes Mal aktualisiert.<br><br>Schritte einrichten: Im Kurzbefehl „Health-Beispiele suchen“ mit Typ Schritte, Startdatum in den letzten 30 Tagen, „Gruppieren nach: Tag“. Danach „Wiederholen mit jedem Objekt“ mit dem Text <b>S;</b>Startdatum<b>;</b>Wert (Datum im Format JJJJ-MM-TT) und diese Zeilen an den übrigen Text anhängen. Schlaf einrichten: „Health-Beispiele suchen“ mit Typ Schlafanalyse (ohne Gruppieren), dann je Objekt den Text <b>Z;</b>Startdatum<b>;</b>Enddatum<b>;</b>Wert (beide Daten im Format ISO 8601 mit Uhrzeit). Ruhepuls und HRV: je „Health-Beispiele suchen“ mit Typ Ruheherzfrequenz bzw. Herzfrequenzvariabilität, „Gruppieren nach: Tag“, dann <b>P;</b>Startdatum<b>;</b>Wert bzw. <b>H;</b>Startdatum<b>;</b>Wert. Für ältere Tage stellst du das Startdatum einmal weiter zurück (z. B. ein Jahr) – die App übernimmt beliebig viele Tage auf einmal.") : "");
+      (big ? tip("health", "Wie funktioniert das?", "Die App kann Apple Health nicht direkt lesen. „Aus Apple Health holen“ startet den Kurzbefehl „" + HSC + "“. Er kopiert Gewicht, Körperfett und (wenn eingerichtet) die Tagesschritte der letzten 30 Tage. Zurück in der App tippst du auf „Einfügen“. Beim Gewicht zählt je Tag die früheste Messung, schon Eingetragenes bleibt unverändert; Schritte werden jedes Mal aktualisiert.<br><br>Weitere Daten (optional): je Datenart „Health-Messungen suchen“ (letzte 30 Tage; Schritte, Ruhefrequenz und Herzfrequenzvariabilität mit „Gruppieren nach: Tag“, „Fehlende ausfüllen“ aus; Schlafanalyse ohne Gruppieren), dann „Mit jedem Objekt wiederholen“ mit einem Text: <b>S;</b>Startdatum<b>;</b>Wert für Schritte, <b>P;</b> Ruhepuls, <b>H;</b> HRV, <b>Z;</b>Startdatum<b>;</b>Enddatum<b>;</b>Wert für Schlaf. Die Wiederholungsergebnisse kommen in den Text, der kopiert wird, je in eine eigene Zeile. Das Datum muss nicht formatiert werden. Für ältere Tage stellst du das Startdatum einmal weiter zurück (z. B. ein Jahr) – die App übernimmt beliebig viele Tage auf einmal.") : "");
+  }
+  /* v344 (Wunsch des Nutzers: Kurzbefehl ohne „Datum formatieren“): Datumsfelder auch als „14.12.2026, 07:00“, „14.12.26“,
+     „14. Dez. 2026 um 07:00“ oder „Dec 14, 2026 at 7:00 AM“ → „2026-12-14T07:00“ (Ortszeit). Werte: geschütztes Leerzeichen weg,
+     bei Schritten „8.432“ (Tausenderpunkt) → 8432. Zeilen in anderer Form bleiben unverändert. */
+  var HMON = { jan: 1, feb: 2, "mär": 3, mar: 3, mrz: 3, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, dez: 12, dec: 12 };
+  function hDate(x) {
+    x = String(x).replace(/[\u00a0\u202f]/g, " ").trim(); if (/^\d{4}-\d{2}-\d{2}/.test(x)) return x;
+    var p2 = function (n) { return String(n).padStart(2, "0"); }, y, mo, d, h = 0, mi = 0, m;
+    if ((m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})(?:,?\s*(?:um\s*)?(\d{1,2}):(\d{2}))?/.exec(x))) { d = +m[1]; mo = +m[2]; y = +m[3]; if (m[4]) { h = +m[4]; mi = +m[5]; } }
+    else if ((m = /^(\d{1,2})\.?\s*([a-zäA-ZÄ]{3,})\.?\s*(\d{4})(?:,?\s*(?:um|at)?\s*(\d{1,2}):(\d{2}))?/.exec(x))) { d = +m[1]; mo = HMON[m[2].toLowerCase().slice(0, 3)]; y = +m[3]; if (m[4]) { h = +m[4]; mi = +m[5]; } }
+    else if ((m = /^([a-zA-Z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})(?:,?\s*(?:at)?\s*(\d{1,2}):(\d{2})\s*([AaPp][Mm])?)?/.exec(x))) { mo = HMON[m[1].toLowerCase().slice(0, 3)]; d = +m[2]; y = +m[3];
+      if (m[4]) { h = +m[4] % 12 + (/p/i.test(m[6] || "") ? 12 : 0); if (!m[6]) h = +m[4]; mi = +m[5]; } }
+    else return x;
+    if (!mo || d < 1 || d > 31 || mo > 12 || h > 23 || mi > 59) return x; if (y < 100) y += 2000;
+    return y + "-" + p2(mo) + "-" + p2(d) + "T" + p2(h) + ":" + p2(mi);
+  }
+  function hNorm(ln) {
+    var m = /^\s*([WKSPHZ])\s*;(.*)$/.exec(String(ln)); if (!m) return ln;
+    var f = m[2].split(";").map(function (x) { return x.replace(/[\u00a0\u202f]/g, " ").trim(); }), nd = m[1] === "Z" ? 2 : 1;
+    for (var i = 0; i < nd && i < f.length; i++) f[i] = hDate(f[i]);
+    if (m[1] !== "Z" && f.length > nd) { var v = f[nd].replace(/\s+/g, ""); if (m[1] === "S" && /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)) v = v.replace(/\./g, ""); f[nd] = v; }
+    return m[1] + ";" + f.join(";");
   }
   function healthParse(txt) {
     var out = { weight: {}, fat: {}, steps: {}, sleep: {}, vital: {}, n: 0, skip: 0 }, vs = {}, t = today(), seen = {}, zi = {};
     String(txt || "").split(/\r?\n/).forEach(function (ln) {
+      ln = hNorm(ln);
       var z = /^\s*Z\s*;\s*([^;]+?)\s*;\s*([^;]+?)\s*;\s*(.*\S)\s*$/.exec(ln); /* v340: Schlaf „Z;Beginn;Ende;Art“ */
       if (z) { var a0 = sleepT(z[1]), a1 = sleepT(z[2]), ty = sleepTy(z[3]);
         if (a0 == null || a1 == null || !ty || a1 <= a0 || a1 - a0 > 20 * 36e5) { out.skip++; return; }
