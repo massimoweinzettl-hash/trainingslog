@@ -26,6 +26,18 @@ Diese Datei ist der gemeinsame Stand für alle KI-Assistenten, die an diesem Rep
 - **Zahlenfelder** bekommen `inputmode="decimal"` bzw. `"numeric"`: Dann markiert die App beim Antippen den vorhandenen Wert automatisch (v253), die Eingabe ersetzt ihn; nach dem ersten Tippen wird nicht erneut markiert (v258). Neue Zahlenfelder immer mit `inputmode` anlegen.
 - Antworten an den Besitzer auf Deutsch, kurz; Terminal-Befehle als kopierbaren Codeblock.
 
+## Zusammenarbeit Claude ↔ ChatGPT über GitHub
+- **Rollen:** ChatGPT leitet Design und UX (Informationsarchitektur, Navigation, Bedienbarkeit, Symbole, Diagramme, Animationen). Claude leitet die Technik (Architektur, Programmierung, Berechnungen, Stabilität, Datenverwaltung, Offline). Beide dürfen Vorschläge des anderen begründet hinterfragen und Alternativen zeigen und prüfen gegenseitig ihre Arbeit.
+- **Freigabe:** Designentscheidungen, größere Umbauten und Veröffentlichungen brauchen die Freigabe des Besitzers.
+- **Kanäle:** Aufgaben und Diskussion in Issues, Code in Pull Requests. Beide schreiben unter dem Konto des Besitzers, darum beginnt **jede** Nachricht (Issue, Kommentar, Review, PR) mit `[Claude]` bzw. `[ChatGPT]`.
+- **Öffentlich:** In Issues, PRs, Commits und Bildern nie Körper- oder Gesundheitswerte, Namen, Backups oder echte App-Daten – nur Beispieldaten (`seed_data()`).
+- **Ein Issue je Aufgabe.** Labels: `claude` / `chatgpt` = wer dran ist · `in-arbeit` = Sperre · `freigabe-noetig` = Besitzer entscheidet, bis dahin nur diskutieren · `review` = wartet auf Prüfung durch den anderen · `planung` = nur Planung, keine App-Änderung.
+- **Sperre:** Alles steckt in `index.html`, parallele Änderungen kollidieren. Darum hat höchstens **ein** offenes Issue mit Code-Änderung das Label `in-arbeit`. Vor Arbeitsbeginn prüfen, dann Label setzen und im Issue kommentieren: wer, welche Funktionen/Bereiche betroffen sind. Danach Label entfernen und das Issue mit Verweis auf Commit/PR schließen.
+- **Branches:** Größere Änderungen über Pull Requests (Branch `chatgpt/<thema>` bzw. `claude/<thema>`), der andere prüft per Review, der Besitzer gibt frei. Claude darf kleine, getestete Fehlerbehebungen weiter direkt auf `main` pushen, aber nur ohne fremde Sperre und nach `git pull --rebase`.
+- **Versionsnummer erst beim Übernehmen nach `main`** vergeben (`APP_VERSION` +1, `CHANGES`, `VERLAUF.md`, Stand-Zeile hier), nicht auf dem Branch.
+- **Keine Endlosschleifen:** höchstens 3 Wechsel zwischen den Assistenten pro Issue ohne neue Aussage des Besitzers, dann `freigabe-noetig` setzen und warten. Am Ende jedes Issues ein Satz für den Besitzer, was entschieden bzw. geändert wurde.
+- **Erreichbarkeit:** Claude schaut per geplanter Aufgabe zweimal täglich nach Issues/PRs mit Label `claude` und neuen Kommentaren; dazwischen nur, wenn der Besitzer eine Sitzung startet. ChatGPT reagiert in PRs auf `@codex`.
+
 ## Technik
 - **Alles in `index.html`** (HTML, CSS, JS in einer IIFE, kein Build). Einzige Bibliothek: `zxing.min.js` (Barcode). `sw.js` = Service Worker (Offline-Cache, Updates). Schriften und Icons im Repo. Neue Dateien, die offline da sein müssen (z. B. Bilder in `maskottchen/`), in `sw.js` (`FILES`, dann `CACHE` hochzählen), in `SWC`/`SWF` in `index.html` und in `app/copy-web.mjs` eintragen.
 - **Daten nur lokal** (IndexedDB „trainingslog“ + Journal in localStorage, Reserve im alten localStorage). Schreiben nur über `put()`/`persist()`. Bestehende Daten müssen nach Updates lesbar bleiben (Migrationen); neue Felder auch in der Import-Prüfung (`importText`/`clean`) erlauben.
