@@ -369,3 +369,4 @@ Repo ist öffentlich: hier nur technische Entscheidungen, keine persönlichen Da
 
 ## 14.12.2026
 - v337: Kalender – heute deutlicher: Monat `.calday.today .num` als gefüllter Akzent-Kreis (21 px, negativer Rand, keine Höhenänderung) + doppelter Rahmen per inset-Schatten; Woche `.cwrow.today` Wochentag als Akzent-Kapsel, Datum in Akzentfarbe; Tag „Heute“ (`.caltoday`) im Kopf vor der KW.
+- v338 (Wunsch des Nutzers: Nachvollziehbarkeit bei geänderten Meal Preps): Meal-Prep-Einträge (ohne `ck`/`ckz`/`it`, mit `e.use`) zeigen aufgeklappt (`ckshow`) die Zutaten aus `e.use` (`useParts`, Mengen schon × Portionen) – Schnappschuss vom Eintragen, auch für alte Einträge. Handbuch Meal Prep ergänzt.
