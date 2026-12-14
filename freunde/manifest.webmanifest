@@ -1,6 +1,6 @@
 {
-  "name": "Trainingslog",
-  "short_name": "Trainingslog",
+  "name": "Trainingslog Freunde",
+  "short_name": "TL Freunde",
   "description": "Trainingstracker mit Steigerungsvorschlägen, Verlaufskurven, Körperwerten und Phasen.",
   "lang": "de",
   "start_url": "./",
