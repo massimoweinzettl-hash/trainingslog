@@ -1092,8 +1092,18 @@ html.navneu #eatday { display: none }
 .dcard p { margin: 0 } .dcard .eyebrow { margin: 0 0 2px }
 .dcov { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; box-shadow: none; z-index: 0 }
 .dcov:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.dcard > :not(.dcov) { position: relative; z-index: 1; pointer-events: none } .dcard > .dplus { pointer-events: auto; align-self: flex-start; margin-top: 6px; min-height: 36px }
-.dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px }
+.dcard > :not(.dcov) { position: relative; z-index: 1; pointer-events: none } .dcard .ibtn, .dcard .itext, .dcard .dwb { pointer-events: auto }
+/* v368: Zeilen mit unterschiedlichen Breiten (Erholung/Gewicht 1:1, Schritte/Schlaf etwa 1:2, Koffein/Trinken 1:1); Karten je Zeile gleich hoch, aber ohne Leerraum-Zwang über die Zeilen */
+.dgrid { display: flex; flex-direction: column; gap: 10px }
+.drow { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)) } .drow.r12 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) }
+.dch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 6px; min-height: 34px } .dch .eyebrow { margin: 0; white-space: nowrap }
+.dill { width: 58px; height: 36px; flex: none } .dst .dill { width: 40px } .dsl .dill { width: 66px }
+.dbot { position: relative; width: 20px; height: 40px; flex: none; overflow: hidden; border-radius: 4px } .dbot .dbsv { position: absolute; inset: 0; width: 100%; height: 100% }
+.dbot i { position: absolute; left: 3px; right: 3px; bottom: 2px; height: calc((100% - 14px) * var(--f) / 100); border-radius: 0 0 3px 3px; background: color-mix(in srgb, #2f7fc6 55%, var(--surface)) }
+.dwb { display: flex; gap: 6px; margin-top: 6px } .dwb .dplus { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; font-size: 13px }
+.dcaf .dch .ibtn { margin-left: 4px }
+@media (prefers-reduced-motion: no-preference) { .dbot i { animation: dfillin .7s ease-out } @keyframes dfillin { from { height: 0 } } .dsteam { animation: dsteam 2.6s ease-in-out infinite } @keyframes dsteam { 50% { opacity: .35 } } }
+@media (max-width: 359px) { .drow.rwat { grid-template-columns: minmax(0, 1fr) } .dill { width: 50px } .dsl .dill { width: 56px } .dval { font-size: 20px } }
 .dval { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15 } .dval .du { font-size: 13px; font-weight: 600; color: var(--muted) }
 .drec .dval { text-transform: capitalize }
 /* v366: Kalorienkarte der Übersicht = Karte aus dem Tagebuch (kcalBox), ganze Karte führt ins Tagebuch, nur das i ist eigener Knopf */
@@ -1104,3 +1114,25 @@ html.navneu #eatday { display: none }
 .drec.recl0 { background: color-mix(in srgb, var(--good) 14%, var(--surface)) } .drec.recl1 { background: color-mix(in srgb, var(--dot) 16%, var(--surface)) } .drec.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--surface)) }
 .dcaf { background: color-mix(in srgb, var(--caf) 11%, var(--surface)) } .dwat { background: color-mix(in srgb, #2f7fc6 9%, var(--surface)) }
 #navsub[hidden] { display: none }
+/* Neugestaltung 8 (#3, Besitzer 16.12.2026): Hauptnavigation als schwebende Glas-Leiste unten; oben nur Kopfzeile und die Text-Unternavigation #navsub.
+   Die Leiste bleibt .tabs (data-nav), nur ihre Lage ändert sich. Kein overflow/transform an Vorfahren der klebenden #navsub. */
+html.navneu.navneu .tabs { position: fixed; top: auto; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); max-width: 480px; margin-inline: auto; z-index: 15; gap: 0; padding: 5px; border-radius: 26px;
+  background: color-mix(in srgb, var(--surface) 62%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: 0 10px 28px -10px rgba(0, 0, 0, .35), inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent); transition: opacity .18s, translate .2s }
+html.navneu.navneu .tabs button { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 1px 5px; gap: 2px; border: 0; border-radius: 21px; background: none; box-shadow: none; text-shadow: none; color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; overflow: visible }
+html.navneu.navneu .tabs button span { display: block; max-width: 100%; line-height: 1.15 }
+html.navneu.navneu .tabs button .tabico { stroke: currentColor; width: 23px; height: 23px }
+html.navneu.navneu .tabs button[aria-selected="true"] { color: var(--accent); border: 0; box-shadow: none; font-weight: 700 }
+html.navneu.navneu .tabs button[aria-selected="true"] .tabico { stroke: var(--accent); stroke-width: 2; filter: none }
+html.navneu.navneu .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.navpill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 21px; background: color-mix(in srgb, var(--accent) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); pointer-events: none; opacity: 0 }
+.navpill.on { opacity: 1; transition: transform .28s cubic-bezier(.3, .8, .3, 1), width .28s cubic-bezier(.3, .8, .3, 1), opacity .15s }
+@media (prefers-reduced-motion: reduce) { .navpill.on, html.navneu.navneu .tabs { transition: none } }
+html.navneu.navneu.kbd .tabs { opacity: 0; pointer-events: none; translate: 0 130% } /* Tastatur offen: Leiste weg, damit nichts Eingaben verdeckt */
+html.navneu .wrap { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) }
+html.navneu #tab-home > .chips.hsec, html.navneu #navsub { top: env(safe-area-inset-top, 0px) }
+html.navneu #navsub { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 4px; padding-block: 4px 0; border-bottom: 1px solid var(--line) }
+html.navneu #navsub::-webkit-scrollbar { display: none }
+html.navneu #navsub button { flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: 15px; font-weight: 600; border-bottom: 2.5px solid transparent; margin-bottom: -1px }
+html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+@media (max-width: 350px) { html.navneu.navneu .tabs { left: 6px; right: 6px; padding: 4px } html.navneu.navneu .tabs button { font-size: 10px; letter-spacing: -.1px } html.navneu.navneu .tabs button .tabico { width: 21px; height: 21px } html.navneu #navsub button { padding-inline: 10px; font-size: 14px } }
