@@ -1259,3 +1259,4 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .dsh .dgrid.dg6 { align-items: start } /* v373: keine erzwungenen Kartenhöhen (Besitzer) */
 @media (max-width: 359px) { .dline { flex-wrap: wrap; row-gap: 2px } }
 @media (max-width: 359px) { .dsh .drec .dart { height: 30px } .dsh .drec .dval { font-size: 16px } .dsh .drec .damp i { width: 12px; height: 12px } }
+.dsh .dcaf { background: color-mix(in srgb, var(--caf) 14%, var(--dcb)) } /* v374: Koffeinkarte wieder lila getönt (Besitzer) */

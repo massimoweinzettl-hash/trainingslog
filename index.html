@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=373"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=374"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 373; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 374; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 374, tab: "home", text: "Heute: Die Koffeinkarte ist wieder lila getönt." },
     { v: 373, tab: "home", text: "Heute neu aufgeteilt: Werte links, Bilder rechts, kompaktere Karten, größere Ampel und Flasche, Trinkknöpfe mit ml. Der Kalorienbalken liegt wieder unter „gegessen / Ziel“." },
     { v: 372, tab: "home", text: "Vorrat ist jetzt ein offenes Regal mit fünf Ebenen und größeren Behältern; die Tage stehen direkt am Behälter, der Einkaufszettel oben." },
     { v: 371, tab: "home", text: "Heute: Die Karten zeigen jetzt die neuen Illustrationen – Wasserstand in der Flasche wie gewohnt." },
@@ -7028,7 +7029,7 @@
     var lw = null; for (var i = list.length - 1; i >= 0; i--) if (list[i].weight != null) { lw = list[i]; break; }
     var wa = weekDelta(list).a;
     cards.push(dcd("dwt", go("ges", "koe", "Zu Körper, Körperdaten"), "Gewicht", "",
-      lw ? '<p class="dval">' + r1(lw.weight) + ' <span class="du">kg</span></p><p class="small muted">' + (lw.date === t ? "heute" : dfmt(lw.date)) + (wa != null ? "<br>Ø 7 Tage " + r1(wa) + " kg" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Noch keine Messung</p>', art("wt")));
+      lw ? '<p class="dval">' + r1(lw.weight) + ' <span class="du">kg</span></p><p class="small muted">' + (lw.date === t ? "heute" : dfmt(lw.date)) + (wa != null ? "<br>Ø 7 Tage " + r1(wa) + "\u00a0kg" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Noch keine Messung</p>', art("wt")));
     /* Schritte */
     var st = S.steps || {}, sv = st[t], sd = sv != null ? t : null; if (sv == null) { var ks = Object.keys(st).filter(function (d) { return d <= t; }).sort(); if (ks.length) { sd = ks[ks.length - 1]; sv = st[sd]; } }
     cards.push(dcd("dst", go("ges", "akt", "Zu Körper, Aktivität"), "Schritte", "",
