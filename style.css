@@ -1114,7 +1114,6 @@ html.navneu #eatday { display: none }
 .dcard > :not(.dcov) { position: relative; z-index: 1; pointer-events: none } .dcard .ibtn, .dcard .itext, .dcard .dwb { pointer-events: auto }
 /* v368: Zeilen mit unterschiedlichen Breiten (Erholung/Gewicht 1:1, Schritte/Schlaf etwa 1:2, Koffein/Trinken 1:1); Karten je Zeile gleich hoch, aber ohne Leerraum-Zwang über die Zeilen */
 .dgrid { display: flex; flex-direction: column; gap: 10px }
-.drow { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)) } .drow.r12 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) }
 .dch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 6px; min-height: 34px } .dch .eyebrow { margin: 0; white-space: nowrap } .dchr { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto }
 /* Füllstand Trinken: ohne Grafik ein schlichter Balken, mit Grafik (heute/trinken-flasche.png, innen durchsichtig) füllt i den Bereich --fl/--ft/--fr/--fb hinter dem Bild */
 .dbot { position: relative; width: 14px; height: 40px; flex: none; overflow: hidden; border-radius: 5px; border: 1.5px solid color-mix(in srgb, var(--muted) 60%, transparent) }
@@ -1124,7 +1123,7 @@ html.navneu #eatday { display: none }
 .dwb { display: flex; gap: 6px; margin-top: 6px } .dwb .dplus { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; font-size: 13px }
 .dcaf .dch .ibtn { margin-left: 4px }
 @media (prefers-reduced-motion: no-preference) { .dbot i { animation: dfillin .7s ease-out } @keyframes dfillin { from { height: 0 } } }
-@media (max-width: 359px) { .drow.rwat { grid-template-columns: minmax(0, 1fr) } .dval { font-size: 20px } }
+@media (max-width: 359px) { .dval { font-size: 20px } } /* v373: alte .drow-Raster (v368) entfernt – sie legten in der Kalorienkarte den Balken neben „gegessen / Ziel“ */
 .dval { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15 } .dval .du { font-size: 13px; font-weight: 600; color: var(--muted) }
 .drec .dval { text-transform: capitalize }
 /* v366: Kalorienkarte der Übersicht = Karte aus dem Tagebuch (kcalBox), ganze Karte führt ins Tagebuch, nur das i ist eigener Knopf */
@@ -1132,7 +1131,7 @@ html.navneu #eatday { display: none }
 .dkc .ibtn, .dkc .itext { pointer-events: auto }
 .dkcal { gap: 8px; background: color-mix(in srgb, var(--pr) 7%, var(--surface)) } .dkline { font-size: 15px } .dkline .dbig { font-size: 30px }
 .dkcal .dtrack { height: 10px } .dfill { height: 100%; border-radius: inherit; background: var(--pr) } .dkcal.over .dfill { background: var(--bad) }
-.drec.recl0 { background: color-mix(in srgb, var(--good) 14%, var(--surface)) } .drec.recl1 { background: color-mix(in srgb, var(--dot) 16%, var(--surface)) } .drec.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--surface)) }
+.drec.recl0 { background: color-mix(in srgb, var(--good) 14%, var(--surface)) } .drec.recl1 { background: var(--sunken) } /* v373: „Normal“ ohne Tönung (wirkte im Dunkeln grau) */ .drec.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--surface)) }
 .dcaf { background: color-mix(in srgb, var(--caf) 11%, var(--surface)) } .dwat { background: color-mix(in srgb, #2f7fc6 9%, var(--surface)) }
 #navsub[hidden] { display: none }
 /* Neugestaltung 8 (#3, Besitzer 16.12.2026): Hauptnavigation als schwebende Glas-Leiste unten; oben nur Kopfzeile und die Text-Unternavigation #navsub.
@@ -1221,3 +1220,42 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .damp { flex: none; display: inline-flex; flex-direction: column; gap: 3px; padding: 4px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 8%, transparent) }
 .damp i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 35%, transparent) }
 .damp i.on.l2 { background: var(--bad) } .damp i.on.l1 { background: var(--dot) } .damp i.on.l0 { background: var(--good) }
+
+/* v373 Heute kompakt (Besitzer 16.12.2026): Überschrift und Werte links, Bild rechts; Innenabstand 12 px, Abstand 9 px; Karten heben sich im Dunkeln ab */
+.dsh { --dcb: var(--sunken); --dcl: transparent }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) } }
+:root[data-theme="dark"] .dsh, [data-look] .dsh { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) }
+.dsh { gap: 10px } .dsh .dgrid.dg6 { gap: 9px }
+.dsh .dcard { padding: 12px; gap: 6px; border-radius: 14px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl) }
+.dsh .drec.recl1, .dsh .dwt, .dsh .dst, .dsh .dsl { background: var(--dcb) }
+.dsh .dkc .dkcal, .dsh .dkc > .fsec { box-shadow: inset 0 0 0 1px var(--dcl); border-radius: 14px }
+.dbx { display: flex; align-items: center; gap: 8px; min-width: 0 } .dtx { flex: 1 1 auto; min-width: 0 } .dtx .eyebrow { margin: 0 0 3px; white-space: nowrap } .dtx .dval { margin: 0 }
+.dsh .dbx > .dart, .dsh .dbx > .dside, .dsh .dbx > .dbot { flex: 0 1 auto; margin-left: auto; min-width: 0 }
+.dsh .dart { height: 62px; width: auto; max-width: 100%; object-fit: contain } .dsh .dart-st { height: 46px } .dsh .dart-sl { height: 66px } .dsh .dart-caf { height: 58px }
+.dsh .dside { display: flex; align-items: center; gap: 6px; flex: none }
+.dsh .dside .dart { height: 58px }
+.dsh .damp { gap: 4px; padding: 5px; border-radius: 11px } .dsh .damp i { width: 13px; height: 13px }
+.dsh .dbot.dbart { height: 100px } .dsh .dwb { margin-top: 2px } .dsh .dwb .dplus { font-size: 13px; white-space: nowrap } .dsh .dwb .dplus .du { font-size: 11px; font-weight: 600; color: inherit; opacity: .75 }
+.dsh .dst .dbx { gap: 4px } .dsh .dst .dart { max-width: 46% } .dsh .dst .dval { font-size: 20px }
+.dsh .dhead { flex-wrap: nowrap; gap: 6px } .dsh .ddate { flex: none } .dsh .dpills { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px }
+@media (max-width: 359px) { .dsh .dart, .dsh .dside .dart, .dsh .dart-sl, .dsh .dart-caf { height: 44px } .dsh .dart-st { height: 34px } .dsh .dbot.dbart { height: 80px } }
+/* v373 Feinschliff: Textspalte nie schmaler als ihr längstes Wort, das Bild gibt nach; Ampel waagerecht unter dem Wert; ml unter der Menge */
+.dsh .dtx { min-width: min-content } .dsh .dbx > .dart, .dsh .dbx > .dbot { flex: 0 1 auto }
+.dsh .drec .dval { font-size: 19px; line-height: 1.15 } .dsh .drec .damp { flex-direction: row; gap: 5px; padding: 4px 6px; margin-top: 5px } .dsh .drec .damp i { width: 14px; height: 14px }
+.dsh .dwt .dart { height: 56px } .dsh .dst .dart { height: 38px } .dsh .dst .dval { font-size: 19px }
+.dsh .dwb .dplus { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.05; padding: 3px 2px; min-height: 46px } .dsh .dwb .dplus .du { display: block; font-size: 10.5px }
+.dsh .nw { white-space: nowrap }
+/* v373: Überschrift oben über die ganze Breite, darunter Werte links und Bild rechts; Bilder schrumpfen nicht, Werte brechen um */
+.dsh .dcard > .eyebrow { margin: 0; white-space: nowrap }
+.dsh .dtx { min-width: min-content } .dsh .dbx > .dart, .dsh .dbx > .dbot, .dsh .dbx > .dside { flex: none }
+.dsh .dbx { align-items: center } .dsh .dwat .dbx { align-items: flex-end }
+.dsh .dst .dart { height: 34px } .dsh .dst .dval { font-size: 18px } .dsh .dcaf .dart { height: 52px } .dsh .drec .dart { height: 58px }
+@media (max-width: 399px) {
+  .dsh .dst .dart { height: 24px } .dsh .dst .dbx { gap: 4px }
+  .dsh .dcaf .nw { white-space: normal } .dsh .dcaf .dart { height: 42px } .dsh .drec .dart, .dsh .dwt .dart { height: 46px } .dsh .dsl .dart { height: 54px }
+  .mopen { white-space: normal; font-size: 11px; align-items: flex-start } .mopen .mdt { margin-top: 3px; flex: none }
+}
+@media (max-width: 359px) { .dsh .drec .dart, .dsh .dwt .dart, .dsh .dsl .dart, .dsh .dcaf .dart { height: 36px } .dsh .drec .dval, .dsh .dsl .dval { font-size: 17px } .dsh .dst .dart { height: 22px } }
+.dsh .dgrid.dg6 { align-items: start } /* v373: keine erzwungenen Kartenhöhen (Besitzer) */
+@media (max-width: 359px) { .dline { flex-wrap: wrap; row-gap: 2px } }
+@media (max-width: 359px) { .dsh .drec .dart { height: 30px } .dsh .drec .dval { font-size: 16px } .dsh .drec .damp i { width: 12px; height: 12px } }

@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=372"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=373"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 372; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 373; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 373, tab: "home", text: "Heute neu aufgeteilt: Werte links, Bilder rechts, kompaktere Karten, größere Ampel und Flasche, Trinkknöpfe mit ml. Der Kalorienbalken liegt wieder unter „gegessen / Ziel“." },
     { v: 372, tab: "home", text: "Vorrat ist jetzt ein offenes Regal mit fünf Ebenen und größeren Behältern; die Tage stehen direkt am Behälter, der Einkaufszettel oben." },
     { v: 371, tab: "home", text: "Heute: Die Karten zeigen jetzt die neuen Illustrationen – Wasserstand in der Flasche wie gewohnt." },
     { v: 370, tab: "home", text: "Heute: Karten lassen sich anordnen – lange drücken oder unten „Karten anordnen“, dann verschieben, Größe wählen oder ausblenden. Die drei Trinkmengen stellst du über das Zahnrad unter „Nutzung“ ein." },
@@ -7009,41 +7010,45 @@
     var go = function (top, sub, lab) { return '<button class="dcov" data-act="navgo" data-id="' + top + '" data-sub="' + sub + '" aria-label="' + lab + '"></button>'; };
     /* Kopf: Datum, Trainings-/Ruhetag (→ Training), Phase (→ Gesundheit/Körper) */
     var trn = E && E.n ? (di.train ? '<button class="phpill pp-train' + (di.plan ? " plan" : "") + '" data-act="navgo" data-id="tr" data-sub="ein">' + ic("dumbbell") + (di.plan ? "Training geplant" : "Training") + "</button>" : '<span class="phpill pp-rest">Ruhetag</span>') : "";
-    var h = '<div class="dhead dshhead"><span class="ddate">' + ic("cal") + "<span>" + WDAYS[dateOf(t).getDay()] + ", " + dfmt(t) + '</span></span>' + artImg("heute", DASH_ART.kcal, "dart dart-kcal") + '<span class="dpills">' + (navOk({ req: "train" }) ? trn : "") +
+    var h = '<div class="dhead dshhead"><span class="ddate">' + ic("cal") + '<span title="' + WDAYS[dateOf(t).getDay()] + '">' + WD2[dateOf(t).getDay()] + ", " + dfmt(t) + '</span></span><span class="dpills">' + (navOk({ req: "train" }) ? trn : "") +
       (ph ? '<button class="phpill pp-' + ph.type + '" data-act="navgo" data-id="ges" data-sub="koe">' + ic(ph.type) + PH[ph.type] + (rampOf(ph, t) ? " · Übergang " + Math.ceil(rampOf(ph, t).n / 7) + "/" + ph.ramp / 7 : " · Woche " + weekOf(ph, t)) + "</button>" : "") + "</span></div>";
     /* Füllbereich der Flaschen-Grafik (Anteile von links/oben/rechts/unten, aus ART…fill), sonst der schlichte Balken */
     function botFill() { var a = artOf("heute", DASH_ART.wat), f = a && a[2] && a[2].fill; return f ? ";--fl:" + f[0] * 100 + "%;--ft:" + f[1] * 100 + "%;--fr:" + f[2] * 100 + "%;--fb:" + f[3] * 100 + "%" : ""; }
     /* Kalorienkarte: dieselbe wie im Tagebuch (v366, Wunsch des Besitzers); die Karte führt ins Tagebuch, nur das i bleibt eigener Knopf */
     h += '<div class="dkc foodblk">' + go("ern", "tb", "Zum Ernährungs-Tagebuch") + '<div class="fsec fs-k">' + kcalBox(t, di, mc, E ? statsHtml(t, E, di) : "") + "</div></div>";
-    /* v368: Karten mit kleinen eigenen Zeichnungen (dIll), Zahlen zuerst; Breiten je Zeile unterschiedlich (Schritte schmal, Schlaf breit) */
-    var cards = [], hd = function (lab, k, extra, add) { return '<div class="dch"><p class="eyebrow">' + lab + (extra || "") + "</p>" + (add ? '<span class="dchr">' + artImg("heute", DASH_ART[k], "dart dart-" + k) + add + "</span>" : artImg("heute", DASH_ART[k], "dart dart-" + k)) + "</div>"; };
+    /* v373 (Besitzer 16.12.2026): jede Karte = Überschrift, darunter links die Werte (.dtx), rechts daneben das Bild (.dart, aus ART) – keine eigene Bildzeile mehr */
+    var cards = [], dcd = function (cls, gol, lab, extra, body, right, after) { return '<div class="dcard ' + cls + '">' + gol + '<p class="eyebrow">' + lab + (extra || "") + '</p><div class="dbx"><div class="dtx">' + body + "</div>" + (right || "") + "</div>" + (after || "") + "</div>"; },
+      art = function (k) { return artImg("heute", DASH_ART[k], "dart dart-" + k); };
     /* Erholung: echte Ampel, nur der aktuelle Stand leuchtet; ohne Daten alle Lampen aus */
     var rd = recDay(t), RL = ["erholt", "normal", "eher schonen"];
-    cards.push('<div class="dcard drec' + (rd.lv != null ? " recl" + rd.lv : "") + '">' + go("ges", "erh", "Zur Erholung") + hd("Erholung", "rec", "", '<span class="damp" aria-hidden="true">' + [2, 1, 0].map(function (l) { return "<i" + (rd.lv === l ? ' class="on l' + l + '"' : "") + "></i>"; }).join("") + "</span>") +
-      (rd.lv != null ? '<p class="dval">' + RL[rd.lv] + '</p><p class="small muted">Tagesform heute</p>' : '<p class="dval">–</p><p class="small muted">Noch keine Daten für heute</p>') + "</div>");
+    cards.push(dcd("drec" + (rd.lv != null ? " recl" + rd.lv : ""), go("ges", "erh", "Zur Erholung"), "Erholung", "",
+      (rd.lv != null ? '<p class="dval">' + RL[rd.lv] + "</p>" : '<p class="dval">–</p>') +
+      '<span class="damp" role="img" aria-label="Tagesform heute: ' + (rd.lv != null ? RL[rd.lv] : "noch keine Daten") + '">' + [0, 1, 2].map(function (l) { return "<i" + (rd.lv === l ? ' class="on l' + l + '"' : "") + "></i>"; }).join("") + "</span>" + (rd.lv != null ? "" : '<p class="small muted">Noch keine Daten</p>'), art("rec")));
     /* Gewicht */
     var lw = null; for (var i = list.length - 1; i >= 0; i--) if (list[i].weight != null) { lw = list[i]; break; }
     var wa = weekDelta(list).a;
-    cards.push('<div class="dcard dwt">' + go("ges", "koe", "Zu Körper, Körperdaten") + hd("Gewicht", "wt") +
-      (lw ? '<p class="dval">' + r1(lw.weight) + ' <span class="du">kg</span></p><p class="small muted">' + (lw.date === t ? "heute" : dfmt(lw.date)) + (wa != null ? " · Ø 7 Tage " + r1(wa) + " kg" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Noch keine Messung</p>') + "</div>");
+    cards.push(dcd("dwt", go("ges", "koe", "Zu Körper, Körperdaten"), "Gewicht", "",
+      lw ? '<p class="dval">' + r1(lw.weight) + ' <span class="du">kg</span></p><p class="small muted">' + (lw.date === t ? "heute" : dfmt(lw.date)) + (wa != null ? "<br>Ø 7 Tage " + r1(wa) + " kg" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Noch keine Messung</p>', art("wt")));
     /* Schritte */
     var st = S.steps || {}, sv = st[t], sd = sv != null ? t : null; if (sv == null) { var ks = Object.keys(st).filter(function (d) { return d <= t; }).sort(); if (ks.length) { sd = ks[ks.length - 1]; sv = st[sd]; } }
-    cards.push('<div class="dcard dst">' + go("ges", "akt", "Zu Körper, Aktivität") + hd("Schritte", "st") +
-      (sv != null ? '<p class="dval">' + nf(sv) + '</p><p class="small muted">' + (sd === t ? "heute" : dfmt(sd)) + "</p>" : '<p class="dval">–</p><p class="small muted">Noch keine Daten</p>') + "</div>");
+    cards.push(dcd("dst", go("ges", "akt", "Zu Körper, Aktivität"), "Schritte", "",
+      sv != null ? '<p class="dval">' + nf(sv) + '</p><p class="small muted">' + (sd === t ? "heute" : dfmt(sd)) + "</p>" : '<p class="dval">–</p><p class="small muted">Keine Daten</p>', art("st")));
     /* Schlaf (letzte Nacht), keine erfundene Qualitätszahl */
     var sl = (S.sleep || {})[t];
-    cards.push('<div class="dcard dsl">' + go("ges", "erh", "Zur Erholung, Schlaf") + hd("Schlaf", "sl") +
-      (sl && sl.a ? '<p class="dval">' + slHM(sl.a) + ' <span class="du">h</span></p><p class="small muted">' + (sl.t != null && sl.r != null && (sl.t || sl.r) ? "Tief " + slHM(sl.t) + " · REM " + slHM(sl.r) : "letzte Nacht") + "</p>" : '<p class="dval">–</p><p class="small muted">Noch keine Daten</p>') + "</div>");
+    cards.push(dcd("dsl", go("ges", "erh", "Zur Erholung, Schlaf"), "Schlaf", "",
+      sl && sl.a ? '<p class="dval">' + slHM(sl.a) + ' <span class="du">h</span></p><p class="small muted">' + (sl.t != null && sl.r != null && (sl.t || sl.r) ? "Tief " + slHM(sl.t) + " · REM " + slHM(sl.r) : "letzte Nacht") + "</p>" : '<p class="dval">–</p><p class="small muted">Noch keine Daten</p>', art("sl")));
     /* Koffein: heute getrunken, jetzt im Körper und zur Schlafenszeit (gleiche Rechnung wie cafLine: cafAmt, bedTime) */
     var now = Date.now(), ctot = 0, cleft = 0, cbed = 0, bt = bedTime(), cev = 0;
     cafEvents(t, ent).forEach(function (e) { if (!(e.caf > 0)) return; cev++; if (!e.prev) ctot += e.caf; var c0 = cafMs(e, now); cleft += cafAmt(e.caf, now - c0); cbed += cafAmt(e.caf, bt.ms - c0); });
-    cards.push('<div class="dcard dcaf">' + go("ern", "tb", "Zum Koffein im Tagebuch") + hd("Koffein", "caf", ib("dcaf")) +
-      (cev ? '<p class="dval">' + nf(ctot) + ' <span class="du">mg</span></p><p class="small muted">jetzt ≈ ' + nf(cleft) + " mg" + (now < bt.ms ? "<br>um " + bt.hm + " ≈ " + nf(cbed) + " mg" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Heute noch kein Koffein</p>') +
-      itx("dcaf", "Schätzung aus deinen Einträgen: Koffein kommt über etwa eine Dreiviertelstunde ins Blut und wird mit 5 Stunden Halbwertszeit abgebaut (je nach Mensch 3–7 h). „Um " + bt.hm + "“ ist der geschätzte Rest zu deiner Schlafenszeit (Zahnrad → Nutzung). Richtwerte, keine Messung.") + "</div>");
-    /* Trinken: Flasche als Füllstand (0–100 % der Zeichnung, die Menge steht darunter auch darüber hinaus), drei Schnellwahlen über die bestehende Wasser-Logik */
-    var wsum = waterOf(t).concat(drinksOf(t)).reduce(function (a, x) { return a + x.ml; }, 0), wg = waterGoal(!!(di && di.train)), lt = function (ml) { return fmt(Math.round(ml / 50) / 20); };
-    cards.push('<div class="dcard dwat">' + go("ern", "tb", "Zum Trinken im Tagebuch") + '<div class="dch"><p class="eyebrow">Trinken</p><span class="dbot' + (artOf("heute", DASH_ART.wat) ? " dbart" : "") + '" role="img" aria-label="Füllstand ' + Math.round(Math.min(1, wsum / Math.max(1, wg)) * 100) + ' Prozent des Tagesziels" style="--f:' + Math.round(Math.min(1, wsum / Math.max(1, wg)) * 100) + botFill() + '"><i></i>' + artImg("heute", DASH_ART.wat, "dbimg") + '</span></div><p class="dval">' + lt(wsum) + ' <span class="du">/ ' + lt(wg) + ' l</span></p>' +
-      '<p class="small muted">' + (wsum >= wg ? "Ziel erreicht" : "noch " + lt(wg - wsum) + " l") + '</p><div class="dwb">' + waterQuick().map(function (m) { return '<button class="xs wplus dplus" data-act="wplus" data-ml="' + m + '" aria-label="' + m + ' ml trinken">+' + m + "</button>"; }).join("") + "</div></div>");
+    cards.push(dcd("dcaf", go("ern", "tb", "Zum Koffein im Tagebuch"), "Koffein", ib("dcaf"),
+      cev ? '<p class="dval">' + nf(ctot) + ' <span class="du">mg</span></p><p class="small muted"><span class="nw">jetzt ≈ ' + nf(cleft) + " mg</span>" + (now < bt.ms ? '<br><span class="nw">um ' + bt.hm + " ≈ " + nf(cbed) + " mg</span>" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Heute noch kein Koffein</p>', art("caf"),
+      itx("dcaf", "Schätzung aus deinen Einträgen: Koffein kommt über etwa eine Dreiviertelstunde ins Blut und wird mit 5 Stunden Halbwertszeit abgebaut (je nach Mensch 3–7 h). „Um " + bt.hm + "“ ist der geschätzte Rest zu deiner Schlafenszeit (Zahnrad → Nutzung). Richtwerte, keine Messung.")));
+    /* Trinken: Menge links, Flasche rechts als Füllstand (0–100 % des Ziels), drei Schnellwahlen darunter über die bestehende Wasser-Logik */
+    var wsum = waterOf(t).concat(drinksOf(t)).reduce(function (a, x) { return a + x.ml; }, 0), wg = waterGoal(!!(di && di.train)), lt = function (ml) { return fmt(Math.round(ml / 50) / 20); }, wpc = Math.round(Math.min(1, wsum / Math.max(1, wg)) * 100);
+    cards.push(dcd("dwat", go("ern", "tb", "Zum Trinken im Tagebuch"), "Trinken", "",
+      '<p class="dval">' + lt(wsum) + ' <span class="du">/ ' + lt(wg) + ' l</span></p><p class="small muted">' + (wsum >= wg ? "Ziel erreicht" : "noch " + lt(wg - wsum) + " l") + "</p>",
+      '<span class="dbot' + (artOf("heute", DASH_ART.wat) ? " dbart" : "") + '" role="img" aria-label="Füllstand ' + wpc + ' Prozent des Tagesziels" style="--f:' + wpc + botFill() + '"><i></i>' + artImg("heute", DASH_ART.wat, "dbimg") + "</span>",
+      '<div class="dwb">' + waterQuick().map(function (m) { return '<button class="xs wplus dplus" data-act="wplus" data-ml="' + m + '" aria-label="' + m + ' ml trinken">+' + m + '<span class="du">ml</span></button>'; }).join("") + "</div>"));
     /* v370 (#45): Reihenfolge, Größe (Sechstel: klein 2, mittel 3, groß 4) und Ausblenden aus settings.ui; Zeilen werden gefüllt, die letzte Karte
        einer Zeile nimmt den Rest (keine Lücken). Schmal (< 360 px): alle halb breit, Trinken ganze Breite (drei Knöpfe). */
     var c = dashCfg(), ed = !!S.dashEdit, vis = c.o.filter(function (k) { return c.h.indexOf(k) < 0; }), nar = window.innerWidth < 360, rows = [], row = [], used = 0;
