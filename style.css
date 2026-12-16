@@ -363,7 +363,7 @@ input[type="date"] { -webkit-appearance: none; appearance: none; display: block;
 input[type="date"]::-webkit-date-and-time-value { text-align: left }
 .bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
 .bgrid .full { grid-column: 1 / -1 }
-.hbox .hrow { margin-top: 12px } #wcorr .hbox .hrow { margin-top: 0 } #wcorr .htop { margin: 4px 0 12px }
+.hbox .hrow { margin-top: 12px } #wcorr .hbox .hrow { margin-top: 0 } #wcorr .htop { margin: 0 }
 .hbox .hmsg { margin: 8px 0 0 }
 .recamp { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--sunken) } .recamp p { margin: 0 } .recword { font-size: 20px; font-weight: 700; text-transform: capitalize }
 .recamp.recl0 { background: color-mix(in srgb, var(--good) 14%, var(--surface)) } .recamp.recl1 { background: color-mix(in srgb, var(--dot) 16%, var(--surface)) } .recamp.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--surface)) }
@@ -1094,7 +1094,7 @@ html.navneu[data-nsub="ges-koe"] #wcorr > #hbody { display: none }
 html.navneu[data-nsub="ges-akt"] #tab-body > :not(#wcorr), html.navneu[data-nsub="ges-akt"] #wcorr > :not(.htop, #hbody) { display: none }
 /* Analyse/Körper: das eine Gewichtsdiagramm, Messungen und Phasen */
 html.navneu[data-nsub="ana-koe"] #tab-body > #wcorr, html.navneu[data-nsub="ana-koe"] #tab-body > [data-bsec="ph"] { display: flex !important }
-html.navneu[data-nsub="ana-koe"] #wcorr > :not(.wfhead, .wleg, .wchart, .wchart + .muted) { display: none }
+html.navneu[data-nsub="ana-koe"] #wcorr > :not(.wfhead, .wleg, .wchart, #tip-wcinfo) { display: none }
 html.navneu[data-nsub="ana-kraft"] #tab-prog > .cdprog { display: none }
 html.navneu[data-nsub="ana-aus"] #tab-prog > :not(.cdprog) { display: none }
 /* Neugestaltung 4: Ernährung/Tagebuch – Tag wählen im Kopf, Rückblick ohne zweite Tagesliste (das Diagramm wählt den Tag) */
@@ -1133,7 +1133,6 @@ html.navneu #eatday { display: none }
 .dkc .ibtn, .dkc .itext { pointer-events: auto }
 .dkcal { gap: 8px; background: color-mix(in srgb, var(--pr) 7%, var(--surface)) } .dkline { font-size: 15px } .dkline .dbig { font-size: 30px }
 .dkcal .dtrack { height: 10px } .dfill { height: 100%; border-radius: inherit; background: var(--pr) } .dkcal.over .dfill { background: var(--bad) }
-.drec.recl0 { background: color-mix(in srgb, var(--good) 14%, var(--surface)) } .drec.recl1 { background: var(--sunken) } /* v373: „Normal“ ohne Tönung (wirkte im Dunkeln grau) */ .drec.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--surface)) }
 .dcaf { background: color-mix(in srgb, var(--caf) 11%, var(--surface)) } .dwat { background: color-mix(in srgb, #2f7fc6 9%, var(--surface)) }
 #navsub[hidden] { display: none }
 /* Neugestaltung 8 (#3, Besitzer 16.12.2026): Hauptnavigation als schwebende Glas-Leiste unten; oben nur Kopfzeile und die Text-Unternavigation #navsub.
@@ -1229,7 +1228,10 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 :root[data-theme="dark"] .dsh, [data-look] .dsh { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) }
 .dsh { gap: 10px } .dsh .dgrid.dg6 { gap: 9px }
 .dsh .dcard { padding: 12px; gap: 6px; border-radius: 14px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl) }
-.dsh .drec.recl1, .dsh .dwt, .dsh .dst, .dsh .dsl { background: var(--dcb) }
+.dsh .dcard.drec.recl0 { background: color-mix(in srgb, var(--good) 13%, var(--dcb)) }
+.dsh .dcard.drec.recl1 { background: color-mix(in srgb, var(--dot) 13%, var(--dcb)) }
+.dsh .dcard.drec.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--dcb)) }
+.dsh .dwt, .dsh .dst, .dsh .dsl { background: var(--dcb) }
 .dsh .dkc .dkcal, .dsh .dkc > .fsec { box-shadow: inset 0 0 0 1px var(--dcl); border-radius: 14px }
 .dbx { display: flex; align-items: center; gap: 8px; min-width: 0 } .dtx { flex: 1 1 auto; min-width: 0 } .dtx .eyebrow { margin: 0 0 3px; white-space: nowrap } .dtx .dval { margin: 0 }
 .dsh .dbx > .dart, .dsh .dbx > .dside, .dsh .dbx > .dbot { flex: 0 1 auto; margin-left: auto; min-width: 0 }
@@ -1321,7 +1323,7 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .chart.wchart .wgoal text { fill: white; font-size: 11px; font-weight: 700; stroke: none }
 .chart.wchart .goalline { stroke-width: 1.2 }
 .wleg:not(.wlsel) { justify-content: space-between; row-gap: 6px }
-.wcsummary { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--accent) 3%, var(--surface)) }
+.wcsummary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px } .wcsummary > .advice { flex-basis: 100% }
 .wcsummary > p { margin: 0 }
 .wcsummary > .hint { border-radius: 14px; max-width: 100% }
 .wcsummary > .hint.up::before { content: "✓ "; font-weight: 800 }
@@ -1330,3 +1332,35 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .tabs .navdots:not([hidden]) { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); display: flex; gap: 9px; padding: 5px 9px; pointer-events: none; border-radius: 20px; background: color-mix(in srgb, var(--surface) 88%, transparent) }
 .navdots > i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); opacity: .35 }
 .navdots > i.on { opacity: 1 }
+
+#hbody .steps .stline { margin-bottom: 14px; font-size: 14px }
+#hbody .steps .stbars { height: 245px; height: clamp(165px, 28svh, 300px); border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%) }
+#hbody .stdates { display: grid; grid-template-columns: repeat(14,minmax(0,1fr)); margin-top: 6px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted) }
+#hbody .stdates span { justify-self: center; white-space: nowrap }
+#hbody .stdates span:first-child { justify-self: start }
+#hbody .stdates span:last-child { justify-self: end; font-weight: 700; color: var(--accent) }
+#hbody .steps .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+/* Schritte bleiben auch bei einem Drittel der Zeile quer. */
+.dsh .dgrid .dcard.dst { padding: 8px 9px; gap: 3px }
+.dsh .dst .dbx { flex-direction: row; align-items: center; gap: 3px }
+.dsh .dst .dbx > .dart { align-self: center; width: 32%; max-width: 46px; height: 28px }
+.dsh .dst .dtx .dval { font-size: clamp(14px, 17cqi, 20px); line-height: 1.1; overflow-wrap: anywhere }
+.dsh .dst .dtx .small { margin: 2px 0 0; font-size: 11px; line-height: 1.2 }
+@container (max-width: 87px) {
+  .dsh .dst .dbx > .dart { display: none }
+  .dsh .dst > .eyebrow { font-size: 10px; letter-spacing: 0 }
+}
+
+#wcorr { position: relative }
+#wcorr .wfhead { justify-content: flex-end }
+html[data-nsub="ges-koe"] #wcorr .htop:has(+ .wfhead) .hrow { padding-right: 76px; flex-wrap: wrap }
+html[data-nsub="ges-koe"] #wcorr .htop + .wfhead { position: absolute; right: 12px; top: 12px }
+@media (max-width: 370px) {
+  html[data-nsub="ges-koe"] #wcorr .htop:has(+ .wfhead) .hrow { padding-right: 0 }
+  html[data-nsub="ges-koe"] #wcorr .htop + .wfhead { position: static }
+}
+
+#navsub button.new { position: relative }
+#navsub button.new::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); position: absolute; top: 6px; right: 3px }
+html.navneu .changedSpot { outline: 2px solid var(--dot); outline-offset: -2px; border-radius: 12px }
