@@ -1136,3 +1136,44 @@ html.navneu #navsub::-webkit-scrollbar { display: none }
 html.navneu #navsub button { flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: 15px; font-weight: 600; border-bottom: 2.5px solid transparent; margin-bottom: -1px }
 html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent) }
 @media (max-width: 350px) { html.navneu.navneu .tabs { left: 6px; right: 6px; padding: 4px } html.navneu.navneu .tabs button { font-size: 10px; letter-spacing: -.1px } html.navneu.navneu .tabs button .tabico { width: 21px; height: 21px } html.navneu #navsub button { padding-inline: 10px; font-size: 14px } }
+/* v369 (#48, Besitzer 16.12.2026): Erholung → Verlauf. Schlaf-Karte mit gestapelten Balken (7 Nächte), darunter Ruhepuls und HRV als zwei Karten.
+   Phasenfarben und Akzente nur über diese Tokens (hell/dunkel). */
+:root { --sl-t: #1e3a8a; --sl-k: #3b82f6; --sl-r: #a78bfa; --sl-w: #dbe3f0; --hr: #e11d48; --hrv: #0d9488 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sl-t: #3f5fd8; --sl-k: #6fa3ff; --sl-r: #c4b5fd; --sl-w: #56647e; --hr: #fb7185; --hrv: #2dd4bf } }
+:root[data-theme="dark"], :root[data-look] { --sl-t: #3f5fd8; --sl-k: #6fa3ff; --sl-r: #c4b5fd; --sl-w: #56647e; --hr: #fb7185; --hrv: #2dd4bf }
+#rhist .slcard, #rhist .vtcard { background: var(--sunken); border-radius: 16px; padding: 12px 12px 10px; min-width: 0 }
+#rhist .slcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 4px 12px; align-items: end; margin-top: 6px }
+#rhist .slcard > .itext { grid-column: 1 / -1 }
+#rhist .vthd { display: flex; align-items: center; gap: 6px; min-width: 0 } #rhist .vthd .eyebrow { margin: 0; flex: 1 1 auto; min-width: 0 } #rhist .vthd .ibtn { flex: none }
+#rhist .slcard .dill { width: 40px; height: 26px }
+#rhist .vtbig { margin: 6px 0 0; font-size: 26px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums } #rhist .vtbig .du { font-size: 13px; font-weight: 600; color: var(--muted) }
+#rhist .vtbig + .small { margin: 1px 0 0 }
+#rhist .slavg { margin: 8px 0 0 } #rhist .slleg { display: flex; flex-wrap: wrap; gap: 2px 9px; margin: 5px 0 0 } #rhist .slleg span { white-space: nowrap }
+#rhist .slleg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: 0 }
+#rhist .slt { background: var(--sl-t) } #rhist .slk, #rhist .sls { background: var(--sl-k) } #rhist .slr { background: var(--sl-r) } #rhist .slw { background: var(--sl-w) } #rhist .slb { background: var(--sl-w) }
+#rhist .slleg i.slw { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent) }
+#rhist .slplot { position: relative; display: flex; gap: 4px; height: 112px; padding: 0 0 0 20px }
+#rhist .slgrid { position: absolute; left: 0; right: 0; top: 14px; bottom: 16px; pointer-events: none; z-index: 1; border-bottom: 1px solid color-mix(in srgb, var(--muted) 45%, transparent) }
+#rhist .slgrid b { position: absolute; left: 0; font-size: 9px; font-weight: 600; color: var(--muted); line-height: 1 } #rhist .slz { bottom: -4px }
+#rhist .slref { position: absolute; left: 20px; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--muted) 75%, transparent) }
+#rhist .slref b { left: -20px; top: -5px }
+#rhist .slcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center }
+#rhist .sldur { height: 14px; font-size: 9.5px; font-weight: 600; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 14px }
+#rhist .slbar { flex: 1 1 auto; width: 100%; max-width: 22px; display: flex; flex-direction: column-reverse; border-radius: 6px; overflow: hidden }
+#rhist .slbar i { display: block; flex: none } #rhist .slbar i + i { border-bottom: 1px solid var(--sunken) }
+#rhist .slwd { height: 16px; font-size: 10px; color: var(--muted); line-height: 16px; white-space: nowrap } #rhist .slcol.now .slwd { color: var(--ink); font-weight: 700 }
+#rhist .vtgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px }
+#rhist .vtgrid + .itext { margin-top: 8px }
+#rhist .vtico { width: 18px; height: 18px; flex: none; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+#rhist .vthr .vtico { stroke: var(--hr); fill: color-mix(in srgb, var(--hr) 18%, transparent) } #rhist .vthrv .vtico { stroke: var(--hrv) }
+#rhist .vtsub { margin: 2px 0 4px; line-height: 1.3 }
+#rhist .vtchart { display: block; width: 100%; height: auto; overflow: visible }
+#rhist .vtchart text { font-size: 8px; fill: var(--muted) } #rhist .vtchart .vtax { stroke: color-mix(in srgb, var(--muted) 55%, transparent); stroke-width: .8 } #rhist .vtchart .vtgr { stroke: var(--line); stroke-width: .6 }
+#rhist .vtchart .vtavg { stroke: var(--muted); stroke-width: .8; stroke-dasharray: 3 3 }
+#rhist .vthr .vtchart polyline { stroke: var(--hr) } #rhist .vthrv .vtchart polyline { stroke: var(--hrv) }
+#rhist .vtchart polyline { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round }
+#rhist .vthr .vtchart circle { fill: var(--hr) } #rhist .vthrv .vtchart circle { fill: var(--hrv) }
+#rhist .vthr .vtarea { fill: color-mix(in srgb, var(--hr) 13%, transparent) } #rhist .vthrv .vtarea { fill: color-mix(in srgb, var(--hrv) 14%, transparent) }
+#rhist .vtdays { display: flex; justify-content: space-between; margin: 2px 0 0 18px; font-size: 10px }
+@media (max-width: 400px) { #rhist .slcard { grid-template-columns: minmax(0, 1fr) } #rhist .slchart { margin-top: 8px } }
+@media (max-width: 359px) { #rhist .vtcard .vthd { gap: 4px } #rhist .vtcard .eyebrow { font-size: 10px; letter-spacing: 0 } #rhist .vtcard .vtico { width: 15px; height: 15px } #rhist .vtdays span:nth-child(2) { display: none } #rhist .vtbig { font-size: 22px } #rhist .vtcard { padding: 10px 9px 8px } #rhist .vtsub { font-size: 11px } }
