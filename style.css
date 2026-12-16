@@ -1265,3 +1265,6 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 /* v375 (Besitzer): Zahlen kräftiger – Werte fetter, Koffein in seiner Farbe, Nebenwerte dunkler */
 .dsh .dcard .dval { font-weight: 800 } .dsh .dcaf .dval { color: var(--caf) } .dsh .dcaf .small { color: var(--ink); font-weight: 600 }
 .dsh .dcaf { background: color-mix(in srgb, var(--caf) 20%, var(--dcb)) } .dsh .dcaf .small { color: var(--caf); font-weight: 700 }
+/* v377 (Besitzer): Makrowerte in ihren Farben; „über dem Ziel“ (nur Fett/KH) markiert jetzt das Ziel in Rot statt den Wert in Gelb */
+.mval.mv-p b { color: color-mix(in srgb, var(--pr) 78%, var(--ink)) } .mval.mv-f b { color: color-mix(in srgb, var(--m-f) 72%, var(--ink)) } .mval.mv-c b { color: color-mix(in srgb, var(--m-c) 72%, var(--ink)) }
+.mval .mgo.fover { color: var(--bad); font-weight: 700 }

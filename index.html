@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=376"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=377"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 376; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 377; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 377, tab: "home", text: "Kalorienkarte: Protein, Fett und Kohlenhydrate stehen jetzt alle in ihren Farben. Liegt Fett oder Kohlenhydrate über dem Ziel, wird das Ziel rot." },
     { v: 376, tab: "home", text: "Vorrat: Unter jedem Regalboden leuchtet jetzt ein kleiner warmer Spot – besonders im Dunkelmodus." },
     { v: 375, tab: "home", text: "Heute: Die Zahlen sind kräftiger, die Koffeinkarte ist kräftiger lila und ihre Werte stehen in Lila." },
     { v: 374, tab: "home", text: "Heute: Die Koffeinkarte ist wieder lila getönt." },
@@ -6607,7 +6608,7 @@
     if (kc) k += '<div class="drow"><div class="dline"><span class="dlab">' + ic("flame", "dk") + (rest >= 0 ? 'Noch <b class="dbig">' + nf(rest) + "</b> kcal" : '<b class="dbig fover">' + nf(-rest) + "</b> kcal drüber") + '</span><span class="dside">' + nf(sum.kcal) + " / " + nf(kc) + "</span></div>" +
       '<div class="dtrack sgs' + (rest < 0 ? " over" : "") + '" role="img" aria-label="' + nf(sum.kcal) + " von " + nf(kc) + ' kcal gegessen">' + segs + "</div></div>";
     else k += '<div class="drow"><div class="dline"><span class="dlab">' + ic("flame", "dk") + 'Gegessen <b class="dbig">' + nf(sum.kcal) + '</b> kcal</span></div><p class="small muted">Für dein Kalorienziel trag unter „Körper“ dein Gewicht und deine Angaben ein.</p></div>';
-    var mcol = function (k, lab, v, goal, warnOver) { return '<div class="mcol"><span class="mlab"><span class="mdt ' + k + '"></span>' + lab + '</span><span class="mval' + (goal && warnOver && v > goal * 1.05 ? " fover" : "") + '"><b>' + nf(v) + "</b>" + (goal ? " / " + nf(goal) : "") + " g</span></div>"; };
+    var mcol = function (k, lab, v, goal, warnOver) { return '<div class="mcol"><span class="mlab"><span class="mdt ' + k + '"></span>' + lab + '</span><span class="mval mv-' + k + '"><b>' + nf(v) + "</b>" + (goal ? '<span class="mgo' + (warnOver && v > goal * 1.05 ? " fover" : "") + '"> / ' + nf(goal) + " g</span>" : " g") + "</span></div>"; };
     /* Legende: „offen“ steht direkt neben Protein (seit v73), wie im Balken. */
     /* v311: „offen“ steht als kleine Zeile unter dem jeweiligen Makro (drei Spalten statt bis zu sechs) */
     var mOpen = function (k, kk, over) { return '<span class="mopen"><span class="mdt ' + k + (over ? " gov" : "") + '"></span>≈ ' + nf(Math.round(kk / 10) * 10) + " kcal offen</span>"; };
