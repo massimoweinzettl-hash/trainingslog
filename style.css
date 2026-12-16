@@ -1096,14 +1096,16 @@ html.navneu #eatday { display: none }
 /* v368: Zeilen mit unterschiedlichen Breiten (Erholung/Gewicht 1:1, Schritte/Schlaf etwa 1:2, Koffein/Trinken 1:1); Karten je Zeile gleich hoch, aber ohne Leerraum-Zwang über die Zeilen */
 .dgrid { display: flex; flex-direction: column; gap: 10px }
 .drow { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)) } .drow.r12 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) }
-.dch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 6px; min-height: 34px } .dch .eyebrow { margin: 0; white-space: nowrap }
-.dill { width: 58px; height: 36px; flex: none } .dst .dill { width: 40px } .dsl .dill { width: 66px }
-.dbot { position: relative; width: 20px; height: 40px; flex: none; overflow: hidden; border-radius: 4px } .dbot .dbsv { position: absolute; inset: 0; width: 100%; height: 100% }
-.dbot i { position: absolute; left: 3px; right: 3px; bottom: 2px; height: calc((100% - 14px) * var(--f) / 100); border-radius: 0 0 3px 3px; background: color-mix(in srgb, #2f7fc6 55%, var(--surface)) }
+.dch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 6px; min-height: 34px } .dch .eyebrow { margin: 0; white-space: nowrap } .dchr { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto }
+/* Füllstand Trinken: ohne Grafik ein schlichter Balken, mit Grafik (heute/trinken-flasche.png, innen durchsichtig) füllt i den Bereich --fl/--ft/--fr/--fb hinter dem Bild */
+.dbot { position: relative; width: 14px; height: 40px; flex: none; overflow: hidden; border-radius: 5px; border: 1.5px solid color-mix(in srgb, var(--muted) 60%, transparent) }
+.dbot i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% * var(--f) / 100); background: color-mix(in srgb, #2f7fc6 55%, var(--surface)) }
+.dbot.dbart { display: block; width: auto; height: 76px; border: 0; border-radius: 0; overflow: visible } .dbot.dbart .dbimg { position: relative; height: 100%; width: auto; max-width: none; display: block }
+.dbot.dbart i { z-index: 1; left: var(--fl, 20%); right: var(--fr, 20%); bottom: var(--fb, 5%); height: calc((100% - var(--ft, 25%) - var(--fb, 5%)) * var(--f) / 100); border-radius: 2px 2px 22% 22% / 2px 2px 10% 10%; background: #3f93e6; opacity: .72; mix-blend-mode: multiply } /* Flaschenbild ist innen nicht durchsichtig: Wasser liegt darüber */
 .dwb { display: flex; gap: 6px; margin-top: 6px } .dwb .dplus { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; font-size: 13px }
 .dcaf .dch .ibtn { margin-left: 4px }
-@media (prefers-reduced-motion: no-preference) { .dbot i { animation: dfillin .7s ease-out } @keyframes dfillin { from { height: 0 } } .dsteam { animation: dsteam 2.6s ease-in-out infinite } @keyframes dsteam { 50% { opacity: .35 } } }
-@media (max-width: 359px) { .drow.rwat { grid-template-columns: minmax(0, 1fr) } .dill { width: 50px } .dsl .dill { width: 56px } .dval { font-size: 20px } }
+@media (prefers-reduced-motion: no-preference) { .dbot i { animation: dfillin .7s ease-out } @keyframes dfillin { from { height: 0 } } }
+@media (max-width: 359px) { .drow.rwat { grid-template-columns: minmax(0, 1fr) } .dval { font-size: 20px } }
 .dval { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15 } .dval .du { font-size: 13px; font-weight: 600; color: var(--muted) }
 .drec .dval { text-transform: capitalize }
 /* v366: Kalorienkarte der Übersicht = Karte aus dem Tagebuch (kcalBox), ganze Karte führt ins Tagebuch, nur das i ist eigener Knopf */
@@ -1177,3 +1179,26 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 #rhist .vtdays { display: flex; justify-content: space-between; margin: 2px 0 0 18px; font-size: 10px }
 @media (max-width: 400px) { #rhist .slcard { grid-template-columns: minmax(0, 1fr) } #rhist .slchart { margin-top: 8px } }
 @media (max-width: 359px) { #rhist .vtcard .vthd { gap: 4px } #rhist .vtcard .eyebrow { font-size: 10px; letter-spacing: 0 } #rhist .vtcard .vtico { width: 15px; height: 15px } #rhist .vtdays span:nth-child(2) { display: none } #rhist .vtbig { font-size: 22px } #rhist .vtcard { padding: 10px 9px 8px } #rhist .vtsub { font-size: 11px } }
+/* v370 (#45): Heute-Karten anordnen – Raster in Sechsteln (Spannen setzt dashHtml), im Anordnen liegt über jeder Karte eine Leiste mit Griff, ‹ ›, Größe, ✕ */
+.dgrid.dg6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px }
+.dsh .dgrid .dcard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none }
+.dsh.editing .dcov, .dsh.editing .dplus, .dsh.editing .dcard .ibtn { pointer-events: none }
+.dsh.editing .dgrid .dcard { outline: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: -1.5px; min-height: 118px }
+.dsh .dcard.drag { opacity: .75; outline-style: solid }
+.dsh .dcard > .dedit { position: absolute; inset: 0; z-index: 3; pointer-events: auto; display: grid; grid-template-columns: repeat(3, 36px); align-content: center; justify-content: center; gap: 5px; padding: 6px; border-radius: inherit; background: color-mix(in srgb, var(--surface) 82%, transparent) }
+.dedit .dedn { grid-column: 1 / -1; text-align: center; white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--ink) }
+.dedit button { min-width: 0; min-height: 36px; padding: 0; border-radius: 10px; font-size: 15px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); color: var(--ink) }
+.dedit .dsz { grid-column: span 2; font-size: 12px; font-weight: 600 } .dedit .dgrip { touch-action: none; cursor: grab } .dedit .dgrip .ic { width: 18px; height: 18px; fill: var(--muted); stroke: none; vertical-align: middle }
+.dedit button:disabled { opacity: .35 }
+.dedbar { display: flex; flex-direction: column; gap: 8px; margin-top: 10px } .dedbar p { margin: 0 } .dedbar .row { display: flex; gap: 8px; justify-content: space-between }
+.dedin { margin: 8px 0 0; text-align: right }
+.wqrow { display: flex; gap: 8px } .wqrow label { flex: 1 1 0; min-width: 0 }
+
+/* v371 Design-Bilder (ART, app/design/assets.py): Größen je Karte, damit die Bilder wirken, ohne den Text zu verdrängen */
+.art { display: block; width: auto; max-width: 100%; flex: none; object-fit: contain; pointer-events: none }
+.dart { height: 56px; max-width: 50% } .dart-st { height: 46px } .dart-sl { height: 64px } .dart-rec { height: 56px } .dchr .dart { max-width: none } .dchr { gap: 4px }
+.dhead .dart-kcal { height: 48px; max-width: 28%; margin-inline: auto 6px } /* Kalorienkarte: Bild in der Kopfzeile, verdrängt keine Zahlen */
+@media (max-width: 359px) { .dhead .dart-kcal { display: none } .dart, .dart-sl, .dart-rec { height: 40px } .dart-st { height: 34px } .dbot.dbart { height: 56px } }
+.damp { flex: none; display: inline-flex; flex-direction: column; gap: 3px; padding: 4px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 8%, transparent) }
+.damp i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 35%, transparent) }
+.damp i.on.l2 { background: var(--bad) } .damp i.on.l1 { background: var(--dot) } .damp i.on.l0 { background: var(--good) }

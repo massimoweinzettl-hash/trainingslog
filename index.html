@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=369"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=371"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,10 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 369; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 371; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 371, tab: "home", text: "Heute: Die Karten sind für fertige Illustrationen vorbereitet. Bis sie da sind, zeigen sie nur Zahlen, die Erholungs-Ampel und den Füllstand beim Trinken." },
+    { v: 370, tab: "home", text: "Heute: Karten lassen sich anordnen – lange drücken oder unten „Karten anordnen“, dann verschieben, Größe wählen oder ausblenden. Die drei Trinkmengen stellst du über das Zahnrad unter „Nutzung“ ein." },
     { v: 369, tab: "body", text: "Erholung → Verlauf neu gestaltet: Schlaf als Karte mit der letzten Nacht groß und Balken der letzten 7 Nächte (Tief, Kern, REM, wach), darunter Ruhepuls und HRV als zwei Karten mit 14-Tage-Linie." },
     { v: 368, tab: "home", text: "Heute: Karten mit kleinen Zeichnungen (Erholung mit echter Ampel, Waage, Laufschuhe, Bett, Tasse, Flasche), unterschiedlich breit und mit den Zahlen zuerst. Trinken: die Flasche zeigt den Füllstand, dazu drei Knöpfe +250/+500/+750 ml. Koffein zeigt zusätzlich den geschätzten Rest zur Schlafenszeit." },
     { v: 367, tab: "home", text: "Neue Leiste unten: Heute · Ernährung · Training · Körper · Analyse schweben als Glas-Leiste am unteren Rand. Oben stehen nur noch die Kopfzeile und die Bereiche als Text mit Unterlinie. „Gesundheit“ heißt jetzt „Körper“, der Bereich darin „Körperdaten“." },
@@ -610,6 +612,7 @@
       '<label>Schlafenszeit (für Koffein)<select id="pe-bed"' + (hasP ? "" : " disabled") + ">" + BEDS.map(function (b) { return opt(b, b + " Uhr", (P && P.bed) || "23:00"); }).join("") + "</select></label>" +
       '<p class="lab">Wasser</p><div class="row" style="gap:10px"><label style="flex:1 1 120px">Glasgröße' + selWheel('id="set-glass"' + (hasP ? "" : " disabled"), GLASSES, waterGlass(), function (v) { return v + " ml"; }) + "</label>" +
         '<label style="flex:1 1 160px">Tagesziel' + selWheel('id="set-wgoal"' + (hasP ? "" : " disabled"), rng(1000, 4000, 250), P && isN(P.wgoal) ? P.wgoal : "", function (v) { return lit(v) + " l"; }, "Automatisch (" + lit(waterAuto(false)) + " l)") + "</label></div>" +
+      '<p class="lab">Schnellwahl unter Heute</p><div class="row wqrow">' + waterQuick().map(function (q, i) { return '<label>' + (i + 1) + ". Knopf" + selWheel('id="set-wq' + i + '"', rng(50, 1000, 50), q, function (v) { return "+" + v + " ml"; }) + "</label>"; }).join("") + "</div>" +
       (hasP ? "" : '<p class="small muted">Training und Schlafenszeit gehen, sobald deine Angaben unter Körper → Angaben gespeichert sind.</p>');
     var appv = '<h3>App</h3><p class="small muted">Trainingslog v' + APP_VERSION + "</p>", tour = (TOUR_AN ? '<div class="chips"><button data-act="settour">Einführung</button></div>' : "");
     var errl = (function () { var el = window.TLErrList ? window.TLErrList() : [], n = el.reduce(function (a, e) { return a + (e.n || 1); }, 0); /* v177 */
@@ -859,14 +862,14 @@
   function setSync(t, err) { var el = $("sync"); el.textContent = t; el.classList.toggle("err", !!err); }
   function notice(t) { var el = $("notice"); el.hidden = !t; el.textContent = t || ""; }
   function applyDocs(list) {
-    var w = {}, b = {}, nu = {}, cd = {}, st = null, sl = null, vi = null, fo = null, plan = null, ph = [], pe = null, sc = {}, mo = null, hc = [];
+    var w = {}, b = {}, nu = {}, cd = {}, st = null, sl = null, vi = null, fo = null, plan = null, ph = [], pe = null, sc = {}, mo = null, hc = [], ui = null;
     list.forEach(function (d) {
       if (!d.data || typeof d.data !== "object") return;
       if (d.id === "plan") plan = d.data;
       else if (d.id === "steps") st = d.data; /* v339 */
       else if (d.id === "sleep") sl = d.data; /* v340 */
       else if (d.id === "vital") vi = d.data; /* v341 */
-      else if (d.id === "settings") { ph = d.data.phases || []; pe = d.data.person || null; sc = d.data.sched || {}; mo = d.data.macro || null; hc = d.data.hide || []; }
+      else if (d.id === "settings") { ph = d.data.phases || []; pe = d.data.person || null; sc = d.data.sched || {}; mo = d.data.macro || null; hc = d.data.hide || []; ui = d.data.ui || null; }
       else if (d.data.kind === "workout") w[d.id] = d.data;
       else if (d.data.kind === "body") b[d.id] = d.data;
       else if (d.id === "food") fo = d.data;
@@ -874,12 +877,12 @@
       else if (d.data.kind === "cardio") cd[d.id] = d.data;
     });
     S.workouts = w; S.body = b; S.food = fo; S.nutri = nu; S.cardio = cd; S.steps = st && st.d || {}; S.sleep = sl && sl.d || {}; S.vital = vi && vi.d || {}; GHOST = null; S.nutFixed = 0;
-    if (S.food && S.food.v !== 5) foodMigrate(); if (S.food) { suppFix(); portFix(); cupFix(); mpTplFix(); } S.phases = ph; S.person = pe; S.sched = sc; S.macro = mo; S.hide = hc;
+    if (S.food && S.food.v !== 5) foodMigrate(); if (S.food) { suppFix(); portFix(); cupFix(); mpTplFix(); } S.phases = ph; S.person = pe; S.sched = sc; S.macro = mo; S.hide = hc; S.ui = ui;
     if (!planTimer) { S.plan = plan; if (S.plan) { favMigrate(); syncLib(); m58Check(); } }
   }
   function localApply(id, data) {
     if (id === "plan") S.plan = data;
-    else if (id === "settings") { S.phases = data ? data.phases : []; S.person = data && data.person || null; S.sched = data && data.sched || {}; S.macro = data && data.macro || null; S.hide = data && data.hide || []; }
+    else if (id === "settings") { S.phases = data ? data.phases : []; S.person = data && data.person || null; S.sched = data && data.sched || {}; S.macro = data && data.macro || null; S.hide = data && data.hide || []; S.ui = data && data.ui || null; }
     else if (id.charAt(0) === "w") { if (data) S.workouts[id] = data; else delete S.workouts[id]; }
     else if (id === "food") S.food = data;
     else if (id === "steps") S.steps = data && data.d || {}; /* v339 */
@@ -1328,7 +1331,7 @@
      (Start: alle 30 min, Rückkehr in die App: alle 5 min), erscheint der Hinweis #upd in der Mitte (seit v85). */
   /* Seit v100 (Fable-Prüfung): Update leert den Cache nicht mehr (sonst fehlten offline zxing/Körperkarte), sondern legt die neue
      index.html vorher in den Cache. Ohne Netz kein Neuladen, damit keine leere Seite entsteht. SWC muss zu CACHE in sw.js passen. */
-  var SWC = "trainingslog-v15", SWF = ["./", "./index.html", "./style.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./inter.woff2", "./space-grotesk.woff2", "./zxing.min.js", "./bls.js", "./koerperkarte.png", "./koerperkarte-licht.jpg", "./maskottchen/quark-home.png", "./maskottchen/quark-train.png", "./maskottchen/quark-prog.png", "./maskottchen/quark-body.png", "./maskottchen/quark-plan.png", "./maskottchen/quark-nacht-home.png", "./maskottchen/quark-nacht-train.png", "./maskottchen/quark-nacht-prog.png", "./maskottchen/quark-nacht-body.png", "./maskottchen/quark-nacht-plan.png", "./maskottchen/quark-morgen-home.png", "./maskottchen/quark-morgen-train.png", "./maskottchen/quark-morgen-prog.png", "./maskottchen/quark-morgen-body.png", "./maskottchen/quark-morgen-plan.png", "./maskottchen/quark-mittag-home.png", "./maskottchen/quark-mittag-train.png", "./maskottchen/quark-mittag-prog.png", "./maskottchen/quark-mittag-body.png", "./maskottchen/quark-mittag-plan.png", "./maskottchen/quark-kaffee-home.png", "./maskottchen/quark-kaffee-train.png", "./maskottchen/quark-kaffee-prog.png", "./maskottchen/quark-kaffee-body.png", "./maskottchen/quark-kaffee-plan.png", "./vorrat/schrank.png", "./vorrat/quark.png", "./vorrat/flocken.png", "./vorrat/reis.png", "./vorrat/nudeln.png", "./vorrat/whey.png", "./vorrat/fischdose.png", "./vorrat/erdnuss.png", "./vorrat/oel.png", "./vorrat/obstkorb.png", "./vorrat/eier.png", "./vorrat/becher.png", "./vorrat/beeren.png", "./vorrat/karton.png", "./vorrat/kapseldose.png", "./vorrat/beutel.png", "./vorrat/tropfen.png", "./vorrat/schachtel.png", "./vorrat/riegelbox.png", "./vorrat/riegel.png"];
+  var SWC = "trainingslog-v16", SWF = ["./", "./index.html", "./style.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./inter.woff2", "./space-grotesk.woff2", "./zxing.min.js", "./bls.js", "./koerperkarte.png", "./koerperkarte-licht.jpg", "./maskottchen/quark-home.png", "./maskottchen/quark-train.png", "./maskottchen/quark-prog.png", "./maskottchen/quark-body.png", "./maskottchen/quark-plan.png", "./maskottchen/quark-nacht-home.png", "./maskottchen/quark-nacht-train.png", "./maskottchen/quark-nacht-prog.png", "./maskottchen/quark-nacht-body.png", "./maskottchen/quark-nacht-plan.png", "./maskottchen/quark-morgen-home.png", "./maskottchen/quark-morgen-train.png", "./maskottchen/quark-morgen-prog.png", "./maskottchen/quark-morgen-body.png", "./maskottchen/quark-morgen-plan.png", "./maskottchen/quark-mittag-home.png", "./maskottchen/quark-mittag-train.png", "./maskottchen/quark-mittag-prog.png", "./maskottchen/quark-mittag-body.png", "./maskottchen/quark-mittag-plan.png", "./maskottchen/quark-kaffee-home.png", "./maskottchen/quark-kaffee-train.png", "./maskottchen/quark-kaffee-prog.png", "./maskottchen/quark-kaffee-body.png", "./maskottchen/quark-kaffee-plan.png", "./vorrat/schrank.png", "./vorrat/quark.png", "./vorrat/flocken.png", "./vorrat/reis.png", "./vorrat/nudeln.png", "./vorrat/whey.png", "./vorrat/fischdose.png", "./vorrat/erdnuss.png", "./vorrat/oel.png", "./vorrat/obstkorb.png", "./vorrat/eier.png", "./vorrat/becher.png", "./vorrat/beeren.png", "./vorrat/karton.png", "./vorrat/kapseldose.png", "./vorrat/beutel.png", "./vorrat/tropfen.png", "./vorrat/schachtel.png", "./vorrat/riegelbox.png", "./vorrat/riegel.png", "./heute/erholung.png", "./heute/gewicht.png", "./heute/kalorien.png", "./heute/koffein.png", "./heute/schlaf.png", "./heute/schritte.png", "./heute/trinken-flasche.png"];
   function cacheHeal() { /* fehlende Offline-Dateien nachladen (z. B. nach altem Update mit Cache-Leeren) */
     if (!window.caches || navigator.onLine === false || location.protocol === "file:" || !("serviceWorker" in navigator)) return;
     caches.open(SWC).then(function (c) { SWF.forEach(function (f) { c.match(f, { ignoreSearch: true }).then(function (h) { if (!h) c.add(f).catch(function () {}); }); }); }).catch(function () {});
@@ -1648,7 +1651,26 @@
   var ACT = [[1.2, "Kaum aktiv: Büro, kein Sport"], [1.375, "Leicht aktiv: Büro, 1–2× Training pro Woche"], [1.55, "Mäßig aktiv: Büro, 3–5× Training pro Woche"], [1.725, "Sehr aktiv: 6–7× Training oder körperliche Arbeit"], [1.9, "Extrem aktiv: körperliche Arbeit plus Training"]];
   var kc = function (n) { return Math.round(n).toLocaleString("de-DE"); }; /* seit v92 ohne 50er-Rundung (Wunsch des Nutzers) */
   var BEDS = (function () { var o = []; for (var m = 20 * 60; m <= 26 * 60; m += 15) { var h = Math.floor(m / 60) % 24; o.push(String(h).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0")); } return o; })();
-  function saveSettings(phases, person) { put("settings", { kind: "settings", phases: phases || S.phases, person: person || S.person || null, sched: S.sched || {}, macro: S.macro || null, hide: S.hide || [] }); }
+  /* v370 (#45, #43, Besitzer 16.12.2026): Anordnung der Heute-Karten und eigene Trinkmengen in settings.ui
+     = { dash: { o: Reihenfolge, h: ausgeblendet, z: { Karte: "s"|"m"|"l" } }, wq: [3 Mengen in ml] }. Fehlt ui, gilt der Standard. */
+  var DASH_IDS = ["rec", "wt", "st", "sl", "caf", "wat"], DASH_DEF = { rec: "m", wt: "m", st: "s", sl: "l", caf: "m", wat: "m" }, DASH_SP = { s: 2, m: 3, l: 4 },
+    DASH_N = { rec: "Erholung", wt: "Gewicht", st: "Schritte", sl: "Schlaf", caf: "Koffein", wat: "Trinken" }, DASH_ZN = { s: "klein", m: "mittel", l: "groß" }, WQ_DEF = [250, 500, 750];
+  function uiClean(u) {
+    if (!u || typeof u !== "object") return null; var o = {}, ids = function (a) { return Array.isArray(a) ? a.filter(function (x, i) { return DASH_IDS.indexOf(x) >= 0 && a.indexOf(x) === i; }) : []; };
+    if (u.dash && typeof u.dash === "object") { var z = {}; if (u.dash.z && typeof u.dash.z === "object") DASH_IDS.forEach(function (k) { if (DASH_SP[u.dash.z[k]]) z[k] = u.dash.z[k]; });
+      o.dash = { o: ids(u.dash.o), h: ids(u.dash.h), z: z }; }
+    if (Array.isArray(u.wq) && u.wq.length === 3 && u.wq.every(function (x) { return typeof x === "number" && x >= 50 && x <= 1000 && x % 50 === 0; })) o.wq = u.wq.slice();
+    return Object.keys(o).length ? o : null;
+  }
+  function dashCfg() {
+    var d = S.ui && S.ui.dash || {}, o = (Array.isArray(d.o) ? d.o : []).filter(function (k, i, a) { return DASH_IDS.indexOf(k) >= 0 && a.indexOf(k) === i; });
+    DASH_IDS.forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); });
+    return { o: o, h: (Array.isArray(d.h) ? d.h : []).filter(function (k) { return DASH_IDS.indexOf(k) >= 0; }), z: Object.assign({}, d.z || {}) };
+  }
+  function dashZ(c, k) { var z = DASH_SP[c.z[k]] ? c.z[k] : DASH_DEF[k]; return k === "wat" && z === "s" ? "m" : z; }
+  function dashSave(c) { var u = Object.assign({}, S.ui || {}); u.dash = { o: c.o, h: c.h, z: c.z }; S.ui = uiClean(u); saveSettings(); }
+  function waterQuick() { return S.ui && S.ui.wq ? S.ui.wq : WQ_DEF; }
+  function saveSettings(phases, person) { put("settings", { kind: "settings", phases: phases || S.phases, person: person || S.person || null, sched: S.sched || {}, macro: S.macro || null, hide: S.hide || [], ui: S.ui || null }); }
   /* Gewichtstrend per Ausgleichsgerade über höchstens 28 Tage, frühestens ab `start`. */
   function trendOf(list, start, to) {
     var t = to || today(), from = new Date(Date.parse(t) - 28 * 864e5).toISOString().slice(0, 10); if (start && start > from) from = start;
@@ -3159,7 +3181,7 @@
     var ref = '<span class="slref" style="bottom:' + (420 / mx * 100).toFixed(1) + '%"><b>7 h</b></span>';
     var dd = a != null && b != null ? Math.round(a - b) : null, PN = { t: "Tief", k: "Kern", r: "REM", w: "wach" };
     var leg = ["t", "k", "r", "w"].map(function (f) { return [f, avg(0, 6, f)]; }).filter(function (q) { return q[1] != null; });
-    return '<div class="slcard"><div class="slinfo"><div class="vthd">' + dIll("bed") + '<p class="eyebrow">Schlaf</p>' + ib("sleep") + "</div>" +
+    return '<div class="slcard"><div class="slinfo"><div class="vthd"><p class="eyebrow">Schlaf</p>' + ib("sleep") + "</div>" +
       (dur(last) ? '<p class="vtbig">' + slHM(dur(last)) + ' <span class="du">h</span></p><p class="small muted">' + (ld === t ? "letzte Nacht" : "Nacht zum " + dfmt(ld)) + "</p>" : '<p class="vtbig">–</p><p class="small muted">letzte Nacht keine Daten</p>') +
       (a != null ? '<p class="small slavg">Ø 7 Nächte <b>' + slHM(a) + " h</b>" + (dd != null ? ' <span class="muted">' + "(" + sgnU(dd, " min") + " ggü. 7 Nächten davor)</span>" : "") + "</p>" : "") +
       (leg.length ? '<p class="small muted slleg">' + leg.map(function (q) { return '<span><i class="sl' + q[0] + '"></i>' + PN[q[0]] + " " + slHM(q[1]) + "</span>"; }).join("") + "</p>" : "") +
@@ -4017,7 +4039,7 @@
         var sched = {}, rawS = d.sched && typeof d.sched === "object" ? d.sched : {};
         cap(Object.keys(rawS).sort().reverse(), 5000, "eingeplante Trainingstage").forEach(function (ks) { if (DRE.test(ks) && typeof rawS[ks] === "string" && IRE.test(rawS[ks])) sched[ks] = rawS[ks]; });
         var mq = d.macro, macro = mq && [mq.pc, mq.pm, mq.pb, mq.fat].every(isN) ? { pc: mq.pc, pm: mq.pm, pb: mq.pb, fat: mq.fat } : null;
-        return { kind: "settings", sched: sched, macro: macro, hide: cap(keep(d.hide, function (x) { return typeof x === "string"; }).map(txt80), 3000, "ausgeblendete Übungen"),
+        return { kind: "settings", sched: sched, macro: macro, hide: cap(keep(d.hide, function (x) { return typeof x === "string"; }).map(txt80), 3000, "ausgeblendete Übungen"), ui: uiClean(d.ui),
           person: okP ? { sex: q.sex, year: q.year, height: q.height, act: q.act, job: jobOf(q.job) ? q.job : null, tmin: TMIN.indexOf(q.tmin) >= 0 ? q.tmin : null, intake: isN(q.intake) ? q.intake : null, since: DRE.test(q.since) ? q.since : null,
             tdays: keep(q.tdays, function (x, i, arr) { return isN(x) && x >= 0 && x <= 6 && x % 1 === 0 && arr.indexOf(x) === i; }),
             build: BUILD[q.build] ? q.build : null, buildW: isN(q.buildW) ? q.buildW : null, bed: /^([01]\d|2[0-3]):[0-5]\d$/.test(q.bed) ? q.bed : null, notrain: q.notrain ? 1 : null, ttype: q.ttype === "cardio" || q.ttype === "both" ? q.ttype : null, glass: GLASSES.indexOf(q.glass) >= 0 ? q.glass : null, wgoal: isN(q.wgoal) && q.wgoal >= 500 && q.wgoal <= 6000 ? q.wgoal : null } : null,
@@ -4123,6 +4145,7 @@
       if (k === "settings" && !Object.keys(d.sched).length && DOCS.settings && DOCS.settings.sched) d.sched = DOCS.settings.sched;
       if (k === "settings" && !d.macro && DOCS.settings && DOCS.settings.macro) d.macro = DOCS.settings.macro;
       if (k === "settings" && !d.hide.length && DOCS.settings && DOCS.settings.hide) d.hide = DOCS.settings.hide;
+      if (k === "settings" && !d.ui && DOCS.settings && DOCS.settings.ui) d.ui = DOCS.settings.ui; /* v370: Anordnung der Heute-Karten, Trinkmengen */
       DOCS[k] = d; n++;
     });
     var cutGrp = function (pre, lab) { var l = Object.keys(CUT).filter(function (w) { return w !== "Texte" && (w.charAt(0) === "~") === pre; }); return l.length ? " " + lab + ": " + l.map(function (w) { return (pre ? w.slice(1) : w) + " " + CUT[w]; }).join(", ") + "." : ""; };
@@ -4341,7 +4364,7 @@
      Bei jeder Version, die die Bedienung ändert, hier mitpflegen. Kurz halten, Details stehen hinter den blauen i. */
   var HELP = [
     ["Erste Schritte", "@@FIRST@@"],
-    ["Aufbau der App", "<p>Unten schwebt die Leiste mit fünf Reitern (sie verschwindet, solange die Tastatur offen ist), oben stehen die Bereiche des Reiters als Text. Wischen wechselt zwischen den Bereichen.</p><ul><li><b>Heute:</b> Übersicht mit Kalorien, Erholung, Gewicht, Schritten, Schlaf, Koffein und Trinken. Eine Karte antippen führt an die passende Stelle.</li><li><b>Ernährung:</b> Tagebuch (Tag oben mit ‹ › wählen, alles darunter gilt für diesen Tag), Vorrat, Meal Prep und Lebensmittel.</li><li><b>Training:</b> Einheit, Kalender und Plan.</li><li><b>Körper:</b> Körperdaten (Gewicht eintragen, Phase, Angaben), Erholung und Aktivität (Schritte).</li><li><b>Analyse:</b> Kraft, Körper (Gewichtsdiagramm, Messungen, Phasen), Energie und Ausdauer.</li></ul><p>Steht in dieser Hilfe „Körper → Angaben“ oder „Fortschritt“, findest du das unter Körper bzw. Analyse.</p>"],
+    ["Aufbau der App", "<p>Unten schwebt die Leiste mit fünf Reitern (sie verschwindet, solange die Tastatur offen ist), oben stehen die Bereiche des Reiters als Text. Wischen wechselt zwischen den Bereichen.</p><ul><li><b>Heute:</b> Übersicht mit Kalorien, Erholung, Gewicht, Schritten, Schlaf, Koffein und Trinken. Eine Karte antippen führt an die passende Stelle; die drei Knöpfe bei Trinken tragen sofort ein (Mengen änderst du über das Zahnrad unter „Nutzung“ → „Schnellwahl unter Heute“). <b>Karten anordnen:</b> eine Karte lange drücken oder unten „Karten anordnen“ tippen. Dann verschiebst du Karten am Griff ⠿ oder mit ‹ ›, wählst klein, mittel oder groß und blendest sie mit ✕ aus („+ Name“ holt sie zurück). „Standard wiederherstellen“ setzt alles zurück, „Fertig“ beendet das Anordnen. Die Anordnung wird mit deinen Daten gesichert.</li><li><b>Ernährung:</b> Tagebuch (Tag oben mit ‹ › wählen, alles darunter gilt für diesen Tag), Vorrat, Meal Prep und Lebensmittel.</li><li><b>Training:</b> Einheit, Kalender und Plan.</li><li><b>Körper:</b> Körperdaten (Gewicht eintragen, Phase, Angaben), Erholung und Aktivität (Schritte).</li><li><b>Analyse:</b> Kraft, Körper (Gewichtsdiagramm, Messungen, Phasen), Energie und Ausdauer.</li></ul><p>Steht in dieser Hilfe „Körper → Angaben“ oder „Fortschritt“, findest du das unter Körper bzw. Analyse.</p>"],
     ["Ernährung", "<p>Hier trägst du ein, was du isst, und siehst, was heute noch offen ist.</p><ul><li><b>Bereiche oben:</b> Heute (Eintragen, Ziel, Rückblick), Vorrat (Vorratsschrank mit Supplementen und Vorräten), Meal Prep und Lebensmittel. Beim Öffnen der App ist immer „Heute“ gewählt; wechselst du den Reiter, bleibt der Bereich, in dem du warst.</li><li><b>Die große Zahl</b> sind die Kalorien, die heute noch offen sind. Der Balken darunter zeigt Eiweiß, Fett und Kohlenhydrate. Der blasse orange Abschnitt sind die Kalorien, die dein noch fehlendes Eiweiß brauchen wird. Darunter stehen Defizit bzw. Überschuss nach dem, was du heute bis jetzt gegessen hast, dein geplantes Defizit („Ziel“) und dein geschätzter Verbrauch; das i daneben zeigt Schritt für Schritt, wie dein Ziel von heute zustande kommt.</li><li><b>Mahlzeiten:</b> Die Einträge stehen unter Frühstück, Mittagessen, Abendessen und Snacks, automatisch nach Uhrzeit. Jede Mahlzeit ist eine eigene Karte mit Anzahl der Einträge und ihren kcal; den Kopf antippen klappt sie ein oder aus, unten bleibt die Tagessumme mit allen Makros. Passt die Mahlzeit nicht: Eintrag gedrückt halten und auf eine andere Mahlzeit ziehen – oder Eintrag antippen und bei „Mahlzeit“ wählen.</li><li><b>Essen eintragen:</b> ins Suchfeld tippen, Lebensmittel oder Mahlzeit antippen, Menge angeben, „Eintragen“. Ohne Suchbegriff siehst du Meal Prep, Favoriten, eigene Lebensmittel und die ganze Bibliothek zum Durchscrollen. Über die Suche findest du zusätzlich rund 6.800 Lebensmittel und Gerichte aus dem Bundeslebensmittelschlüssel (BLS 4.0, Max Rubner-Institut, CC BY 4.0) – auch offline, mit Vitaminen und Mineralstoffen; sie stehen hinter den eigenen und eingebauten Treffern. Unter „Lebensmittel“ hat jede Gruppe oben Untergruppen (z. B. Gemüse, Obst, Pilze) mit allen Lebensmitteln. Wischst du in der Trefferliste, geht die Tastatur weg; zum Weitertippen wieder ins Suchfeld tippen.</li><li><b>Barcode:</b> Das Barcode-Symbol neben dem Suchfeld öffnet die Kamera. Bekannte Produkte werden ohne Internet erkannt. Unbekannte fragt die App mit Internet einmal bei Open Food Facts ab und speichert sie, danach gehen auch sie offline. Bleibt das Kamerabild schwarz, startet die App die Kamera von selbst neu; hilft das nicht, tippe „Kamera neu starten“.</li><li><b>Ohne Waage:</b> Die Suche versteht auch Umlaute ohne Punkte, Mehrzahl und andere Namen (Möhre, Semmel …); findet sie nichts, sucht „Online suchen …“ bei Open Food Facts, der gewählte Treffer bleibt offline gespeichert. Bei Meal Prep und „Gericht berechnen“ lassen sich Zutaten auch scannen. „Schätzen“ trägt eine kleine, mittlere oder große Mahlzeit als Schätzung ein. „Gericht berechnen“: alle Zutaten eines selbst gekochten Gerichts eintragen (wiegen oder scannen), wählen, wie viele Portionen es ergibt, und 1 Portion eintragen – der Rest steht unter „Reste“ und ist mit einem Tippen eingetragen. Ein eingetragenes Gericht antippen zeigt die Zutaten; „Zutaten ändern“ bzw. ✎ bei den Resten passt Zutaten, Mengen und Portionen nachträglich an, schon eingetragene Portionen rechnen sich mit.</li><li><b>Liste:</b> Unter jedem Eintrag stehen Eiweiß (orange), Fett (gelb), Kohlenhydrate (mint) und die kcal, ganz unten die Summe. „–“ heißt, der Wert fehlt beim Lebensmittel und zählt nicht zur Summe. Fehlt er nur bei einem Teil der Einträge, steht in der Summe „≥“ vor der Zahl: Es ist mindestens so viel. Die Uhrzeit links lässt sich antippen und ändern, wichtig vor allem bei Koffein.</li><li><b>Einträge ändern oder löschen:</b> Einen Eintrag antippen, dann Menge (bzw. Portionen) ändern – die Werte rechnen sich neu. Bei Gerichten stehen dort auch die Zutaten. Das ✕ rechts am Eintrag löscht ihn.</li><li><b>Wasser:</b> Mit „+ 250 ml“ trägst du ein Glas ein, „−“ nimmt das letzte zurück. Darunter stehen die letzten 14 Tage als Balken mit Wochenschnitt und die Gläser und Getränke von heute; die Uhrzeit änderst du durch Antippen. Das Ziel richtet sich nach der EFSA (Frauen etwa 1,5 l, Männer 2 l getrunken, an Trainingstagen 0,5 l mehr), Glasgröße und Ziel stellst du über das Zahnrad oben unter „Nutzung“ ein. Hast du länger nichts getrunken, steht beim Öffnen ein Hinweis da. Getränke aus der Essensliste (alles in ml, auch gescannt) zählen automatisch mit.</li><li><b>Täglich:</b> Supplements, die du jeden Tag nimmst, legst du einmal unter Ernährung → Vorrat mit „+ Präparat“ an (je Kapsel, Anzahl mit dem Auswahlrad, Beginn über das Datum hinter „seit“). Sie zählen automatisch bei den Vitaminen mit, ohne Kalorien. Unter „Heute“ in der Zeile „Täglich“ tippst du eines an, wenn du es heute ausgelassen hast.</li><li><b>Koffein:</b> Oben steht immer eine Box: Summe, wie viel gerade im Körper ist, nach dem ersten Koffein der Verlauf als Kurve, was zu deiner Schlafenszeit noch übrig ist (orange ab 30 mg) und bis wann ein Kaffee noch geht. Gerechnet wird mit etwa 45 Minuten Aufnahme und 5 Stunden Halbwertszeit; bei dir kann das abweichen. Die Schlafenszeit stellst du über das Zahnrad oben unter „Nutzung“ ein.</li><li><b>Vitamine &amp; Mineralstoffe</b> (zum Aufklappen): heute oder im 7-Tage-Schnitt, gemessen an den Empfehlungen der DGE. Grün heißt im Rahmen, auch unter dem Ziel, Gelb bis Rot nähert sich der sicheren Obergrenze oder liegt darüber. Der kräftige Teil eines Balkens kommt aus deinem Essen, der blasse aus Präparaten. Tippe auf einen Nährstoff, dann siehst du darunter, aus welchen Einträgen und Präparaten er kommt. „Erfasst: x %“ sagt, für wie viel deiner Kalorien Werte vorliegen.</li><li><b>Essen im Rückblick</b> (unter „Heute“ ganz unten): Kalorien pro Tag gegen dein Ziel, dazu der Gewichtstrend. Tage ohne Eintrag sind grau. Tippe auf einen Tag oder blättere mit ‹ ›, um zu sehen, was du gegessen hast.</li><li><b>Nachtragen:</b> Unter „Heute“ ganz unten bei „Essen im Rückblick“ einen vergangenen Tag wählen. Dort kannst du Einträge genauso ändern, die Uhrzeit anpassen und mit ✕ löschen. „+ Eintragen für diesen Tag“ öffnet das Eintragen direkt darunter (Suche, Scan, Schätzen, Gericht, Reste), bis du „Fertig“ tippst.</li><li><b>Lebensmittel:</b> Über 550 Lebensmittel und viele Markenprodukte sind eingebaut. Mit ☆ markierst du Favoriten, sie stehen beim Eintragen oben und in der Liste zugeklappt unter „★ Favoriten“. Eigene und gescannte Produkte stehen in ihrer Gruppe ganz oben; die Gruppe änderst du beim Produkt. Lebensmittel antippen, um Werte von der Verpackung zu übernehmen; das wird dein eigener Eintrag.</li><li><b>Meal Prep:</b> Mahlzeiten stellst du aus Lebensmitteln zusammen. Die Gerichte stehen eingeklappt als Zeile; antippen zum Bearbeiten, ▴ klappt wieder zu. Für Meal Prep bei „Ergibt“ die Portionen eintragen, dann wird je eine Portion gezählt. Ein eingetragenes Meal Prep antippen zeigt seine Zutaten von damals – spätere Änderungen am Meal Prep ändern vergangene Tage nicht.</li><li><b>Vorratsschrank (Ernährung → Vorrat):</b> Oben stehen deine Supplemente, darunter Lebensmittel-Vorräte wie Whey. Die Zahl auf dem Brett zeigt, wie viele Tage es noch reicht (rot ab 7 Tagen). Behälter antippen: darunter alle Angaben – bei Supplementen Inhalt, Einnahme, Pausieren und Vorrat, bei Lebensmitteln Packungen und Behälter. Neues mit „+ Lebensmittel suchen“ (oder daneben den Barcode scannen) bzw. „+ Präparat“. Die App zieht ab, was du einnimmst bzw. einträgst (auch in Meal Prep und Gerichten), und rechnet bei Lebensmitteln aus deinem Schnitt der letzten 14 Tage, bis wann es reicht.</li><li><b>Vorratsschrank ordnen:</b> Reihenfolge ändern: Behälter kurz gedrückt halten und ziehen (Supplemente bleiben oben, Lebensmittel können aufs andere Brett). Größe: Behälter antippen, dann unter „Größe im Schrank“ klein, mittel oder groß – kleiner passt mehr aufs Brett. Unter „Behälter“ wählst du ein anderes Bild.</li><li><b>Bald leer – Einkaufszettel und rote Zahl:</b> Der Einkaufszettel an der rechten Schranktür zeigt, was bald leer ist. Die rote Zahl am Bereich „Vorrat“ oben zählt dasselbe: alles, was höchstens noch 7 Tage reicht oder leer ist. Zusätzlich steht ein Hinweis unter „Heute“ und in der Glocke oben.</li></ul>"],
     ["Training", "<p><b>Ausdauer</b> (Laufen, Rad, Schwimmen …) trägst du unter dem Kalender ein: Sportart, Dauer, optional Strecke. Den Tag wählst du im Kalender, auch rückwirkend. Diese Tage zählen für die Kalorien als Trainingstage. Ob du Kraft, Ausdauer oder beides machst, stellst du über das Zahnrad oben unter „Nutzung“ → „Training“ ein.</p><p>Oben der Kalender, darunter die Einheit zum Eintragen.</p><ul><li><b>Training starten:</b> im Kalender einen Tag antippen, Trainingstag wählen, „Training starten“. Ansicht Tag, Woche oder Monat wählst du oben rechts. Die Kalenderwoche (KW) steht im Monat links neben jeder Woche, in Tag und Woche oben im Kopf. Vergangene Einheiten öffnest du genauso und trägst nach.</li><li><b>Sätze eintragen:</b> Gewicht und Wiederholungen eintippen, gespeichert wird automatisch. Ein Satz zählt, sobald Wiederholungen drinstehen.</li><li><b>Gewichtsvorschlag:</b> Ab der zweiten Einheit schlägt die App das Gewicht vor. Die Regel: erst in allen Sätzen die obere Wiederholungsgrenze schaffen, dann geht das Gewicht um den „Schritt“ der Übung hoch.</li><li><b>Aufwärmsätze</b> stehen eingeklappt über jeder Übung.</li><li><b>+ Übung für heute</b> und <b>Ersetzen</b> ändern nur diese Einheit, mit Häkchen auch den Plan. Hast du dich vertan, nimmt „eingetragene Sätze mitnehmen“ die Sätze zur richtigen Übung mit (nur am selben Tag).</li><li><b>Training beenden:</b> unten unter der Einheit. Bis dahin rechnet die App beim Kalorienziel mit deinem vollen Plan-Tag, danach nur mit den Sätzen, die du wirklich gemacht hast. „Weiter trainieren“ macht es rückgängig.</li><li><b>Krafttest:</b> ein Satz mit etwa 85 % deines geschätzten Maximums bis eine Wiederholung vor Schluss. Für Schwerpunktübungen erinnert die App alle 4 Wochen.</li><li><b>Plan ändern:</b> der Link hinter den Trainingstagen führt zum Plan-Assistenten.</li></ul>"],
     ["Fortschritt", "<p>Zeigt, ob du stärker wirst. Aussagekräftig wird es nach etwa drei bis vier Wochen.</p><ul><li><b>Kraft nach Körperbereichen:</b> Die Körperkarte färbt jede Muskelgruppe danach, wie sich dein geschätztes Maximum im Zeitraum verändert hat: orange = gleich, tiefrot = ab +20 %, graublau = schwächer, grau = keine Daten. Mit ▶ oder dem Regler läuft der Zeitraffer. Mit dem Zeitraum „Phase“ siehst du, ob du im Cut deine Kraft hältst. Im Diagramm darunter wählst du die Linien über die Knöpfe.</li><li><b>Verlauf pro Übung</b> als 1RM, schwerstes Gewicht oder Volumen.</li><li><b>Schwerpunkt:</b> deine wichtigsten Übungen mit geschätztem Maximum (1RM), Veränderung in der Phase, Rekord und nächstem Krafttest. Den Schwerpunkt setzt du im Plan unter „Übungskatalog“.</li><li><b>Rekorde</b> und Krafttest-Ergebnisse stehen am Ende.</li></ul><p class=\"small muted\">Das 1RM ist eine Schätzung aus Gewicht und Wiederholungen (Epley-Formel), kein gemessener Wert.</p>"],
@@ -6320,6 +6343,7 @@
   var HMRE = /^([01]\d|2[0-3]):[0-5]\d$/;
   /* Kleine Strich-Icons für den Block „Heute“ (eigene Zeichnungen, 24er Raster). */
   var ICONS = {
+    grip: '<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
     drop: '<path d="M12 3.5c3 3.8 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6.2 5.5-10z"/>',
     trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
     dl: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
@@ -6981,56 +7005,65 @@
     var go = function (top, sub, lab) { return '<button class="dcov" data-act="navgo" data-id="' + top + '" data-sub="' + sub + '" aria-label="' + lab + '"></button>'; };
     /* Kopf: Datum, Trainings-/Ruhetag (→ Training), Phase (→ Gesundheit/Körper) */
     var trn = E && E.n ? (di.train ? '<button class="phpill pp-train' + (di.plan ? " plan" : "") + '" data-act="navgo" data-id="tr" data-sub="ein">' + ic("dumbbell") + (di.plan ? "Training geplant" : "Training") + "</button>" : '<span class="phpill pp-rest">Ruhetag</span>') : "";
-    var h = '<div class="dhead dshhead"><span class="ddate">' + ic("cal") + "<span>" + WDAYS[dateOf(t).getDay()] + ", " + dfmt(t) + '</span></span><span class="dpills">' + (navOk({ req: "train" }) ? trn : "") +
+    var h = '<div class="dhead dshhead"><span class="ddate">' + ic("cal") + "<span>" + WDAYS[dateOf(t).getDay()] + ", " + dfmt(t) + '</span></span>' + artImg("heute", DASH_ART.kcal, "dart dart-kcal") + '<span class="dpills">' + (navOk({ req: "train" }) ? trn : "") +
       (ph ? '<button class="phpill pp-' + ph.type + '" data-act="navgo" data-id="ges" data-sub="koe">' + ic(ph.type) + PH[ph.type] + (rampOf(ph, t) ? " · Übergang " + Math.ceil(rampOf(ph, t).n / 7) + "/" + ph.ramp / 7 : " · Woche " + weekOf(ph, t)) + "</button>" : "") + "</span></div>";
+    /* Füllbereich der Flaschen-Grafik (Anteile von links/oben/rechts/unten, aus ART…fill), sonst der schlichte Balken */
+    function botFill() { var a = artOf("heute", DASH_ART.wat), f = a && a[2] && a[2].fill; return f ? ";--fl:" + f[0] * 100 + "%;--ft:" + f[1] * 100 + "%;--fr:" + f[2] * 100 + "%;--fb:" + f[3] * 100 + "%" : ""; }
     /* Kalorienkarte: dieselbe wie im Tagebuch (v366, Wunsch des Besitzers); die Karte führt ins Tagebuch, nur das i bleibt eigener Knopf */
     h += '<div class="dkc foodblk">' + go("ern", "tb", "Zum Ernährungs-Tagebuch") + '<div class="fsec fs-k">' + kcalBox(t, di, mc, E ? statsHtml(t, E, di) : "") + "</div></div>";
     /* v368: Karten mit kleinen eigenen Zeichnungen (dIll), Zahlen zuerst; Breiten je Zeile unterschiedlich (Schritte schmal, Schlaf breit) */
-    var cards = [], hd = function (lab, kind, extra) { return '<div class="dch"><p class="eyebrow">' + lab + (extra || "") + "</p>" + dIll(kind) + "</div>"; };
+    var cards = [], hd = function (lab, k, extra, add) { return '<div class="dch"><p class="eyebrow">' + lab + (extra || "") + "</p>" + (add ? '<span class="dchr">' + artImg("heute", DASH_ART[k], "dart dart-" + k) + add + "</span>" : artImg("heute", DASH_ART[k], "dart dart-" + k)) + "</div>"; };
     /* Erholung: echte Ampel, nur der aktuelle Stand leuchtet; ohne Daten alle Lampen aus */
     var rd = recDay(t), RL = ["erholt", "normal", "eher schonen"];
-    cards.push('<div class="dcard drec' + (rd.lv != null ? " recl" + rd.lv : "") + '">' + go("ges", "erh", "Zur Erholung") + hd("Erholung", "rec" + (rd.lv != null ? rd.lv : "x")) +
+    cards.push('<div class="dcard drec' + (rd.lv != null ? " recl" + rd.lv : "") + '">' + go("ges", "erh", "Zur Erholung") + hd("Erholung", "rec", "", '<span class="damp" aria-hidden="true">' + [2, 1, 0].map(function (l) { return "<i" + (rd.lv === l ? ' class="on l' + l + '"' : "") + "></i>"; }).join("") + "</span>") +
       (rd.lv != null ? '<p class="dval">' + RL[rd.lv] + '</p><p class="small muted">Tagesform heute</p>' : '<p class="dval">–</p><p class="small muted">Noch keine Daten für heute</p>') + "</div>");
     /* Gewicht */
     var lw = null; for (var i = list.length - 1; i >= 0; i--) if (list[i].weight != null) { lw = list[i]; break; }
     var wa = weekDelta(list).a;
-    cards.push('<div class="dcard dwt">' + go("ges", "koe", "Zu Körper, Körperdaten") + hd("Gewicht", "scale") +
+    cards.push('<div class="dcard dwt">' + go("ges", "koe", "Zu Körper, Körperdaten") + hd("Gewicht", "wt") +
       (lw ? '<p class="dval">' + r1(lw.weight) + ' <span class="du">kg</span></p><p class="small muted">' + (lw.date === t ? "heute" : dfmt(lw.date)) + (wa != null ? " · Ø 7 Tage " + r1(wa) + " kg" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Noch keine Messung</p>') + "</div>");
     /* Schritte */
     var st = S.steps || {}, sv = st[t], sd = sv != null ? t : null; if (sv == null) { var ks = Object.keys(st).filter(function (d) { return d <= t; }).sort(); if (ks.length) { sd = ks[ks.length - 1]; sv = st[sd]; } }
-    cards.push('<div class="dcard dst">' + go("ges", "akt", "Zu Körper, Aktivität") + hd("Schritte", "shoes") +
+    cards.push('<div class="dcard dst">' + go("ges", "akt", "Zu Körper, Aktivität") + hd("Schritte", "st") +
       (sv != null ? '<p class="dval">' + nf(sv) + '</p><p class="small muted">' + (sd === t ? "heute" : dfmt(sd)) + "</p>" : '<p class="dval">–</p><p class="small muted">Noch keine Daten</p>') + "</div>");
     /* Schlaf (letzte Nacht), keine erfundene Qualitätszahl */
     var sl = (S.sleep || {})[t];
-    cards.push('<div class="dcard dsl">' + go("ges", "erh", "Zur Erholung, Schlaf") + hd("Schlaf", "bed") +
+    cards.push('<div class="dcard dsl">' + go("ges", "erh", "Zur Erholung, Schlaf") + hd("Schlaf", "sl") +
       (sl && sl.a ? '<p class="dval">' + slHM(sl.a) + ' <span class="du">h</span></p><p class="small muted">' + (sl.t != null && sl.r != null && (sl.t || sl.r) ? "Tief " + slHM(sl.t) + " · REM " + slHM(sl.r) : "letzte Nacht") + "</p>" : '<p class="dval">–</p><p class="small muted">Noch keine Daten</p>') + "</div>");
     /* Koffein: heute getrunken, jetzt im Körper und zur Schlafenszeit (gleiche Rechnung wie cafLine: cafAmt, bedTime) */
     var now = Date.now(), ctot = 0, cleft = 0, cbed = 0, bt = bedTime(), cev = 0;
     cafEvents(t, ent).forEach(function (e) { if (!(e.caf > 0)) return; cev++; if (!e.prev) ctot += e.caf; var c0 = cafMs(e, now); cleft += cafAmt(e.caf, now - c0); cbed += cafAmt(e.caf, bt.ms - c0); });
-    cards.push('<div class="dcard dcaf">' + go("ern", "tb", "Zum Koffein im Tagebuch") + hd("Koffein", "cup", ib("dcaf")) +
+    cards.push('<div class="dcard dcaf">' + go("ern", "tb", "Zum Koffein im Tagebuch") + hd("Koffein", "caf", ib("dcaf")) +
       (cev ? '<p class="dval">' + nf(ctot) + ' <span class="du">mg</span></p><p class="small muted">jetzt ≈ ' + nf(cleft) + " mg" + (now < bt.ms ? "<br>um " + bt.hm + " ≈ " + nf(cbed) + " mg" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Heute noch kein Koffein</p>') +
       itx("dcaf", "Schätzung aus deinen Einträgen: Koffein kommt über etwa eine Dreiviertelstunde ins Blut und wird mit 5 Stunden Halbwertszeit abgebaut (je nach Mensch 3–7 h). „Um " + bt.hm + "“ ist der geschätzte Rest zu deiner Schlafenszeit (Zahnrad → Nutzung). Richtwerte, keine Messung.") + "</div>");
     /* Trinken: Flasche als Füllstand (0–100 % der Zeichnung, die Menge steht darunter auch darüber hinaus), drei Schnellwahlen über die bestehende Wasser-Logik */
     var wsum = waterOf(t).concat(drinksOf(t)).reduce(function (a, x) { return a + x.ml; }, 0), wg = waterGoal(!!(di && di.train)), lt = function (ml) { return fmt(Math.round(ml / 50) / 20); };
-    cards.push('<div class="dcard dwat">' + go("ern", "tb", "Zum Trinken im Tagebuch") + '<div class="dch"><p class="eyebrow">Trinken</p><span class="dbot" role="img" aria-label="Füllstand ' + Math.round(Math.min(1, wsum / Math.max(1, wg)) * 100) + ' Prozent des Tagesziels" style="--f:' + Math.round(Math.min(1, wsum / Math.max(1, wg)) * 100) + '"><i></i>' + dIll("bottle") + '</span></div><p class="dval">' + lt(wsum) + ' <span class="du">/ ' + lt(wg) + ' l</span></p>' +
-      '<p class="small muted">' + (wsum >= wg ? "Ziel erreicht" : "noch " + lt(wg - wsum) + " l") + '</p><div class="dwb">' + [250, 500, 750].map(function (m) { return '<button class="xs wplus dplus" data-act="wplus" data-ml="' + m + '" aria-label="' + m + ' ml trinken">+' + m + "</button>"; }).join("") + "</div></div>");
-    return '<div class="block dsh">' + h + '<div class="dgrid"><div class="drow r11">' + cards[0] + cards[1] + '</div><div class="drow r12">' + cards[2] + cards[3] + '</div><div class="drow r11 rwat">' + cards[4] + cards[5] + "</div></div></div>";
+    cards.push('<div class="dcard dwat">' + go("ern", "tb", "Zum Trinken im Tagebuch") + '<div class="dch"><p class="eyebrow">Trinken</p><span class="dbot' + (artOf("heute", DASH_ART.wat) ? " dbart" : "") + '" role="img" aria-label="Füllstand ' + Math.round(Math.min(1, wsum / Math.max(1, wg)) * 100) + ' Prozent des Tagesziels" style="--f:' + Math.round(Math.min(1, wsum / Math.max(1, wg)) * 100) + botFill() + '"><i></i>' + artImg("heute", DASH_ART.wat, "dbimg") + '</span></div><p class="dval">' + lt(wsum) + ' <span class="du">/ ' + lt(wg) + ' l</span></p>' +
+      '<p class="small muted">' + (wsum >= wg ? "Ziel erreicht" : "noch " + lt(wg - wsum) + " l") + '</p><div class="dwb">' + waterQuick().map(function (m) { return '<button class="xs wplus dplus" data-act="wplus" data-ml="' + m + '" aria-label="' + m + ' ml trinken">+' + m + "</button>"; }).join("") + "</div></div>");
+    /* v370 (#45): Reihenfolge, Größe (Sechstel: klein 2, mittel 3, groß 4) und Ausblenden aus settings.ui; Zeilen werden gefüllt, die letzte Karte
+       einer Zeile nimmt den Rest (keine Lücken). Schmal (< 360 px): alle halb breit, Trinken ganze Breite (drei Knöpfe). */
+    var c = dashCfg(), ed = !!S.dashEdit, vis = c.o.filter(function (k) { return c.h.indexOf(k) < 0; }), nar = window.innerWidth < 360, rows = [], row = [], used = 0;
+    vis.forEach(function (k) { var sp = DASH_SP[dashZ(c, k)]; if (nar) sp = k === "wat" ? 6 : 3; if (used + sp > 6) { rows.push(row); row = []; used = 0; } row.push([k, sp]); used += sp; });
+    if (row.length) rows.push(row); rows.forEach(function (r) { r[r.length - 1][1] += 6 - r.reduce(function (a, x) { return a + x[1]; }, 0); });
+    var gh = rows.map(function (r) { return r.map(function (x) { var k = x[0], z = dashZ(c, k), i = c.o.indexOf(k);
+      var tools = ed ? '<div class="dedit"><b class="dedn">' + DASH_N[k] + '</b><button data-act="dmv" data-id="' + k + '" data-d="-1" aria-label="' + DASH_N[k] + ' nach vorn"' + (vis[0] === k ? " disabled" : "") + '>‹</button>' +
+        '<button class="dgrip" data-dk="' + k + '" aria-label="' + DASH_N[k] + ' ziehen">' + ic("grip") + '</button><button data-act="dmv" data-id="' + k + '" data-d="1" aria-label="' + DASH_N[k] + ' nach hinten"' + (vis[vis.length - 1] === k ? " disabled" : "") + '>›</button>' +
+        '<button class="dsz" data-act="dsz" data-id="' + k + '" aria-label="Größe ' + DASH_ZN[z] + ', ändern">' + DASH_ZN[z] + '</button><button data-act="dhide" data-id="' + k + '" aria-label="' + DASH_N[k] + ' ausblenden">✕</button></div>' : "";
+      return cards[DASH_IDS.indexOf(k)].replace('<div class="dcard', '<div data-dk="' + k + '" style="grid-column:span ' + x[1] + '" class="dcard').replace(/<\/div>$/, tools + "</div>"); }).join(""); }).join("");
+    var hid = c.h.filter(function (k) { return DASH_IDS.indexOf(k) >= 0; });
+    var bar = ed ? '<div class="dedbar"><p class="small muted">Ziehen am Griff oder ‹ › verschiebt, „klein/mittel/groß“ ändert die Größe, ✕ blendet aus.</p>' +
+      (hid.length ? '<div class="chips">' + hid.map(function (k) { return '<button data-act="dshow" data-id="' + k + '">+ ' + DASH_N[k] + "</button>"; }).join("") + "</div>" : "") +
+      '<div class="row"><button data-act="ddef">Standard wiederherstellen</button><button class="primary" data-act="ddone">Fertig</button></div></div>' : '<p class="dedin"><button class="linkbtn small" data-act="dedit">Karten anordnen</button></p>';
+    return '<div class="block dsh' + (ed ? " editing" : "") + '">' + h + '<div class="dgrid dg6" id="dgrid">' + gh + "</div>" + bar + "</div>";
   }
-  /* v368: kleine eigene Zeichnungen für die Heute-Karten (markenfrei, Farben nur über Tokens, aria-hidden). Ampel: nur der aktuelle Stand leuchtet. */
-  function dIll(k) {
-    var S1 = 'fill="var(--surface)" stroke="var(--muted)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"', face = function (x, y, z) { return '<circle cx="' + (x - 3) + '" cy="' + y + '" r="1.1" fill="var(--muted)"/><circle cx="' + (x + 3) + '" cy="' + y + '" r="1.1" fill="var(--muted)"/><path d="M' + (x - 2) + " " + (y + 3) + "q2 " + (z || 2) + " 4 0" + '" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-linecap="round"/>'; },
-      cup = function (tr) { return '<g transform="' + tr + '"><path d="M-9 -9h18l-2.5 18h-13z" ' + S1 + '/><rect x="-10" y="-12" width="20" height="4" rx="1.5" ' + S1 + "/>" + face(0, -1) + "</g>"; };
-    var o = { viewBox: "0 0 64 40", c: "" };
-    if (/^rec[012x]$/.test(k)) { var lv = k.charAt(3), lamp = function (cy, col, on) { return '<circle cx="56" cy="' + cy + '" r="3.6" fill="' + (on ? col : "var(--muted)") + '"' + (on ? "" : ' opacity=".22"') + "/>"; };
-      o.c = '<path d="M6 37l22 0M10 37l9-15M26 37l-4-13" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/>' + cup("translate(19 17) rotate(-14)") +
-        '<rect x="49" y="2" width="14" height="36" rx="5" ' + S1 + "/>" + lamp(10, "var(--bad)", lv === "2") + lamp(20, "var(--dot)", lv === "1") + lamp(30, "var(--good)", lv === "0"); }
-    else if (k === "scale") o.c = '<rect x="22" y="8" width="38" height="28" rx="8" ' + S1 + '/><path d="M33 20a9 9 0 0 1 16 0z" fill="var(--accent)" opacity=".25" stroke="var(--muted)" stroke-width="1.4"/><path d="M41 20l3-6" stroke="var(--bad)" stroke-width="1.6" stroke-linecap="round"/>';
-    else if (k === "shoes") o.c = '<path d="M30 28v-8l8 2 4 4 10 2v4a2 2 0 0 1-2 2H32a2 2 0 0 1-2-2z" ' + S1 + '/><path d="M38 22l-1 -4M42 26l1 -3" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M6 30v-8l8 2 4 4 10 2v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" ' + S1 + "/>";
-    else if (k === "bed") o.c = '<path d="M4 34V12M4 30h56v6M4 30v6" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round"/><rect x="8" y="22" width="14" height="8" rx="4" ' + S1 + '/><path d="M20 22h32a6 6 0 0 1 6 6v2H20z" fill="var(--accent)" opacity=".28" stroke="var(--muted)" stroke-width="1.4"/><g transform="translate(25 14)"><path d="M-8 -8h16l-2 14h-12z" ' + S1 + '/><path d="M-4 -1q2 2 4 0M0 -1q2 2 4 0" fill="none" stroke="var(--muted)" stroke-width="1.1" stroke-linecap="round"/></g><text x="50" y="12" font-size="9" font-weight="700" fill="var(--muted)">z</text><text x="56" y="6" font-size="7" font-weight="700" fill="var(--muted)">z</text>';
-    else if (k === "cup") o.c = '<path d="M14 18h26v9a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z" ' + S1 + '/><path d="M40 21h3a4 4 0 0 1 0 9h-4" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/><path class="dsteam" d="M22 14c-2-3 2-4 0-7M29 14c-2-3 2-4 0-7M36 14c-2-3 2-4 0-7" fill="none" stroke="var(--caf)" stroke-width="1.6" stroke-linecap="round"/>';
-    else if (k === "bottle") return '<svg class="dbsv" viewBox="0 0 22 44" aria-hidden="true"><path d="M8 2h6v4l3 4v29a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V10l3-4z" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 14h12" stroke="var(--muted)" stroke-width="1.2" opacity=".5"/></svg>';
-    return '<svg class="dill" viewBox="' + o.viewBox + '" aria-hidden="true" focusable="false">' + o.c + "</svg>";
-  }
+  /* v371 (Besitzer 16.12.2026): Design-Bilder (PNG) statt selbst gezeichneter Figuren. Quellen liegen in app/design/<bereich>/, das Skript
+     app/design/assets.py verkleinert sie in den ausgelieferten Ordner <bereich>/ und trägt hier in ART ein, welche es gibt (Name → [Breite, Höhe],
+     bei Bedarf Zusatzangaben wie fill = Füllbereich der Flasche). Fehlt ein Bild, bleibt die Karte ohne Bild (schlicht, nur Text/Funktion).
+     Welche Karte welches Bild nutzt, steht allein in DASH_ART; Größe und Lage regelt style.css („Design-Bilder“). */
+  var ART = {"heute":{"erholung":[195,192],"gewicht":[207,192],"kalorien":[194,192],"koffein":[190,192],"schlaf":[200,192],"schritte":[236,192],"trinken-flasche":[105,192,{"fill":[0.08,0.32,0.2,0.05]}]}}; /* ART: erzeugt von app/design/assets.py – nicht von Hand ändern */
+  var DASH_ART = { kcal: "kalorien", rec: "erholung", wt: "gewicht", st: "schritte", sl: "schlaf", caf: "koffein", wat: "trinken-flasche" };
+  function artOf(b, n) { return ART[b] && ART[b][n] || null; }
+  function artImg(b, n, cls) { var a = artOf(b, n); return a ? '<img class="art ' + (cls || "") + '" src="' + b + "/" + n + '.png" width="' + a[0] + '" height="' + a[1] + '" alt="" draggable="false">' : ""; }
   function homeSecHtml(sec, fd) {
     if (sec === "dash") return dashHtml(fd);
     if (sec === "food") return '<div class="block fmanage">' + foodItemsHtml(fd) + "</div>";
@@ -7218,6 +7251,29 @@
     pl.style.width = b.offsetWidth + "px"; pl.style.transform = "translateX(" + b.offsetLeft + "px)";
     if (first) { void pl.offsetWidth; pl.classList.add("on"); pl.style.transition = ""; }
   }
+  /* v370 (#45): Heute-Karten – langes Drücken (550 ms ohne Bewegung) öffnet das Anordnen, im Anordnen zieht der Griff eine Karte.
+     Nur passive Pointer-Hörer (kein preventDefault beim Scrollen, Safari-Regel v274); der Griff hat touch-action: none. */
+  var lpT = null, lpXY = null, lpEat = 0, dDrag = null;
+  function lpStop() { clearTimeout(lpT); lpT = null; }
+  document.addEventListener("pointerdown", function (e) {
+    var g = e.target.closest && e.target.closest(".dsh.editing .dgrip");
+    if (g) { var cd = g.closest(".dcard"); dDrag = { el: cd, id: e.pointerId }; cd.classList.add("drag"); if (SW) { if (SW.el) { SW.el.style.transform = ""; SW.el.style.opacity = ""; SW.el.style.transition = ""; } SW = null; } /* Codex #52: Ziehen am Griff wischt nicht den Reiter */ try { g.setPointerCapture(e.pointerId); } catch (x) {} return; }
+    var c = e.target.closest && e.target.closest(".dsh:not(.editing) .dgrid .dcard"); if (!c || e.button > 0) return;
+    lpXY = [e.clientX, e.clientY]; lpStop(); lpT = setTimeout(function () { lpT = null; lpEat = Date.now(); S.dashEdit = true; if (!NATHAP && hapOn()) haptic(); renderHome(); }, 550);
+  }, { passive: true });
+  document.addEventListener("pointermove", function (e) {
+    if (lpT && lpXY && Math.abs(e.clientX - lpXY[0]) + Math.abs(e.clientY - lpXY[1]) > 10) lpStop();
+    if (!dDrag || e.pointerId !== dDrag.id) return;
+    var t = document.elementFromPoint(e.clientX, e.clientY), tc = t && t.closest && t.closest("#dgrid .dcard");
+    if (tc && tc !== dDrag.el) { var r = tc.getBoundingClientRect(), after = e.clientY > r.bottom - r.height / 3 || (e.clientY >= r.top + r.height / 3 && e.clientX > r.left + r.width / 2); tc.parentNode.insertBefore(dDrag.el, after ? tc.nextSibling : tc); }
+  }, { passive: true });
+  function dDrop() { if (!dDrag) return; var g = $("dgrid"), dc = dashCfg(); dDrag = null; if (!g) return;
+    var vo = [].map.call(g.querySelectorAll(".dcard[data-dk]"), function (x) { return x.dataset.dk; }); dc.o = vo.concat(dc.o.filter(function (k) { return vo.indexOf(k) < 0; })); dashSave(dc); renderHome(); }
+  document.addEventListener("pointerup", function () { lpStop(); dDrop(); if (lpEat) setTimeout(function () { lpEat = 0; }, 400); }, { passive: true });
+  document.addEventListener("pointercancel", function () { lpStop(); dDrop(); }, { passive: true });
+  window.addEventListener("scroll", lpStop, { passive: true });
+  document.addEventListener("click", function (e) { if (lpEat && Date.now() - lpEat < 1200) { lpEat = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest(".dsh .dcard")) e.preventDefault(); });
   /* Tastatur offen (Eingabefeld hat Fokus): untere Leiste ausblenden, damit sie keine Eingabe verdeckt */
   document.addEventListener("focusin", function (e) { var t = e.target; if (t && t.matches && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=date]), textarea, select')) document.documentElement.classList.add("kbd"); });
   document.addEventListener("focusout", function () { setTimeout(function () { var a = document.activeElement; if (!a || !a.matches || !a.matches("input, textarea, select")) document.documentElement.classList.remove("kbd"); }, 60); });
@@ -7321,9 +7377,9 @@
   document.addEventListener("contextmenu", function (ev) { if (ND && ND.on || (ev.target.closest && ev.target.closest(".nlist li.nent"))) ev.preventDefault(); });
   document.addEventListener("click", function (ev) { if (Date.now() - NDCLICK < 400) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   var swBlocked = function (el) {
-    if ((ND && ND.on) || (VD && VD.on) || document.querySelector(".overlay:not([hidden])") || document.body.classList.contains("reporting") || document.body.classList.contains("touring") || ($("setup") && !$("setup").hidden)) return true;
+    if ((ND && ND.on) || (VD && VD.on) || dDrag || document.querySelector(".overlay:not([hidden])") || document.body.classList.contains("reporting") || document.body.classList.contains("touring") || ($("setup") && !$("setup").hidden)) return true;
     for (var n = el; n && n !== document.body; n = n.parentElement) {
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName) || n.classList.contains("tabs") || n.classList.contains("cbres") || n.id === "lookpop") return true;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName) || n.classList.contains("tabs") || n.classList.contains("dgrip") || n.classList.contains("cbres") || n.id === "lookpop") return true;
       if (n.scrollWidth > n.clientWidth + 2) { var ox = getComputedStyle(n).overflowX; if (ox === "auto" || ox === "scroll") return true; }
     }
     return false;
@@ -7481,6 +7537,17 @@
     else if (a === "calplanx") { S.calPlanOpen = false; renderCal(); }
     else if (a === "calunplan") { var scu = clone(S.sched || {}); /* v298: an üblichen Trainingstagen „-“ = bewusst kein Training, sonst sagte nextTraining den Tag gleich wieder „voraussichtlich“ voraus (Woche/Tag) */
       if (((S.person || {}).tdays || []).indexOf(dateOf(S.calSel).getDay()) >= 0) scu[S.calSel] = "-"; else delete scu[S.calSel]; S.sched = scu; S.calPlanOpen = false; saveSettings(); renderCal(); if (S.tab === "home") renderHome(); }
+    else if (a === "dedit" || a === "ddone") { S.dashEdit = a === "dedit"; renderHome(); } /* v370 (#45): Heute-Karten anordnen */
+    else if (a === "dmv" || a === "dsz" || a === "dhide" || a === "dshow" || a === "ddef") {
+      var dc = dashCfg();
+      if (a === "ddef") dc = { o: DASH_IDS.slice(), h: [], z: {} };
+      else if (a === "dmv") { var dv = dc.o.filter(function (k) { return dc.h.indexOf(k) < 0; }), di0 = dv.indexOf(id), dj = di0 + (+b.dataset.d); if (di0 >= 0 && dj >= 0 && dj < dv.length) { var tmp = dv[dj]; dv[dj] = id; dv[di0] = tmp; dc.o = dv.concat(dc.o.filter(function (k) { return dv.indexOf(k) < 0; })); } }
+      else if (a === "dsz") { var zs = id === "wat" ? ["m", "l"] : ["s", "m", "l"], zc = dashZ(dc, id); dc.z[id] = zs[(zs.indexOf(zc) + 1) % zs.length]; }
+      else if (a === "dhide") { if (dc.h.indexOf(id) < 0 && dc.h.length < DASH_IDS.length - 1) dc.h.push(id); }
+      else dc.h = dc.h.filter(function (k) { return k !== id; });
+      dashSave(dc); renderHome();
+      var fb = document.querySelector('.dsh [data-act="' + a + '"][data-id="' + id + '"]' + (a === "dmv" ? '[data-d="' + b.dataset.d + '"]' : "")); if (fb && !fb.disabled) fb.focus({ preventScroll: true });
+    }
     else if (a === "wlog") { S.wOpen = !S.wOpen; renderHome(); }
     else if (a === "wplus" || a === "wminus" || a === "wdel") {
       var wd = S.nutri["n_" + today()] ? clone(S.nutri["n_" + today()]) : { kind: "nutri", date: today(), entries: [] }, wl = Array.isArray(wd.water) ? wd.water.slice() : [];
@@ -8157,6 +8224,7 @@
     }
     else if (t.id === "rep-from" || t.id === "rep-to") { if (DRE.test(t.value)) S[t.id === "rep-from" ? "repFrom" : "repTo"] = t.value; }
     else if (t.id === "set-glass" || t.id === "set-wgoal") { if (S.person) { var pw = clone(S.person); if (t.id === "set-glass") pw.glass = +t.value; else pw.wgoal = t.value ? +t.value : null; saveSettings(null, pw); renderHome(); if ($("setmsg")) $("setmsg").textContent = "Gespeichert."; } }
+    else if (/^set-wq[012]$/.test(t.id)) { var wq = waterQuick().slice(); wq[+t.id.charAt(6)] = +t.value; S.ui = uiClean(Object.assign({}, S.ui || {}, { wq: wq })); saveSettings(); renderHome(); if ($("setmsg")) $("setmsg").textContent = "Gespeichert."; } /* v370 (#43) */
     else if (t.id === "pe-bed") { if (S.person) { var pb2 = Object.assign({}, S.person, { bed: t.value !== "23:00" ? t.value : null }); saveSettings(null, pb2); renderHome(); if ($("setmsg")) $("setmsg").textContent = "Schlafenszeit gespeichert."; } }
     else if (t.dataset.ck || t.dataset.ckp != null) {
       var fdc2 = clone(foodDoc()), cc2 = cookCur(fdc2); if (!cc2) return; var on2 = cc2.name;

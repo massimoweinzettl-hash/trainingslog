@@ -1,7 +1,7 @@
 /* Trainingslog – Service Worker: macht die App offline nutzbar.
    Antwortet aus dem Cache und holt im Hintergrund die neue Fassung. Anfragen mit dem Parameter „fresh“
    (Versionsprüfung der App) gehen direkt ans Netz. CACHE nur ändern, wenn sich FILES ändert – dann auch SWC/SWF in index.html anpassen (cacheHeal). */
-const CACHE = "trainingslog-v15";
+const CACHE = "trainingslog-v16";
 const FILES = [
   "./",
   "./index.html",
@@ -60,7 +60,8 @@ const FILES = [
   "./vorrat/tropfen.png",
   "./vorrat/schachtel.png",
   "./vorrat/riegelbox.png",
-  "./vorrat/riegel.png"
+  "./vorrat/riegel.png",
+  "./heute/erholung.png", "./heute/gewicht.png", "./heute/kalorien.png", "./heute/koffein.png", "./heute/schlaf.png", "./heute/schritte.png", "./heute/trinken-flasche.png"
 ];
 
 self.addEventListener("install", (event) => {
