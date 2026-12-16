@@ -1243,7 +1243,7 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 @media (max-width: 359px) { .dsh .dart, .dsh .dside .dart, .dsh .dart-sl, .dsh .dart-caf { height: 44px } .dsh .dart-st { height: 34px } .dsh .dbot.dbart { height: 80px } }
 /* v373 Feinschliff: Textspalte nie schmaler als ihr längstes Wort, das Bild gibt nach; Ampel waagerecht unter dem Wert; ml unter der Menge */
 .dsh .dtx { min-width: min-content } .dsh .dbx > .dart, .dsh .dbx > .dbot { flex: 0 1 auto }
-.dsh .drec .dval { font-size: 19px; line-height: 1.15 } .dsh .drec .damp { flex-direction: row; gap: 5px; padding: 4px 6px; margin-top: 5px } .dsh .drec .damp i { width: 14px; height: 14px }
+.dsh .drec .dval { font-size: 19px; line-height: 1.15 } .dsh .drec .damp { flex-flow: column nowrap; gap: 4px; padding: 6px 4px; margin-top: 5px } .dsh .drec .damp i { width: 14px; height: 14px }
 .dsh .dwt .dart { height: 56px } .dsh .dst .dart { height: 38px } .dsh .dst .dval { font-size: 19px }
 .dsh .dwb .dplus { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.05; padding: 3px 2px; min-height: 46px } .dsh .dwb .dplus .du { display: block; font-size: 10.5px }
 .dsh .nw { white-space: nowrap }
@@ -1286,8 +1286,47 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
   .dsh .dwat .dbot.dbart { height: 70px; align-self: center }
   .dsh .dcard .dval { font-size: min(26px, 23cqi) } .dsh .dcard .small { font-size: 12px; line-height: 1.3 }
   .dsh .dcard > .eyebrow, .dsh .dtx .eyebrow { white-space: normal; overflow-wrap: anywhere }
-  .dsh .damp { flex-wrap: wrap }
+  .dsh .dcard > .dedit { grid-template-columns: repeat(3, minmax(0, 36px)); gap: 3px; padding: 3px }
+  .dsh .dedit .dedn { font-size: 12px }
+  .dsh .dedit .dsz { font-size: 11px }
   .dsh .dwb { gap: 4px } .dsh .dwb .dplus { font-size: 12px; padding: 3px 1px }
 }
 @container (max-width: 149px) { .dsh .dcaf .small { font-size: 11px; letter-spacing: -.1px } .dsh .dcaf .nw { white-space: nowrap } }
 @container (max-width: 79px) { .dsh .dcaf .nw { white-space: normal } }
+@container (max-width: 117px) {
+  .dsh .dwat .dwb { flex-direction: column }
+  .dsh .dwat .dwb .dplus { flex: auto; flex-direction: row; gap: 2px }
+  .dsh .dcard .dtx { overflow-wrap: anywhere }
+}
+
+/* Gewicht – Verlauf und Legende bleiben auch im Vollbild farbgleich. */
+.wchart, .wleg {
+  --wc-blue: color-mix(in srgb, #104aff 82%, var(--ink));
+  --wc-meas: color-mix(in srgb, #3972ff 66%, var(--surface));
+  --s3: color-mix(in srgb, #fc286a 86%, var(--ink));
+  --wc-grid: color-mix(in srgb, #6482bf 17%, transparent);
+  --wc-goal: color-mix(in srgb, #04a548 81%, var(--ink));
+}
+.chart.wchart .cband.ph-cut { fill: #ff9a54; opacity: .16 }
+.chart.wchart .cline.ph-cut { stroke: #f88735; opacity: .85; stroke-dasharray: 6 4 }
+.chart.wchart .wavg, .wleg .lgs-a, .chart.wchart .wkpt, .chart.wchart .wfc { stroke: var(--wc-blue) }
+.chart.wchart .wavg { stroke-width: 2.3 }
+.chart.wchart .ln.lnday, .chart.wchart .pt.ptday { stroke-width: 1.2 }
+.chart.wchart .end { fill: var(--wc-blue); stroke: var(--surface); stroke-width: 1.5 }
+.chart.wchart .todaycol { fill: var(--wc-blue); opacity: .1 }
+.chart.wchart text.now, .chart.wchart text.wklab { fill: var(--wc-blue); font-weight: 750 }
+.chart.wchart .kfapt { stroke: var(--surface); stroke-width: 1.1 }
+.wleg .lgs-fp { fill: var(--surface); stroke: var(--s3); stroke-width: 1.4 }
+.chart.wchart .wgoal rect { fill: #087c3b }
+.chart.wchart .wgoal text { fill: white; font-size: 11px; font-weight: 700; stroke: none }
+.chart.wchart .goalline { stroke-width: 1.2 }
+.wleg:not(.wlsel) { justify-content: space-between; row-gap: 6px }
+.wcsummary { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--accent) 3%, var(--surface)) }
+.wcsummary > p { margin: 0 }
+.wcsummary > .hint { border-radius: 14px; max-width: 100% }
+.wcsummary > .hint.up::before { content: "✓ "; font-weight: 800 }
+
+/* Seitenanzeige über der Reiterleiste, ohne die Berührungsfläche zu blockieren */
+.tabs .navdots:not([hidden]) { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); display: flex; gap: 9px; padding: 5px 9px; pointer-events: none; border-radius: 20px; background: color-mix(in srgb, var(--surface) 88%, transparent) }
+.navdots > i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); opacity: .35 }
+.navdots > i.on { opacity: 1 }
