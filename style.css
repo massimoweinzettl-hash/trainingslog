@@ -1260,3 +1260,6 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 @media (max-width: 359px) { .dline { flex-wrap: wrap; row-gap: 2px } }
 @media (max-width: 359px) { .dsh .drec .dart { height: 30px } .dsh .drec .dval { font-size: 16px } .dsh .drec .damp i { width: 12px; height: 12px } }
 .dsh .dcaf { background: color-mix(in srgb, var(--caf) 14%, var(--dcb)) } /* v374: Koffeinkarte wieder lila getönt (Besitzer) */
+/* v375 (Besitzer): Zahlen kräftiger – Werte fetter, Koffein in seiner Farbe, Nebenwerte dunkler */
+.dsh .dcard .dval { font-weight: 800 } .dsh .dcaf .dval { color: var(--caf) } .dsh .dcaf .small { color: var(--ink); font-weight: 600 }
+.dsh .dcaf { background: color-mix(in srgb, var(--caf) 20%, var(--dcb)) } .dsh .dcaf .small { color: var(--caf); font-weight: 700 }
