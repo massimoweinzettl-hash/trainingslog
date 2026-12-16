@@ -761,16 +761,18 @@ button, select, input { touch-action: manipulation } body:not(.reporting) { touc
 .vsnotel { margin: 4px 0 8px; padding: 8px 10px; border-radius: 12px; background: var(--sunken); display: flex; flex-wrap: wrap; gap: 6px; align-items: center } .vsnotel > p { margin: 0; flex-basis: 100% }
 .vsdet { margin-top: 6px }
 /* v372 (#51, Besitzer 16.12.2026): Vorrat als offenes Regal – vier Plätze je Ebene, mindestens fünf Ebenen; Holz, Böden und Licht nur per CSS */
-:root { --vs-frame: #c8955e; --vs-frame2: #b07c46; --vs-back: #f3e3c8; --vs-back2: #ead4b0; --vs-board: #c98f52; --vs-edge: #9e6732; --vs-light: rgba(255, 214, 140, .38) }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vs-frame: #4a2e1a; --vs-frame2: #3a2314; --vs-back: #24160d; --vs-back2: #1b100a; --vs-board: #5e3b21; --vs-edge: #3b2313; --vs-light: rgba(255, 226, 170, .2) } }
-:root[data-theme="dark"], [data-look] { --vs-frame: #4a2e1a; --vs-frame2: #3a2314; --vs-back: #24160d; --vs-back2: #1b100a; --vs-board: #5e3b21; --vs-edge: #3b2313; --vs-light: rgba(255, 226, 170, .2) }
+:root { --vs-frame: #c8955e; --vs-frame2: #b07c46; --vs-back: #f3e3c8; --vs-back2: #ead4b0; --vs-board: #c98f52; --vs-edge: #9e6732; --vs-light: rgba(255, 214, 140, .38); --vs-spot: rgba(255, 220, 160, .34); --vs-lamp: rgba(255, 246, 225, .85) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vs-frame: #4a2e1a; --vs-frame2: #3a2314; --vs-back: #24160d; --vs-back2: #1b100a; --vs-board: #5e3b21; --vs-edge: #3b2313; --vs-light: rgba(255, 226, 170, .2); --vs-spot: rgba(255, 226, 170, .36); --vs-lamp: rgba(255, 244, 220, .95) } }
+:root[data-theme="dark"], [data-look] { --vs-frame: #4a2e1a; --vs-frame2: #3a2314; --vs-back: #24160d; --vs-back2: #1b100a; --vs-board: #5e3b21; --vs-edge: #3b2313; --vs-light: rgba(255, 226, 170, .2); --vs-spot: rgba(255, 226, 170, .36); --vs-lamp: rgba(255, 244, 220, .95) }
 .vstop { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px }
 .vstop .vsnote { position: relative; left: auto; top: auto; width: auto; height: auto; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 14px/1 var(--body) }
 .vstop .vsnote b { position: static; display: inline-block; margin-left: 6px; box-shadow: none; vertical-align: 1px }
 .vs.vsr { --row: 27cqw; --bd: 2.6cqw; aspect-ratio: auto; margin: 0 0 4px; padding: 2.4cqw 2.4cqw 0; border-radius: 16px; background: linear-gradient(90deg, var(--vs-frame2), var(--vs-frame) 8%, var(--vs-frame) 92%, var(--vs-frame2)); box-shadow: 0 2px 10px rgba(60, 30, 0, .18) }
 .vsr .vsgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--row); min-height: calc(var(--lv, 5) * var(--row)); border-radius: 9px 9px 0 0; overflow: hidden;
   background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row) - var(--bd)), var(--vs-board) calc(var(--row) - var(--bd)) calc(var(--row) - .7cqw), var(--vs-edge) calc(var(--row) - .7cqw) var(--row)),
-    repeating-linear-gradient(to bottom, var(--vs-light) 0, transparent 9cqw, transparent var(--row)), linear-gradient(var(--vs-back), var(--vs-back2)) }
+    radial-gradient(ellipse 11% 5% at 50% 0, var(--vs-lamp), transparent 100%) 0 0 / 25% var(--row),
+    radial-gradient(ellipse 62% 78% at 50% 0, var(--vs-spot), transparent 100%) 0 0 / 25% var(--row),
+    repeating-linear-gradient(to bottom, var(--vs-light) 0, transparent 5cqw, transparent var(--row)), linear-gradient(var(--vs-back), var(--vs-back2)) } /* v375: warme Spots unter jedem Boden je Platz (#51) */
 .vsr .vsit { position: relative; height: var(--row); min-width: 0; padding: 0 0 var(--bd); justify-content: flex-end }
 .vsr .vsim { height: calc(var(--row) - var(--bd) - 1.4cqw); width: 100%; display: flex; align-items: flex-end; justify-content: center }
 .vsr .vsim img { max-width: 94%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 .5cqw .5cqw rgba(40, 20, 0, .35)) }
