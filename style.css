@@ -1268,3 +1268,26 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 /* v377 (Besitzer): Makrowerte in ihren Farben; „über dem Ziel“ (nur Fett/KH) markiert jetzt das Ziel in Rot statt den Wert in Gelb */
 .mval.mv-p b { color: color-mix(in srgb, var(--pr) 78%, var(--ink)) } .mval.mv-f b { color: color-mix(in srgb, var(--m-f) 72%, var(--ink)) } .mval.mv-c b { color: color-mix(in srgb, var(--m-c) 72%, var(--ink)) }
 .mval .mgo.fover { color: var(--bad); font-weight: 700 }
+/* v378 (Besitzer): Karten passen sich ihrer eigenen Breite an (Größe/Position frei wählbar) – Container-Abfragen je Karte statt Bildschirmbreite.
+   Die Karte ist Container: ihr Inhalt kann sie nicht mehr verbreitern (vorher schob min-content die ganze Seite zur Seite). */
+.dsh .dgrid.dg6 > .dcard { container-type: inline-size; min-width: 0 }
+.dsh .dcard .dtx { min-width: 0 }
+/* mittel schmal: Bild bleibt rechts, wird kleiner; Nebenwerte dürfen umbrechen */
+@container (max-width: 219px) {
+  .dsh .dbx { gap: 6px } .dsh .nw { white-space: normal }
+  .dsh .dbx > .dart { height: 46px; max-width: 42% } .dsh .dst .dbx > .dart { height: 30px }
+  .dsh .dwat .dbot.dbart { height: 84px }
+}
+/* schmal (klein, oder mittel auf kleinen iPhones): Bild unter die Werte, rechts unten */
+@container (max-width: 149px) {
+  .dsh .dbx { flex-direction: column; align-items: stretch; gap: 4px } .dsh .dwat .dbx { align-items: stretch }
+  .dsh .dbx > .dart, .dsh .dbx > .dbot, .dsh .dbx > .dside { align-self: flex-end; margin-left: 0; max-width: 100% }
+  .dsh .dbx > .dart { height: 44px } .dsh .dsl .dbx > .dart { height: 48px } .dsh .dst .dbx > .dart { height: 28px }
+  .dsh .dwat .dbot.dbart { height: 70px; align-self: center }
+  .dsh .dcard .dval { font-size: min(26px, 23cqi) } .dsh .dcard .small { font-size: 12px; line-height: 1.3 }
+  .dsh .dcard > .eyebrow, .dsh .dtx .eyebrow { white-space: normal; overflow-wrap: anywhere }
+  .dsh .damp { flex-wrap: wrap }
+  .dsh .dwb { gap: 4px } .dsh .dwb .dplus { font-size: 12px; padding: 3px 1px }
+}
+@container (max-width: 149px) { .dsh .dcaf .small { font-size: 11px; letter-spacing: -.1px } .dsh .dcaf .nw { white-space: nowrap } }
+@container (max-width: 79px) { .dsh .dcaf .nw { white-space: normal } }
