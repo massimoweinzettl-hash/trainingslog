@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=365"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=366"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 365; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 366; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 366, tab: "home", text: "Heute-Übersicht: Die Kalorienkarte sieht jetzt genauso aus wie im Tagebuch – mit Makro-Balken, „kcal offen“ und Defizit-Zeile. Unter Gesundheit → Körper ist das Gewichtsdiagramm wieder fest eingeblendet." },
     { v: 365, tab: "home", text: "Neue Navigation: Heute · Ernährung · Training · Gesundheit · Analyse ist jetzt Standard. Die App startet auf der Heute-Übersicht, die Einstellungen sind in vier Gruppen geordnet, und die App hat nur noch ein Profil." },
     { v: 364, tab: "body", text: "Neue Navigation (Vorschau in der Beta): Die App hat nur noch ein Profil. Gibt es mehrere, fragt sie einmal, welches bleibt. Die anderen bleiben gespeichert und lassen sich unter Daten & Sicherung → Weitere Profile als Backup sichern oder löschen." },
     { v: 363, tab: "home", text: "Neue Navigation (Vorschau in der Beta): Die Einstellungen sind in vier Gruppen geordnet – Persönliche Angaben, App-Einstellungen, Daten & Sicherung und Hilfe." },
@@ -4809,8 +4810,8 @@
       var hb = document.createElement("div"); hb.className = "hbox"; hb.id = "hbody"; hb.innerHTML = stepsHtml() || (NAV_NEU ? '<p class="eyebrow">Schritte</p><p class="small muted">Noch keine Schritte. Sie kommen per Kurzbefehl aus Apple Health (siehe Handbuch).</p>' : ""); /* v360: leerer Bereich Aktivität erklärt sich */ /* v349: Schlaf, Ruhepuls, HRV stehen im Reiter Erholung */
       var wc = box.querySelector(".wchart"), an = wc && wc.nextElementSibling && wc.nextElementSibling.classList.contains("muted") ? wc.nextElementSibling : wc;
       if (an) an.after(hb); else box.appendChild(hb);
-      /* Neugestaltung 3: Gesundheit/Körper zeigt das Diagramm nicht, sondern verweist auf das eine unter Analyse/Körper */
-      if (NAV_NEU) { var wl = document.createElement("button"); wl.className = "linkbtn wclink"; wl.dataset.act = "navgo"; wl.dataset.id = "ana"; wl.dataset.sub = "koe"; wl.textContent = "Gewichtsdiagramm ansehen ›"; hb.after(wl); } }
+      /* v366: Gesundheit/Körper zeigt das Diagramm wieder selbst (Besitzer), kein Verweis mehr */
+      }
     var sc = box.querySelector(".wscroll"); if (!sc) return;
     sc.scrollLeft = Math.max(0, +sc.dataset.today - sc.clientWidth * 0.5);
     sc.addEventListener("click", function (e) { if (!WC || WC.box !== box) return; var sv = sc.querySelector("svg"), rr = sv.getBoundingClientRect(); var d = wSelDay(WC.full ? e.clientY - rr.top : e.clientX - rr.left); S.wSel = d === S.wSel ? null : d; wSelPaint(); });
@@ -6501,15 +6502,28 @@
       '<div class="ngrid"><label>Bezeichnung<input id="ne-name" autocomplete="off" placeholder="z. B. Kantine"></label><label>Eiweiß (g)<input id="ne-p" inputmode="decimal" autocomplete="off"></label><label>Kalorien<input id="ne-k" inputmode="numeric" autocomplete="off"></label><label>Fett (g)<input id="ne-f" inputmode="decimal" autocomplete="off" placeholder="optional"></label><label>Kohlenh. (g)<input id="ne-c" inputmode="decimal" autocomplete="off" placeholder="optional"></label></div><button class="primary" data-act="nestc">Hinzufügen</button></div>';
     return h;
   }
-  function foodBlock(t, E, di, mc, head, stats) {
-    var fd = foodDoc(), day = S.nutri["n_" + t], ent = day ? day.entries.slice() : [];
-    ent.sort(function (a, b) { return (a.t || "") < (b.t || "") ? -1 : (a.t || "") > (b.t || "") ? 1 : 0; });
+  /* Defizit-Zeile unter der Kalorienkarte (Tagebuch und Heute-Übersicht) */
+  function statsHtml(t, E, di) {
+    var stats = "", list = bodyList();
+    /* Defizit heute: Verbrauch des Tages minus Kalorienziel. Der Verbrauch wird wie das Ziel auf Trainings- und
+       Ruhetage verteilt (Trainingstag rund 3,5 kcal pro kg mehr), im Wochenschnitt ergibt das die Erhaltungskalorien. */
+    var use = E.maint + (E.n ? (di.train ? E.d * ((di.fac || 1) - E.n / 7) : -E.d * E.n / 7) : 0), gap = Math.round(use) - di.kcal;
+    /* v304→v305 (Wunsch des Nutzers): Die Zeile zeigt das Defizit nach dem, was heute bis jetzt eingetragen ist (Verbrauch − gegessen);
+       das geplante Defizit (Verbrauch − Ziel) steht klein dahinter. */
+    var dEnt = (S.nutri["n_" + t] || {}).entries || [], eaten = Math.round(dEnt.reduce(function (a, e) { return a + (e.kcal || 0); }, 0)), now = Math.round(use) - eaten;
+    var sgn = function (v) { return Math.abs(v) < 50 ? "±0" : (v > 0 ? "−" : "+") + Math.abs(v).toLocaleString("de-DE"); };
+    var gl = Math.abs(now) < 50 ? ["even", "Ausgeglichen", "maintain"] : now > 0 ? ["def", "Defizit", "down"] : ["sur", "Überschuss", "bulk"];
+    stats = '<p class="dline1">' + ic(gl[2], gl[0]) + "<span>" + gl[1] + ' <b class="' + gl[0] + '">' + sgn(now) + " kcal</b> · Ziel " + sgn(gap) + " · Verbrauch " + Math.round(use).toLocaleString("de-DE") + "</span>" + ib("gap") + "</p>" +
+      itx("gap", kcalSteps(E, di, use) + "Defizit bis jetzt: geschätzter Verbrauch " + (E.measured != null ? "(aus Gewichtsverlauf und Kalorienzufuhr)" : "(nach Formel)") + " " + Math.round(use).toLocaleString("de-DE") + " kcal minus heute gegessen " + eaten.toLocaleString("de-DE") + " kcal. Es wird im Lauf des Tages kleiner, je mehr du einträgst. Ziel: das geplante Defizit, also Verbrauch minus Kalorienziel von heute" + (E.n ? " (" + (di.train ? "Trainingstag" : "Ruhetag") + ")" : "") + ". Isst du genau dein Ziel, landest du am Abend dort.") + measLine(E, list);
+    return stats;
+  }
+  /* Kalorienkarte (Tagebuch und seit v366 auch die Heute-Übersicht, Wunsch des Besitzers): „Noch … kcal“, Balken in Makrofarben mit „offen“,
+     Protein/Fett/Kohlenhydrate und die Defizit-Zeile (stats aus statsHtml). */
+  function kcalBox(t, di, mc, stats) {
+    var day = S.nutri["n_" + t], ent = day ? day.entries : [], k = "";
     var sum = ent.reduce(function (a, e) { var ok = e.f != null && e.c != null; return { p: a.p + e.p, kcal: a.kcal + e.kcal, f: a.f + (ok ? e.f : 0), c: a.c + (ok ? e.c : 0), nofc: a.nofc + (ok ? 0 : 1) }; }, { p: 0, kcal: 0, f: 0, c: 0, nofc: 0 });
     var nf = function (v) { return Math.round(v).toLocaleString("de-DE"); }, kc = di ? di.kcal : 0, rest = kc - sum.kcal, pg = mc ? mc.p : 0;
     /* Kopf: was heute an Kalorien noch offen ist, Balken in Makrofarben, darunter Protein, Fett und Kohlenhydrate. */
-    /* Neugestaltung 4 (Konzept #3): in der neuen Navigation stehen Koffein und Trinken unter den Mahlzeiten, an früheren Tagen ohne sie (gelten für jetzt) */
-    var cw = t === today() ? cafLine(cafEvents(t, ent)) + '<div class="fsec fs-w">' + waterLine(t, !!(di && di.train)) + "</div>" : "";
-    var top = head + (NAV_NEU ? "" : cw) + '<div class="fsec fs-k">'; /* v308 (Wunsch des Nutzers, Variante A): Trinken und Kalorien je in einem getönten Kasten wie das Koffein */ /* v146 (Wunsch des Nutzers): Wasser zwischen Koffein und kcal */ /* v105 (Wunsch des Nutzers): Koffein ganz oben, wird sonst unterschätzt */
     /* Kalorienbalken in Makrofarben: Anteile aus Eiweiß × 4, Fett × 9, Kohlenhydrate × 4. Kalorien ohne Makroangabe (ältere Einträge) grau. */
     var km = { p: sum.p * 4, f: sum.f * 9, c: sum.c * 4 }, kx = Math.max(0, sum.kcal - km.p - km.f - km.c);
     /* Rundungsreste (Packungsangaben passen selten genau zu 4/9/4 kcal je g) nicht als grauen Strich zeigen, nur echte Einträge ohne Makros (seit v74). */
@@ -6542,18 +6556,25 @@
       gtxt += " Blass hinter " + (q[0] === "f" ? "dem Fett" : "den Kohlenhydraten") + " („offen“): noch fehlend " + nf(og) + " g × " + q[4] + " kcal ≈ " + nf(Math.round(ok / 10) * 10) + " kcal." + (oov ? " Alles Offene zusammen bringt dich über das Ziel (rötlich)." : "");
     });
     if (gtxt) stats = (stats || "").replace(/(id="tip-gap"[^>]*>[\s\S]*?)(<\/p>)/, "$1" + gtxt.replace(/\$/g, "$$$$") + "$2");
-    if (kc) top += '<div class="drow"><div class="dline"><span class="dlab">' + ic("flame", "dk") + (rest >= 0 ? 'Noch <b class="dbig">' + nf(rest) + "</b> kcal" : '<b class="dbig fover">' + nf(-rest) + "</b> kcal drüber") + '</span><span class="dside">' + nf(sum.kcal) + " / " + nf(kc) + "</span></div>" +
+    if (kc) k += '<div class="drow"><div class="dline"><span class="dlab">' + ic("flame", "dk") + (rest >= 0 ? 'Noch <b class="dbig">' + nf(rest) + "</b> kcal" : '<b class="dbig fover">' + nf(-rest) + "</b> kcal drüber") + '</span><span class="dside">' + nf(sum.kcal) + " / " + nf(kc) + "</span></div>" +
       '<div class="dtrack sgs' + (rest < 0 ? " over" : "") + '" role="img" aria-label="' + nf(sum.kcal) + " von " + nf(kc) + ' kcal gegessen">' + segs + "</div></div>";
-    else top += '<div class="drow"><div class="dline"><span class="dlab">' + ic("flame", "dk") + 'Gegessen <b class="dbig">' + nf(sum.kcal) + '</b> kcal</span></div><p class="small muted">Für dein Kalorienziel trag unter „Körper“ dein Gewicht und deine Angaben ein.</p></div>';
+    else k += '<div class="drow"><div class="dline"><span class="dlab">' + ic("flame", "dk") + 'Gegessen <b class="dbig">' + nf(sum.kcal) + '</b> kcal</span></div><p class="small muted">Für dein Kalorienziel trag unter „Körper“ dein Gewicht und deine Angaben ein.</p></div>';
     var mcol = function (k, lab, v, goal, warnOver) { return '<div class="mcol"><span class="mlab"><span class="mdt ' + k + '"></span>' + lab + '</span><span class="mval' + (goal && warnOver && v > goal * 1.05 ? " fover" : "") + '"><b>' + nf(v) + "</b>" + (goal ? " / " + nf(goal) : "") + " g</span></div>"; };
     /* Legende: „offen“ steht direkt neben Protein (seit v73), wie im Balken. */
     /* v311: „offen“ steht als kleine Zeile unter dem jeweiligen Makro (drei Spalten statt bis zu sechs) */
     var mOpen = function (k, kk, over) { return '<span class="mopen"><span class="mdt ' + k + (over ? " gov" : "") + '"></span>≈ ' + nf(Math.round(kk / 10) * 10) + " kcal offen</span>"; };
     var mcol2 = function (k, lab, v, goal, warnOver, op) { return mcol(k, lab, v, goal, warnOver).replace(/<\/div>$/, (op || "") + "</div>"); };
-    top += '<div class="mgrid">' + mcol2("p", "Protein", sum.p, pg, false, gseg ? mOpen("pg", gk, sum.kcal + gk > kc) : "") +
+    k += '<div class="mgrid">' + mcol2("p", "Protein", sum.p, pg, false, gseg ? mOpen("pg", gk, sum.kcal + gk > kc) : "") +
       mcol2("f", "Fett", sum.f, mc ? mc.f : 0, true, OPN.f ? mOpen("fg", OPN.f[0], OPN.f[1]) : "") + mcol2("c", "Kohlenh.", sum.c, mc ? mc.c : 0, true, OPN.c ? mOpen("cg", OPN.c[0], OPN.c[1]) : "") + "</div>";
-    if (sum.nofc) top += '<p class="small muted">' + sum.nofc + (sum.nofc === 1 ? " Eintrag" : " Einträge") + " ohne Fett- und KH-Werte, im Balken grau.</p>";
-    top += (stats || "") + "</div>";
+    if (sum.nofc) k += '<p class="small muted">' + sum.nofc + (sum.nofc === 1 ? " Eintrag" : " Einträge") + " ohne Fett- und KH-Werte, im Balken grau.</p>";
+    k += stats || "";
+    return k;
+  }
+  function foodBlock(t, E, di, mc, head, stats) {
+    var fd = foodDoc(), day = S.nutri["n_" + t], ent = day ? day.entries.slice() : [];
+    ent.sort(function (a, b) { return (a.t || "") < (b.t || "") ? -1 : (a.t || "") > (b.t || "") ? 1 : 0; });
+    var cw = t === today() ? cafLine(cafEvents(t, ent)) + '<div class="fsec fs-w">' + waterLine(t, !!(di && di.train)) + "</div>" : "";
+    var top = head + (NAV_NEU ? "" : cw) + '<div class="fsec fs-k">' + kcalBox(t, di, mc, stats) + "</div>"; /* v308 (Wunsch des Nutzers, Variante A): Trinken und Kalorien je in einem getönten Kasten wie das Koffein */ /* v146 (Wunsch des Nutzers): Wasser zwischen Koffein und kcal */ /* v105 (Wunsch des Nutzers): Koffein ganz oben, wird sonst unterschätzt */
     var h = top, past = nDay() !== t;
     /* v218 (Wunsch des Nutzers): beim Nachtragen steht das Formular unten im Rückblick (kein Springen nach oben) */
     if (past) h += '<div class="ndatebar" role="status"><span>Nachtragen für <b>' + WDAYS[dateOf(nDay()).getDay()].slice(0, 2) + ". " + dfmt(nDay(), 1) + '</b> läuft unten im Rückblick</span><button class="ghost" data-act="ndate" data-id="">Beenden</button></div>';
@@ -6937,20 +6958,14 @@
   function dashHtml(fd) {
     var t = today(), list = bodyList(), E = energy(list), ph = phaseAt(t), done = workoutsOn(t), di = E ? dayKcal(t, E, done.length > 0) : null, mc = di ? macros(di.kcal, di.mtype, E.pw) : null;
     var nf = function (v) { return Math.round(v).toLocaleString("de-DE"); }, r1 = function (v) { return fmt(Math.round(v * 10) / 10); };
-    var ent = ((S.nutri["n_" + t] || {}).entries || []), sum = ent.reduce(function (a, e) { var ok = e.f != null && e.c != null; return { kcal: a.kcal + (e.kcal || 0), p: a.p + (e.p || 0), f: a.f + (ok ? e.f : 0), c: a.c + (ok ? e.c : 0), nofc: a.nofc || !ok }; }, { kcal: 0, p: 0, f: 0, c: 0, nofc: false });
+    var ent = ((S.nutri["n_" + t] || {}).entries || []);
     var go = function (top, sub, lab) { return '<button class="dcov" data-act="navgo" data-id="' + top + '" data-sub="' + sub + '" aria-label="' + lab + '"></button>'; };
     /* Kopf: Datum, Trainings-/Ruhetag (→ Training), Phase (→ Gesundheit/Körper) */
     var trn = E && E.n ? (di.train ? '<button class="phpill pp-train' + (di.plan ? " plan" : "") + '" data-act="navgo" data-id="tr" data-sub="ein">' + ic("dumbbell") + (di.plan ? "Training geplant" : "Training") + "</button>" : '<span class="phpill pp-rest">Ruhetag</span>') : "";
     var h = '<div class="dhead dshhead"><span class="ddate">' + ic("cal") + "<span>" + WDAYS[dateOf(t).getDay()] + ", " + dfmt(t) + '</span></span><span class="dpills">' + (navOk({ req: "train" }) ? trn : "") +
-      (ph ? '<button class="phpill pp-' + ph.type + '" data-act="navgo" data-id="ges" data-sub="koe">' + ic(ph.type) + PH[ph.type] + "</button>" : "") + "</span></div>";
-    /* Kalorienkarte */
-    var kc = di ? di.kcal : 0, rest = kc - sum.kcal, pct = kc ? Math.min(100, sum.kcal / kc * 100) : 0;
-    var mcol = function (k, lab, v, g, miss) { return '<div class="mcol"><span class="mlab"><span class="mdt ' + k + '"></span>' + lab + '</span><span class="mval"><b>' + (miss ? "≥ " : "") + nf(v) + "</b>" + (g ? " / " + nf(g) + " g" : " g") + "</span></div>"; };
-    h += '<div class="dcard dkcal' + (kc && rest < 0 ? " over" : "") + '">' + go("ern", "tb", "Zum Ernährungs-Tagebuch") +
-      (kc ? '<p class="dkline">' + (rest >= 0 ? 'Noch <b class="dbig">' + nf(rest) + "</b> kcal" : '<b class="dbig">' + nf(-rest) + "</b> kcal über dem Ziel") + '</p><p class="small muted">' + nf(sum.kcal) + " von " + nf(kc) + " kcal gegessen</p>" +
-        '<div class="dtrack"><div class="dfill" style="width:' + pct.toFixed(1) + '%"></div></div>'
-        : '<p class="dkline">Gegessen <b class="dbig">' + nf(sum.kcal) + '</b> kcal</p><p class="small muted">Für ein Kalorienziel fehlen noch Gewicht und Angaben.</p>') +
-      '<div class="mgrid">' + mcol("p", "Protein", sum.p, mc && mc.p) + mcol("f", "Fett", sum.f, mc && mc.f, sum.nofc) + mcol("c", "Kohlenh.", sum.c, mc && mc.c, sum.nofc) + "</div></div>";
+      (ph ? '<button class="phpill pp-' + ph.type + '" data-act="navgo" data-id="ges" data-sub="koe">' + ic(ph.type) + PH[ph.type] + (rampOf(ph, t) ? " · Übergang " + Math.ceil(rampOf(ph, t).n / 7) + "/" + ph.ramp / 7 : " · Woche " + weekOf(ph, t)) + "</button>" : "") + "</span></div>";
+    /* Kalorienkarte: dieselbe wie im Tagebuch (v366, Wunsch des Besitzers); die Karte führt ins Tagebuch, nur das i bleibt eigener Knopf */
+    h += '<div class="dkc foodblk">' + go("ern", "tb", "Zum Ernährungs-Tagebuch") + '<div class="fsec fs-k">' + kcalBox(t, di, mc, E ? statsHtml(t, E, di) : "") + "</div></div>";
     var cards = [];
     /* Erholung */
     var rd = recDay(t), RL = ["erholt", "normal", "eher schonen"];
@@ -7039,16 +7054,7 @@
     if (E) {
       var di = dayKcal(t, E, done.length > 0), mc = macros(di.kcal, di.mtype, E.pw);
 
-      /* Defizit heute: Verbrauch des Tages minus Kalorienziel. Der Verbrauch wird wie das Ziel auf Trainings- und
-         Ruhetage verteilt (Trainingstag rund 3,5 kcal pro kg mehr), im Wochenschnitt ergibt das die Erhaltungskalorien. */
-      var use = E.maint + (E.n ? (di.train ? E.d * ((di.fac || 1) - E.n / 7) : -E.d * E.n / 7) : 0), gap = Math.round(use) - di.kcal;
-      /* v304→v305 (Wunsch des Nutzers): Die Zeile zeigt das Defizit nach dem, was heute bis jetzt eingetragen ist (Verbrauch − gegessen);
-         das geplante Defizit (Verbrauch − Ziel) steht klein dahinter. */
-      var dEnt = (S.nutri["n_" + t] || {}).entries || [], eaten = Math.round(dEnt.reduce(function (a, e) { return a + (e.kcal || 0); }, 0)), now = Math.round(use) - eaten;
-      var sgn = function (v) { return Math.abs(v) < 50 ? "±0" : (v > 0 ? "−" : "+") + Math.abs(v).toLocaleString("de-DE"); };
-      var gl = Math.abs(now) < 50 ? ["even", "Ausgeglichen", "maintain"] : now > 0 ? ["def", "Defizit", "down"] : ["sur", "Überschuss", "bulk"];
-      stats = '<p class="dline1">' + ic(gl[2], gl[0]) + "<span>" + gl[1] + ' <b class="' + gl[0] + '">' + sgn(now) + " kcal</b> · Ziel " + sgn(gap) + " · Verbrauch " + Math.round(use).toLocaleString("de-DE") + "</span>" + ib("gap") + "</p>" +
-        itx("gap", kcalSteps(E, di, use) + "Defizit bis jetzt: geschätzter Verbrauch " + (E.measured != null ? "(aus Gewichtsverlauf und Kalorienzufuhr)" : "(nach Formel)") + " " + Math.round(use).toLocaleString("de-DE") + " kcal minus heute gegessen " + eaten.toLocaleString("de-DE") + " kcal. Es wird im Lauf des Tages kleiner, je mehr du einträgst. Ziel: das geplante Defizit, also Verbrauch minus Kalorienziel von heute" + (E.n ? " (" + (di.train ? "Trainingstag" : "Ruhetag") + ")" : "") + ". Isst du genau dein Ziel, landest du am Abend dort.") + measLine(E, list);
+      stats = statsHtml(t, E, di);
     }
     var dtx = WDAYS[dateOf(t).getDay()].slice(0, 2) + ". " + dfmt(t) + (E && E.n && !di.train ? '<span class="muted"> · Ruhetag</span>' : "");
     /* Neugestaltung 4: Tag wählen – ‹ zurück, Datum antippen (Kalender), › vor bis heute, „Heute“ springt zurück */

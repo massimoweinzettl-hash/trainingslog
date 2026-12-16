@@ -1065,12 +1065,10 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
 /* Neugestaltung 2: neue Navigation (Schalter "trainingslog-navneu"): eine Bereichsleiste #navsub unter den Reitern statt der Bereichsknöpfe in Ernährung und Körper */
 html.navneu #tab-home > .chips.hsec, html.navneu #bsecbar { display: none }
 /* Neugestaltung 3 (v360): Bereiche der neuen Navigation – data-nsub an <html> (navMark) zeigt in einer Ansicht nur die Blöcke des Bereichs */
-.wclink { display: none; align-self: flex-start; padding: 6px 0 }
 html.navneu[data-nsub="tr-ein"] #calwrap { display: none }
 html.navneu[data-nsub="tr-kal"] #tab-train > :not(#calwrap) { display: none }
-/* Gesundheit/Körper: Health-Import, letzte Messung, Korridor, Phase und Eintragen – das Diagramm liegt unter Analyse/Körper */
-html.navneu[data-nsub="ges-koe"] #wcorr > :is(.wleg, .wchart, .wchart + .muted, #hbody), html.navneu[data-nsub="ges-koe"] #wcorr .wfbtn { display: none }
-html.navneu[data-nsub="ges-koe"] #wcorr > .wclink { display: block }
+/* Gesundheit/Körper: Health-Import, letzte Messung, Korridor mit Gewichtsdiagramm (seit v366 wieder fest eingeblendet, Besitzer), Phase und Eintragen; Schritte unter Aktivität */
+html.navneu[data-nsub="ges-koe"] #wcorr > #hbody { display: none }
 /* Gesundheit/Aktivität: nur Schritte (und Health-Import in der iPhone-App) */
 html.navneu[data-nsub="ges-akt"] #tab-body > :not(#wcorr), html.navneu[data-nsub="ges-akt"] #wcorr > :not(.htop, #hbody) { display: none }
 /* Analyse/Körper: das eine Gewichtsdiagramm, Messungen und Phasen */
@@ -1098,6 +1096,9 @@ html.navneu #eatday { display: none }
 .dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px }
 .dval { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15 } .dval .du { font-size: 13px; font-weight: 600; color: var(--muted) }
 .drec .dval { text-transform: capitalize }
+/* v366: Kalorienkarte der Übersicht = Karte aus dem Tagebuch (kcalBox), ganze Karte führt ins Tagebuch, nur das i ist eigener Knopf */
+.dkc { position: relative; border-radius: 10px } .dkc > .dcov { margin-inline: -6px; width: calc(100% + 12px) } .dkc > .fsec { position: relative; z-index: 1; pointer-events: none }
+.dkc .ibtn, .dkc .itext { pointer-events: auto }
 .dkcal { gap: 8px; background: color-mix(in srgb, var(--pr) 7%, var(--surface)) } .dkline { font-size: 15px } .dkline .dbig { font-size: 30px }
 .dkcal .dtrack { height: 10px } .dfill { height: 100%; border-radius: inherit; background: var(--pr) } .dkcal.over .dfill { background: var(--bad) }
 .drec.recl0 { background: color-mix(in srgb, var(--good) 14%, var(--surface)) } .drec.recl1 { background: color-mix(in srgb, var(--dot) 16%, var(--surface)) } .drec.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--surface)) }
