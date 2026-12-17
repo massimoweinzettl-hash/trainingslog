@@ -1387,3 +1387,25 @@ html.navneu .changedSpot { outline: 2px solid var(--dot); outline-offset: -2px; 
   .dsh .dgrid .dcard[data-size="s"] { padding-inline: 6px }
   .dsh [data-size="s"] > .eyebrow { font-size: 10px; letter-spacing: 0; flex-wrap: wrap }
 }
+
+/* Einheitliche Info-Position am zugehörigen Abschnitt oder Feld. */
+:is(h2,h3,h4,label > span,.lab > span,.mline):has(> button.ibtn) {
+  position: relative; padding-inline-end: 32px; min-height: 22px;
+}
+:is(label,.lab) > span:has(> button.ibtn) { display: block; width: 100%; box-sizing: border-box }
+:is(h2,h3,h4,label > span,.lab > span,.mline) > button.ibtn { position: absolute; top: 0; right: 0; margin: 0 }
+.tip > .tipbtn { align-self: stretch; width: 100%; text-align: left; justify-content: space-between; min-height: 32px }
+.tip > .tipbtn .ibtn { order: 1; margin: 0 }
+:is(.cafh,.vstop,.vthd,.wtx,.nl,.wfhead,.stline,.dcard > .eyebrow) > button.ibtn { margin: 0 0 0 auto; flex: none }
+.wfhead > button.ibtn { margin: 0 }
+#wcorr .wfhead { gap: 14px }
+.dsh .dcaf > .eyebrow { display: flex; align-items: center; flex-wrap: wrap }
+.dsh .dcaf > .eyebrow .ibtn { margin-left: auto }
+.fs-k:has(.dline1 .ibtn), .steps:has(.stline .ibtn), #rhist .slcard { position: relative }
+.fs-k:has(.dline1 .ibtn) .dline { padding-right: 32px; flex-wrap: wrap }
+.fs-k .dline1 > button.ibtn { position: absolute; right: 9px; top: 12px; margin: 0 }
+.steps .stline { padding-right: 30px }
+.steps .stline > button.ibtn { position: absolute; right: 0; top: 0; margin: 0 }
+#rhist .slcard .vthd > button.ibtn { position: absolute; top: 12px; right: 12px; margin: 0; z-index: 2 }
+@media (min-width: 401px) { #rhist .slcard .slchart { margin-top: 30px; align-self: start } }
+@media (max-width: 400px) { #rhist .slcard .vthd { padding-right: 32px } }
