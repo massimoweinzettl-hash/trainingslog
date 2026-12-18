@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=407"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=408"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 407; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 408; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 408, tab: "home", text: "Das i an der Defizit-Zeile zeigt deinen Verbrauch heute aus Grundumsatz, Alltag und Training von heute, danach das Ziel. Am Ruhetag steht beim Training einfach 0." },
     { v: 407, tab: "home", text: "Unter jedem Lebensmittel siehst du Eiweiß, Fett und Kohlenhydrate mit den Farbpunkten aus dem Tagebuch." },
     { v: 406, tab: "home", text: "Mit „Fertig ✓“ unter der Zutatensuche schließt du ein Meal-Prep-Gericht direkt am Ende der Liste." },
     { v: 405, tab: "home", text: "In Meal Prep erkennst du Eiweiß, Fett und Kohlenhydrate an denselben Farbpunkten wie im Tagebuch." },
@@ -1877,18 +1878,30 @@
     /* Eiweiß im Übergang: Cut-Wert, sobald eine der beiden Phasen ein Cut ist (sonst der der Vorphase). */
     return { kcal: Math.round(kcal), type: type, mtype: rp ? (rp.prev === "cut" || type === "cut" ? "cut" : rp.prev) : type, ramp: rp, phase: !!ph, train: train, plan: train && !hasWorkout, min: min, fac: fac };
   }
-  /* v117 (Wunsch des Nutzers: Berechnung transparent): Aufstellung Grundumsatz → Erhaltung → Phase → heute, mit den Zahlen des Nutzers. */
+  /* v117 (Wunsch des Nutzers: Berechnung transparent): Aufstellung mit den Zahlen des Nutzers.
+     v408 (Besitzer 18.12.2026: „Alltag und Training“ am Ruhetag wirkte unlogisch, −181 pauschal): Mit Trainingstagen erst der
+     Verbrauch heute = Grundumsatz + Alltag (ohne Training) + Training heute, dann Phase (und Übergang) = Ziel heute.
+     Alltag = Erhaltung im Wochenschnitt minus Ø Training (E.d × E.n / 7); die Gesamtsumme ist gemessen, die Aufteilung ist die Annahme
+     von energy() (je Einheit E.d = 3,5 kcal pro kg). Rechnung unverändert, nur die Darstellung. */
   function kcalSteps(E, di, use) {
-    var sg = function (n) { n = Math.round(n); return (n < 0 ? "−" : "+") + Math.abs(n).toLocaleString("de-DE"); }, r = function (l, v, sum) { return '<span class="kst' + (sum ? " sum" : "") + '"><span>' + l + "</span><b>" + v + "</b></span>"; };
+    var sg = function (n) { n = Math.round(n); return n === 0 ? "0" : (n < 0 ? "−" : "+") + Math.abs(n).toLocaleString("de-DE"); }, r = function (l, v, sum) { return '<span class="kst' + (sum ? " sum" : "") + '"><span>' + l + "</span><b>" + v + "</b></span>"; };
     var P = S.person || {}, tgt = E.target[di.type], bsrc = E.kf ? "aus Gewicht und " + fmt(E.kf.v) + " % Körperfett" + (E.kf.src === "scale" ? " (Waage)" : E.kf.src === "tape" ? " (Maßband)" : " (Körperbau)") : "aus Gewicht, Größe, Alter, Geschlecht";
-    var h = '<span class="ksteps">' + r("Grundumsatz <i>" + bsrc + "</i>", kc(E.bmr)) +
-      r("Alltag und Training <i>" + (E.measured != null ? (E.mw < 1 ? "zu " + Math.round(E.mw * 100) + " % gemessen (" + kc(E.measured) + "), Rest Formel (" + kc(E.formula) + ")" : E.src === "prev" ? "gemessen im " + PH[E.log.ph] + " bis " + dfmt(addDays(E.log.to, -1)) + ", bis die neue Phase eigene Daten hat" : "gemessen aus Gewichtsverlauf und Essen") + (E.log && E.src === "log" ? " · Essen an " + E.log.n + " von " + E.log.days + " Tagen" : "") : "Faktor " + fmt(Math.round(P.act * 100) / 100) + ", geschätzt") + "</i>", sg(E.maint - E.bmr)) + r("Erhaltung", kc(E.maint), 1);
-    if (di.type !== "maintain") h += r(PH[di.type] + " <i>" + (di.type === "cut" ? "0,5 % Abnahme pro Woche" : "0,25 % Zunahme pro Woche") + "</i>", sg(tgt - E.maint)) + r("Ziel im Wochenschnitt", kc(tgt), 1);
-    var ro = di.ramp ? di.ramp.off : 0;
+    var src = E.measured != null ? (E.mw < 1 ? "zu " + Math.round(E.mw * 100) + " % gemessen, Rest Formel" : E.src === "prev" ? "gemessen im " + PH[E.log.ph] + " bis " + dfmt(addDays(E.log.to, -1)) : "gemessen aus Gewichtsverlauf und Essen") + (E.log && E.src === "log" ? " · Essen an " + E.log.n + " von " + E.log.days + " Tagen" : "") : "Faktor " + fmt(Math.round(P.act * 100) / 100) + ", geschätzt";
+    var ro = di.ramp ? di.ramp.off : 0, h = '<span class="ksteps">' + r("Grundumsatz <i>" + bsrc + "</i>", kc(E.bmr));
+    if (!E.n) {
+      h += r("Alltag und Training <i>" + src + "</i>", sg(E.maint - E.bmr)) + r("Erhaltung", kc(E.maint), 1);
+      if (di.type !== "maintain") h += r(PH[di.type] + " <i>" + (di.type === "cut" ? "0,5 % Abnahme pro Woche" : "0,25 % Zunahme pro Woche") + "</i>", sg(tgt - E.maint)) + r("Ziel im Wochenschnitt", kc(tgt), 1);
+      if (di.ramp) h += r("Übergang vom " + PH[di.ramp.prev] + " <i>Tag " + di.ramp.n + " von " + di.ramp.days + ", volles Ziel ab " + dfmt(di.ramp.end) + "</i>", sg(ro)) + r("Ziel heute", kc(di.kcal), 1);
+      return h + "</span>";
+    }
+    var avgT = E.d * E.n / 7, U = Math.round(use), base = Math.round(E.maint - avgT), tr = U - base; /* gerundet, damit die Zeilen genau aufgehen */
+    h += r("Alltag ohne Training <i>" + src + "</i>", sg(base - Math.round(E.bmr))) +
+      r("Training heute <i>" + (di.train ? (di.min ? "≈ " + Math.round(di.min) + " min" + (di.plan ? ", eingeplant" : "") : "eine Einheit") : "Ruhetag, kein Zuschlag") + "</i>", sg(tr)) + r("Verbrauch heute", kc(U), 1);
+    var pv = di.kcal - ro - U;
+    if (di.type !== "maintain" || Math.abs(pv) >= 1) h += r((di.type === "maintain" ? "Untergrenze" : PH[di.type]) + (di.type === "cut" ? " <i>0,5 % Abnahme pro Woche</i>" : di.type === "bulk" ? " <i>0,25 % Zunahme pro Woche</i>" : ""), sg(pv));
     if (di.ramp) h += r("Übergang vom " + PH[di.ramp.prev] + " <i>Tag " + di.ramp.n + " von " + di.ramp.days + ", volles Ziel ab " + dfmt(di.ramp.end) + "</i>", sg(ro));
-    if (E.n) h += r((di.train ? "Trainingstag" : "Ruhetag") + " heute" + (di.train && di.min ? " <i>≈ " + Math.round(di.min) + " min" + (di.plan ? ", eingeplant" : "") + "</i>" : ""), sg(di.kcal - tgt - ro));
-    if (E.n || di.ramp) h += r("Ziel heute", kc(di.kcal), 1);
-    return h + "</span>" + (E.n ? "Verbrauch heute " + kc(use) + " kcal: Erhaltung, " + (di.train ? "plus Anteil fürs Training" : "an Ruhetagen etwas weniger") + ". " : "");
+    h += r("Ziel heute", kc(di.kcal), 1) + "</span>";
+    return h + "Gemessen wird der Verbrauch über die ganze Woche: im Schnitt " + kc(E.maint) + " kcal pro Tag, mit " + E.n + (E.n === 1 ? " Einheit" : " Einheiten") + " pro Woche. Die App rechnet je Einheit mit ≈ " + kc(E.d) + " kcal (3,5 kcal pro kg, länger oder kürzer anteilig) und zieht diesen Anteil (" + kc(avgT) + " kcal pro Tag) vom Alltag ab. Er kommt nur an Trainingstagen dazu. Die Summe ist gemessen, die Aufteilung auf Alltag und Training ist eine Schätzung. Wochenziel im Schnitt: " + kc(tgt) + " kcal.<br><br>";
   }
   function bodyList() { return Object.keys(S.body).map(function (k) { return S.body[k]; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); }
   function macroForm(E) {
