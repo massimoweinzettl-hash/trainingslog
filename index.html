@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=392"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=398"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,14 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 392; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 398; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 398, tab: "home", text: "Mit dem Plus an der Kaffeetasse oder beim Koffeinverlauf trägst du Kaffee direkt ein." },
+    { v: 397, tab: "home", text: "Beim Anlegen eines Präparats kannst du weitere Angaben einzeln aufklappen." },
+    { v: 396, tab: "home", text: "Im Vorrat kannst du die Farbe deiner Tabletten, Kapseln und Softgels wählen." },
+    { v: 395, tab: "body", text: "Tippe auf einen Schlafbalken für Verlauf, Schlafindex und einstellbares Schlafziel." },
+    { v: 394, tab: "home", text: "Bei kleinen Karten öffnet die Woche unter dem Datum den Trainingstag." },
+    { v: 393, tab: "home", text: "Die untere Leiste kommt nach dem Schließen der Tastatur auch bei aktivem Eingabefeld zurück." },
     { v: 392, tab: "home", text: "Das blaue i steht oben rechts am jeweiligen Abschnitt. Bei einzelnen Werten findest du es rechts am zugehörigen Feld." },
     { v: 391, tab: "home", text: "Heute: Gleich hohe Karten mit mehr Platz für Details. Die drei Trinkmengen stehen direkt unter den Karten." },
     { v: 390, tab: "home", text: "Vorrat: Ganze Produktnamen, stabileres Ziehen und Pfeile zum Verschieben. Der erste Verbrauch heute liefert schon eine Schätzung der Resttage." },
@@ -3124,6 +3130,8 @@
       var hasPh = I.k || I.t || I.r; /* mit Phasen (Watch) nur diese zählen, sonst „schlafend“ */
       (hasPh ? ["k", "t", "r"] : ["s"]).forEach(function (f) { if (I[f]) { o[f] = sleepMin(I[f]); all = all.concat(I[f]); } });
       if (all.length) o.a = sleepMin(all); if (I.w) o.w = sleepMin(I.w); if (I.b) o.b = sleepMin(I.b);
+      var rows = slIntervals(I,hasPh);
+      if (o.a && slValid(rows,nk)) o.iv = rows;
       out.sleep[nk] = o; });
     Object.keys(vs).forEach(function (d) { var o = {}; ["p", "h"].forEach(function (k) { if (vs[d][k]) o[k] = Math.round(vs[d][k][0] / vs[d][k][1]); }); out.vital[d] = o; });
     return out;
@@ -3155,7 +3163,13 @@
       if (sch) { localApply("steps", so); DOCS.steps = so; } }
     var zd = Object.keys(p.sleep), zch = 0; /* v340: eine Nacht wird beim erneuten Holen ersetzt */
     if (zd.length) { var zo = clone(DOCS.sleep || { kind: "sleep", d: {} }); zo.kind = "sleep"; zo.d = zo.d || {};
-      zd.forEach(function (d) { if (JSON.stringify(zo.d[d]) !== JSON.stringify(p.sleep[d])) { zo.d[d] = p.sleep[d]; zch++; } });
+      zd.forEach(function (d) {
+        var old = zo.d[d], next = p.sleep[d];
+        // Never replace a detailed night with bed time alone or a less specific summary.
+        if (old && ((old.a && !next.a) || ((old.k || old.r || old.t) && !(next.k || next.r || next.t)) ||
+          (old.iv && !next.iv))) return;
+        if (JSON.stringify(old) !== JSON.stringify(next)) { zo.d[d] = next; zch++; }
+      });
       if (zch) { localApply("sleep", zo); DOCS.sleep = zo; } }
     var vdk = Object.keys(p.vital), vch = 0; /* v341: Werte eines Tags werden beim erneuten Holen ersetzt (je Größe) */
     if (vdk.length) { var vo = clone(DOCS.vital || { kind: "vital", d: {} }); vo.kind = "vital"; vo.d = vo.d || {};
@@ -3179,6 +3193,99 @@
      zu den 7 Tagen davor, 14-Tage-Linie mit Punkten und Fläche, fehlende Tage als Lücke). Rechnungen unverändert, nur Anzeige. */
   var WD2 = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
   function sgnU(v, u) { return (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v) + (u || ""); }
+  /* Optional per night: [phase, start, end] in epoch milliseconds. Keep gaps, merge duplicates. */
+  function slIntervals(I, hasPh) {
+    var rows = [];
+    (hasPh ? ["k","t","r","w"] : ["s","w"]).forEach(function (f) {
+      var last;
+      (I[f] || []).slice().sort(function (a,b) { return a[0]-b[0]; }).forEach(function (x) {
+        if (last && last[2] >= x[0]) last[2] = Math.max(last[2], x[1]);
+        else { last = [f,x[0],x[1]]; rows.push(last); }
+      });
+    });
+    return rows.sort(function (a,b) { return a[1]-b[1]; });
+  }
+  function slValid(rows, day) {
+    if (!Array.isArray(rows) || !rows.length || rows.length > 2000) return false;
+    var anchor = Date.parse(day + "T00:00:00Z");
+    return rows.every(function (r) {
+      return Array.isArray(r) && r.length === 3 && typeof r[0] === "string" && /^[ktrws]$/.test(r[0]) &&
+        Number.isSafeInteger(r[1]) && Number.isSafeInteger(r[2]) && r[2] > r[1] &&
+        r[2]-r[1] <= 24*36e5 && Math.abs(r[2]-anchor) < 48*36e5;
+    });
+  }
+  function slGoal(v) { return Number.isInteger(v) && v >= 60 && v <= 1200 ? v : 480; }
+  function slStats(day, o) {
+    var total = 0, n = 0;
+    for (var i = 1; i <= 7; i++) {
+      var prev = S.sleep[addDays(day,-i)];
+      if (prev && prev.a > 0) { total += prev.a; n++; }
+    }
+    var avg = n >= 3 ? total/n : null, goal = slGoal(DOCS.sleep && DOCS.sleep.goal);
+    var score = null;
+    if (o.a > 0 && avg != null && o.w != null) {
+      score = Math.round(60*Math.min(1,o.a/goal) + 25*o.a/(o.a+o.w) +
+        15*Math.max(0,1-Math.abs(o.a-avg)/avg));
+    }
+    return { avg: avg, goal: goal, score: score };
+  }
+  function slTimeline(rows, names) {
+    var start = Math.min.apply(null, rows.map(function (r) { return r[1]; }));
+    var end = Math.max.apply(null, rows.map(function (r) { return r[2]; }));
+    function clock(ms) { var dt = new Date(ms); return pad(dt.getHours()) + ":" + pad(dt.getMinutes()); }
+    var lines = ["w","r","k","t","s"].map(function (f) {
+      var parts = rows.filter(function (r) { return r[0] === f; });
+      if (!parts.length) return "";
+      return '<div><span>' + names[f] + '</span><div class="nightTrack">' + parts.map(function (r) {
+        return '<i style="background:var(--sl-' + (f === "s" ? "k" : f) + ');left:' + (r[1]-start)*100/(end-start) +
+          '%;width:' + (r[2]-r[1])*100/(end-start) + '%" title="' + clock(r[1]) + ' – ' + clock(r[2]) + '"></i>';
+      }).join("") + '</div></div>';
+    }).join("");
+    return '<div class="nightPlot" role="img" aria-label="Schlafverlauf von ' + clock(start) + ' bis ' + clock(end) + '">' + lines +
+      '<div><span></span><div class="nightTicks">' + [0,1,2,3].map(function (i) { return '<span>' + clock(start+(end-start)*i/3) + '</span>'; }).join("") + '</div></div></div>';
+  }
+  function openNight(day) {
+    var o = S.sleep[day]; if (!o || !DRE.test(day)) return;
+    var dialog = document.createElement("dialog"), y = window.scrollY, vital = S.vital[day] || {};
+    var names = { w:"Wach", r:"REM", k:"Kern", t:"Tief", s:"Schlaf", b:"Im Bett" };
+    dialog.id = "nightDetail"; dialog.setAttribute("aria-labelledby","nightTitle");
+    function draw() {
+      var st = slStats(day,o), ph = o.k != null || o.t != null || o.r != null;
+      var rows = slValid(o.iv,day) ? o.iv : null, delta = st.avg != null && o.a ? Math.round(o.a-st.avg) : null;
+      var html = '<header><button type="button" class="nightBack" aria-label="Zurück zur Schlafübersicht">←</button><b id="nightTitle">Nacht zum ' + dlong(day) + '</b>' + ib("nightIndex") + '</header>' +
+        itx("nightIndex","Eigener Orientierungswert, keine medizinische Bewertung. Bis zu 60 Punkte für die Schlafdauer im Verhältnis zum Ziel, 25 für den Schlafanteil an Schlaf- und Wachzeit und 15 für die Nähe zur mittleren Dauer der sieben Vortage. Mindestens drei Vergleichsnächte und eine erfasste Wachzeit sind nötig. Nickerchen zählen mit. Die Vitalwerte sind Tagesmittel. Lücken im Verlauf bleiben frei.") +
+        '<section><div class="nightTop"><div><span>Schlafindex</span><strong>' + (st.score == null ? "–" : st.score + '<small> / 100</small>') +
+        '</strong></div><div><span>' + (o.a ? "Schlafdauer" : "Im Bett") + '</span><strong>' + slHM(o.a || o.b) + '<small> h</small></strong></div></div>';
+      if (st.score == null) html += '<p class="small muted">' + (!o.a ? "Nur Bettzeit erfasst." : "Für den Index fehlt noch " + [o.w == null ? "die Wachzeit" : "", st.avg == null ? "der Vergleich mit mindestens drei Nächten" : ""].filter(Boolean).join(" und ")) + '</p>';
+      if (delta != null) html += '<p class="small">Ø der 7 Vortage <b>' + slHM(st.avg) + ' h</b> · ' + sgnU(delta," min") + '</p>';
+      html += '<label>Schlafziel<input type="time" aria-label="Schlafziel in Stunden und Minuten" value="' + pad(Math.floor(st.goal/60)) + ':' + pad(st.goal%60) + '"></label></section>';
+      html += '<section><h2>Schlafphasen</h2>' + (rows ? slTimeline(rows,names) : '<p class="small muted">Kein Zeitverlauf gespeichert. Importiere die Nacht erneut mit Zeitabschnitten.</p>');
+      var sum = (o.t||0)+(o.k||0)+(o.r||0), valid = ph && o.a && Math.abs(sum-o.a) <= 2;
+      if (ph && !valid) html += '<p class="small muted">Phasen und Schlafdauer weichen voneinander ab. Keine Prozentangaben.</p>';
+      (ph ? ["r","k","t","w","b"] : ["w","b"]).forEach(function (f) {
+        if (o[f] == null || (!o.a && f === "b")) return;
+        var pct = valid && f !== "w" && f !== "b" ? Math.round(o[f]*100/o.a) : null;
+        html += '<div class="nightRow"><span>' + names[f] + '</span>' +
+          (pct != null ? '<span class="nightMeter"><i style="background:var(--sl-' + f + ');width:' + Math.min(100,pct) + '%"></i></span><span>' + Math.min(100,pct) + ' %</span>' : '') +
+          '<b>' + slHM(o[f]) + ' h</b></div>';
+      });
+      html += '</section>';
+      if (vital.h || vital.p) html += '<section><h2>Tageswerte</h2>' +
+        (vital.h ? '<div class="nightRow">HRV<b>' + vital.h + ' ms</b></div>' : '') +
+        (vital.p ? '<div class="nightRow">Ruhepuls<b>' + vital.p + ' bpm</b></div>' : '') + '</section>';
+      dialog.innerHTML = html;
+      dialog.querySelector(".nightBack").onclick = function () { dialog.close(); };
+      dialog.querySelector("input").onchange = function (ev) {
+        ev.stopPropagation();
+        var input = ev.target, next = input.valueAsNumber/60000;
+        if (next !== slGoal(next)) { input.value = input.defaultValue; return; }
+        var doc = clone(DOCS.sleep); doc.goal = next; DOCS.sleep = doc; persist(); draw();
+      };
+    }
+    draw(); document.body.appendChild(dialog);
+    dialog.onclose = function () { dialog.remove(); window.scrollTo(0,y); };
+    dialog.showModal();
+  }
   function sleepHtml() {
     var D = S.sleep || {}, t = today(); if (!Object.keys(D).length) return "";
     var dur = function (o) { return o ? (o.a != null ? o.a : o.b) : null; };
@@ -3191,7 +3298,7 @@
     var bars = wk.map(function (x) { var o = x[1], v = dur(o), seg = "";
       if (v) { var ph = o.t != null || o.k != null || o.r != null, parts = ph ? [["t", o.t], ["k", o.k], ["r", o.r], ["w", o.w]] : [[o.a != null ? "s" : "b", v]];
         seg = parts.filter(function (q) { return q[1] > 0; }).map(function (q) { return '<i class="sl' + q[0] + '" style="height:' + (q[1] / mx * 100).toFixed(1) + '%"></i>'; }).join(""); }
-      return '<div class="slcol' + (x[0] === t ? " now" : "") + '"><span class="sldur">' + (v ? slHM(v) : "–") + '</span><span class="slbar">' + seg + '</span><span class="slwd">' + (x[0] === t ? "heute" : WD2[dateOf(x[0]).getDay()]) + "</span></div>"; }).join("");
+      return '<button type="button" ' + (v ? 'data-act="night" data-id="' + x[0] + '" aria-label="Nacht zum ' + dlong(x[0]) + ', ' + slHM(v) + ' h"' : 'disabled') + ' class="slcol' + (x[0] === t ? " now" : "") + '"><span class="sldur">' + (v ? slHM(v) : "–") + '</span><span class="slbar">' + seg + '</span><span class="slwd">' + (x[0] === t ? "heute" : WD2[dateOf(x[0]).getDay()]) + "</span></button>"; }).join("");
     var ref = '<span class="slref" style="bottom:' + (420 / mx * 100).toFixed(1) + '%"><b>7 h</b></span>';
     var dd = a != null && b != null ? Math.round(a - b) : null, PN = { t: "Tief", k: "Kern", r: "REM", w: "wach" };
     var leg = ["t", "k", "r", "w"].map(function (f) { return [f, avg(0, 6, f)]; }).filter(function (q) { return q[1] != null; });
@@ -3199,8 +3306,8 @@
       (dur(last) ? '<p class="vtbig">' + slHM(dur(last)) + ' <span class="du">h</span></p><p class="small muted">' + (ld === t ? "letzte Nacht" : "Nacht zum " + dfmt(ld)) + "</p>" : '<p class="vtbig">–</p><p class="small muted">letzte Nacht keine Daten</p>') +
       (a != null ? '<p class="small slavg">Ø 7 Nächte <b>' + slHM(a) + " h</b>" + (dd != null ? ' <span class="muted">' + "(" + sgnU(dd, " min") + " ggü. 7 Nächten davor)</span>" : "") + "</p>" : "") +
       (leg.length ? '<p class="small muted slleg">' + leg.map(function (q) { return '<span><i class="sl' + q[0] + '"></i>' + PN[q[0]] + " " + slHM(q[1]) + "</span>"; }).join("") + "</p>" : "") +
-      '</div><div class="slchart" role="img" aria-label="Schlaf der letzten 7 Nächte"><div class="slplot"><span class="slgrid"><b class="slz">0</b>' + ref + "</span>" + bars + "</div></div>" +
-      itx("sleep", "Groß steht die letzte Nacht, darunter der Schnitt der letzten 7 Nächte (dahinter der Unterschied zu den 7 Nächten davor) und die Phasen im Schnitt. Balken = Schlaf der letzten 7 Nächte aus Apple Health, gezählt für den Tag des Aufwachens, die Zahl darüber ist die Schlafdauer. Mit Apple Watch unten Tiefschlaf, darüber Kern- und REM-Schlaf, ganz oben hell die Wachphasen im Bett (zählen nicht als Schlaf). Die Linie markiert 7 Stunden – 7 bis 9 Stunden empfehlen Fachgesellschaften Erwachsenen. Die Phasen schätzt die Uhr aus Bewegung und Puls; sie sind ein Anhaltspunkt, keine Messung wie im Schlaflabor. Nachmittagsschlaf zählt zum selben Tag.") + "</div>";
+      '</div><div class="slchart" role="group" aria-label="Schlaf der letzten 7 Nächte"><div class="slplot"><span class="slgrid"><b class="slz">0</b>' + ref + "</span>" + bars + "</div></div>" +
+      itx("sleep", "Tippe auf einen Balken für Schlafindex, Ziel und Zeitverlauf. Groß steht die letzte Nacht, darunter der Schnitt der letzten 7 Nächte (dahinter der Unterschied zu den 7 Nächten davor) und die Phasen im Schnitt. Balken = Schlaf der letzten 7 Nächte aus Apple Health, gezählt für den Tag des Aufwachens, die Zahl darüber ist die Schlafdauer. Mit Apple Watch unten Tiefschlaf, darüber Kern- und REM-Schlaf, ganz oben hell die Wachphasen im Bett (zählen nicht als Schlaf). Die Linie markiert 7 Stunden – 7 bis 9 Stunden empfehlen Fachgesellschaften Erwachsenen. Die Phasen schätzt die Uhr aus Bewegung und Puls; sie sind ein Anhaltspunkt, keine Messung wie im Schlaflabor. Nachmittagsschlaf zählt zum selben Tag.") + "</div>";
   }
   function vitalHtml() {
     var D = S.vital || {}, t = today(); if (!Object.keys(D).length) return "";
@@ -3300,7 +3407,7 @@
     var el = $("tab-rec"); if (!el || !S.ready) return;
     var t = today(), r = recDay(t), L = [["erholt", "Gute Voraussetzungen, auch für ein hartes Training."], ["normal", "Normal trainieren und auf dein Gefühl achten."], ["eher schonen", "Heute lieber locker trainieren oder Pause machen."]];
     var has = Object.keys(S.vital || {}).length || Object.keys(S.sleep || {}).length, top;
-    if (r.lv == null) top = '<p class="small muted">' + (has ? "Für heute fehlen noch HRV oder Ruhepuls" + (recBase("h", t) || recBase("p", t) ? "" : " – oder es sind noch weniger als 7 Tage zum Vergleichen da") + ". Hol sie dir aus Apple Health:" : "Hier steht jeden Morgen deine Tagesform aus HRV, Ruhepuls und Schlaf. Dafür übernimmst du die Werte per Kurzbefehl aus Apple Health:") + "</p>" + healthRow(false);
+    if (r.lv == null) top = '<p class="small muted">' + (has ? "Für heute fehlen noch HRV oder Ruhepuls" + (recBase("h", t) || recBase("p", t) ? "" : " – oder es sind noch weniger als 7 Tage zum Vergleichen da") + ". Hol sie dir aus Apple Health:" : "Hier steht jeden Morgen deine Tagesform aus HRV, Ruhepuls und Schlaf. Dafür übernimmst du die Werte per Kurzbefehl aus Apple Health:") + "</p>" + '<div class="hbox">' + healthRow(false) + "</div>";
     else top = '<div class="recamp recl' + r.lv + '"><span class="recdots" aria-hidden="true"><i></i><i></i><i></i></span><div><p class="recword">' + L[r.lv][0] + '</p><p class="small">' + L[r.lv][1] + "</p></div></div>";
     var why = r.sig.length ? '<ul class="recwhy small">' + r.sig.map(function (x) { return '<li><i class="recv' + x.v + '"></i>' + x.t + "</li>"; }).join("") + "</ul>" : "";
     el.innerHTML = '<div class="block" id="rday"><div class="cafh"><p class="eyebrow">Tagesform heute</p>' + ib("recamp") + "</div>" +
@@ -4098,7 +4205,9 @@
           if (typeof x.cat === "string" && FCATS.indexOf(x.cat) >= 0) ci.cat = x.cat;
           if (typeof x.code === "string" && /^\d{8,14}$/.test(x.code)) ci.code = x.code;
           if (isN(x.caf) && x.caf >= 0 && x.caf < 5000) ci.caf = x.caf;
-          if (typeof x.form === "string" && SFORMS.some(function (f) { return f[0] === x.form; })) ci.form = x.form; if (/^(dose|beutel|flasche|karton|riegelbox|riegel)$/.test(x.cont || "")) ci.cont = x.cont; if (typeof x.vic === "string" && VS_AR[x.vic]) ci.vic = x.vic; /* v277 */ if (x.vsz === "s" || x.vsz === "l") ci.vsz = x.vsz; /* v282 */ if (DRE.test(x.gone || "")) ci.gone = x.gone; if (isN(x.pack) && x.pack > 0) ci.pack = x.pack; if (x.stock && DRE.test(x.stock.d) && isN(x.stock.c) && x.stock.c >= 0) { ci.stock = { d: x.stock.d, c: x.stock.c }; if (isN(x.stock.full) && x.stock.full >= 0) ci.stock.full = Math.round(x.stock.full); } /* v165 */
+          if (typeof x.form === "string" && SFORMS.some(function (f) { return f[0] === x.form; })) ci.form = x.form;
+          if (pillHex(x.pill)) ci.pill = x.pill;
+          if (/^(dose|beutel|flasche|karton|riegelbox|riegel)$/.test(x.cont || "")) ci.cont = x.cont; if (typeof x.vic === "string" && VS_AR[x.vic]) ci.vic = x.vic; /* v277 */ if (x.vsz === "s" || x.vsz === "l") ci.vsz = x.vsz; /* v282 */ if (DRE.test(x.gone || "")) ci.gone = x.gone; if (isN(x.pack) && x.pack > 0) ci.pack = x.pack; if (x.stock && DRE.test(x.stock.d) && isN(x.stock.c) && x.stock.c >= 0) { ci.stock = { d: x.stock.d, c: x.stock.c }; if (isN(x.stock.full) && x.stock.full >= 0) ci.stock.full = Math.round(x.stock.full); } /* v165 */
           if (x.vor && DRE.test(x.vor.d) && isN(x.vor.c) && x.vor.c >= 0) { ci.vor = { d: x.vor.d, c: x.vor.c, full: isN(x.vor.full) && x.vor.full >= 0 ? Math.round(x.vor.full) : 0, x: Array.isArray(x.vor.x) ? cap(keep(x.vor.x, function (k) { return IRE.test(k); }), 600, "Vorrats-Merker") : [] }; } /* v219 */
           if (Array.isArray(x.n) && x.n.length >= 21 && x.n.length <= NUTK.length && x.n.every(function (v) { return v === null || isN(v); })) ci.n = x.n; return ci;
         });
@@ -4134,8 +4243,13 @@
       if (k === "sleep") { /* v340: Schlaf je Nacht (Minuten) */
         var zd = {}, rz = d.d && typeof d.d === "object" ? d.d : {};
         cap(Object.keys(rz).sort().reverse(), 40000, "Nächte").forEach(function (ks) { var x = rz[ks]; if (!DRE.test(ks) || !x || typeof x !== "object") return; var o = {};
-          SLK.forEach(function (f) { if (isN(x[f]) && x[f] >= 0 && x[f] <= 1440) o[f] = Math.round(x[f]); }); if (Object.keys(o).length) zd[ks] = o; });
-        return { kind: "sleep", d: zd };
+          SLK.forEach(function (f) { if (isN(x[f]) && x[f] >= 0 && x[f] <= 1440) o[f] = Math.round(x[f]); }); if (Object.keys(o).length) {
+            if (o.a && slValid(x.iv,ks)) o.iv = x.iv.map(function (r) { return r.slice(); });
+            zd[ks] = o;
+          } });
+        var result = { kind: "sleep", d: zd };
+        if (d.goal === slGoal(d.goal)) result.goal = d.goal;
+        return result;
       }
       if (k === "vital") { /* v341: Ruhepuls (p, /min) und HRV (h, ms) je Tag */
         var vd = {}, rv = d.d && typeof d.d === "object" ? d.d : {};
@@ -4389,12 +4503,12 @@
      Bei jeder Version, die die Bedienung ändert, hier mitpflegen. Kurz halten, Details stehen hinter den blauen i. */
   var HELP = [
     ["Erste Schritte", "@@FIRST@@"],
-    ["Aufbau der App", "<p>Unten schwebt die Leiste mit fünf Reitern (sie verschwindet, solange die Tastatur offen ist), oben stehen die Bereiche des Reiters als Text. Das blaue i rechts oben am Abschnitt oder neben einem Wert öffnet die Erklärung. Gelbe Punkte kennzeichnen neue Bereiche. Beim Öffnen verschwindet der Punkt und die Änderung wird kurz umrahmt. Bei mehreren Seiten markiert der hervorgehobene Punkt über der Leiste deine Position. Wische nach links für die nächste Seite, nach rechts für die vorherige. Am Ende wechselst du so in den nächsten Reiter, am Anfang zurück in den vorherigen.</p><ul><li><b>Heute:</b> Übersicht mit Kalorien, Erholung, Gewicht, Schritten, Schlaf, Koffein und Trinken. Eine Karte antippen führt an die passende Stelle; die drei Trinkmengen unter den Karten tragen sofort ein (Mengen änderst du über das Zahnrad unter „Nutzung“ → „Schnellwahl unter Heute“). <b>Karten anordnen:</b> eine Karte lange drücken oder unten „Karten anordnen“ tippen. Dann verschiebst du Karten am Griff ⠿ oder mit ‹ ›, wählst klein (⅓) oder mittel (½) und blendest sie mit ✕ aus („+ Name“ holt sie zurück). „Standard wiederherstellen“ setzt alles zurück, „Fertig“ beendet das Anordnen. Die Anordnung wird mit deinen Daten gesichert. Die Karten öffnen den passenden Abschnitt. Kalorien, Koffein und Trinken zeigen dabei den heutigen Tag. Ruhepuls und HRV stehen direkt unter der Ampel.</li><li><b>Ernährung:</b> Tagebuch (Tag oben mit ‹ › wählen, alles darunter gilt für diesen Tag), Meal Prep, Vorrat und Lebensmittel.</li><li><b>Training:</b> Kalender, Einheit und bei Krafttraining Plan.</li><li><b>Körper:</b> Körperdaten (Gewicht eintragen, Phase, Angaben), Erholung und Aktivität (Schritte).</li><li><b>Analyse:</b> Kraft, Körper (Gewichtsdiagramm, Messungen, Phasen), Energie und Ausdauer.</li></ul><p>Steht in dieser Hilfe „Körper → Angaben“ oder „Fortschritt“, findest du das unter Körper bzw. Analyse.</p>"],
-    ["Ernährung", "<p>Hier trägst du ein, was du isst, und siehst, was heute noch offen ist.</p><ul><li><b>Bereiche oben:</b> Heute (Eintragen, Ziel, Rückblick), Meal Prep, Vorrat und Lebensmittel.</li><li><b>Vorrat:</b> Halte ein Produkt kurz gedrückt und ziehe es auf den Zielplatz oder tippe es an und nutze ‹ und ›. Supplemente und Lebensmittel bleiben getrennt, der Quark bleibt unten. Ohne Verbrauch steht „offen“. Beim ersten Eintrag zählt die heutige Menge als Schätzung, danach der Verbrauch der letzten 14 abgeschlossenen Tage mit Einträgen. Beim Öffnen der App ist immer „Heute“ gewählt; wechselst du den Reiter, bleibt der Bereich, in dem du warst.</li><li><b>Die große Zahl</b> sind die Kalorien, die heute noch offen sind. Der Balken darunter zeigt Eiweiß, Fett und Kohlenhydrate. Der blasse orange Abschnitt sind die Kalorien, die dein noch fehlendes Eiweiß brauchen wird. Darunter stehen Defizit bzw. Überschuss nach dem, was du heute bis jetzt gegessen hast, dein geplantes Defizit („Ziel“) und dein geschätzter Verbrauch; das i daneben zeigt Schritt für Schritt, wie dein Ziel von heute zustande kommt.</li><li><b>Mahlzeiten:</b> Die Einträge stehen unter Frühstück, Mittagessen, Abendessen und Snacks, automatisch nach Uhrzeit. Jede Mahlzeit ist eine eigene Karte mit Anzahl der Einträge und ihren kcal; den Kopf antippen klappt sie ein oder aus, unten bleibt die Tagessumme mit allen Makros. Passt die Mahlzeit nicht: Eintrag gedrückt halten und auf eine andere Mahlzeit ziehen – oder Eintrag antippen und bei „Mahlzeit“ wählen.</li><li><b>Essen eintragen:</b> ins Suchfeld tippen, Lebensmittel oder Mahlzeit antippen, Menge angeben, „Eintragen“. Ohne Suchbegriff siehst du Meal Prep, Favoriten, eigene Lebensmittel und die ganze Bibliothek zum Durchscrollen. Über die Suche findest du zusätzlich rund 6.800 Lebensmittel und Gerichte aus dem Bundeslebensmittelschlüssel (BLS 4.0, Max Rubner-Institut, CC BY 4.0) – auch offline, mit Vitaminen und Mineralstoffen; sie stehen hinter den eigenen und eingebauten Treffern. Unter „Lebensmittel“ hat jede Gruppe oben Untergruppen (z. B. Gemüse, Obst, Pilze) mit allen Lebensmitteln. Wischst du in der Trefferliste, geht die Tastatur weg; zum Weitertippen wieder ins Suchfeld tippen.</li><li><b>Barcode:</b> Das Barcode-Symbol neben dem Suchfeld öffnet die Kamera. Bekannte Produkte werden ohne Internet erkannt. Unbekannte fragt die App mit Internet einmal bei Open Food Facts ab und speichert sie, danach gehen auch sie offline. Bleibt das Kamerabild schwarz, startet die App die Kamera von selbst neu; hilft das nicht, tippe „Kamera neu starten“.</li><li><b>Ohne Waage:</b> Die Suche versteht auch Umlaute ohne Punkte, Mehrzahl und andere Namen (Möhre, Semmel …); findet sie nichts, sucht „Online suchen …“ bei Open Food Facts, der gewählte Treffer bleibt offline gespeichert. Bei Meal Prep und „Gericht berechnen“ lassen sich Zutaten auch scannen. „Schätzen“ trägt eine kleine, mittlere oder große Mahlzeit als Schätzung ein. „Gericht berechnen“: alle Zutaten eines selbst gekochten Gerichts eintragen (wiegen oder scannen), wählen, wie viele Portionen es ergibt, und 1 Portion eintragen – der Rest steht unter „Reste“ und ist mit einem Tippen eingetragen. Ein eingetragenes Gericht antippen zeigt die Zutaten; „Zutaten ändern“ bzw. ✎ bei den Resten passt Zutaten, Mengen und Portionen nachträglich an, schon eingetragene Portionen rechnen sich mit.</li><li><b>Liste:</b> Unter jedem Eintrag stehen Eiweiß (orange), Fett (gelb), Kohlenhydrate (mint) und die kcal, ganz unten die Summe. „–“ heißt, der Wert fehlt beim Lebensmittel und zählt nicht zur Summe. Fehlt er nur bei einem Teil der Einträge, steht in der Summe „≥“ vor der Zahl: Es ist mindestens so viel. Die Uhrzeit links lässt sich antippen und ändern, wichtig vor allem bei Koffein.</li><li><b>Einträge ändern oder löschen:</b> Einen Eintrag antippen, dann Menge (bzw. Portionen) ändern – die Werte rechnen sich neu. Bei Gerichten stehen dort auch die Zutaten. Das ✕ rechts am Eintrag löscht ihn.</li><li><b>Wasser:</b> Mit „+ 250 ml“ trägst du ein Glas ein, „−“ nimmt das letzte zurück. Darunter stehen die letzten 14 Tage als Balken mit Wochenschnitt und die Gläser und Getränke von heute; die Uhrzeit änderst du durch Antippen. Das Ziel richtet sich nach der EFSA (Frauen etwa 1,5 l, Männer 2 l getrunken, an Trainingstagen 0,5 l mehr), Glasgröße und Ziel stellst du über das Zahnrad oben unter „Nutzung“ ein. Hast du länger nichts getrunken, steht beim Öffnen ein Hinweis da. Getränke aus der Essensliste (alles in ml, auch gescannt) zählen automatisch mit.</li><li><b>Täglich:</b> Supplements, die du jeden Tag nimmst, legst du einmal unter Ernährung → Vorrat mit „+ Präparat“ an (je Kapsel, Anzahl mit dem Auswahlrad, Beginn über das Datum hinter „seit“). Sie zählen automatisch bei den Vitaminen mit, ohne Kalorien. Unter „Heute“ in der Zeile „Täglich“ tippst du eines an, wenn du es heute ausgelassen hast.</li><li><b>Koffein:</b> Oben steht immer eine Box: Summe, wie viel gerade im Körper ist, nach dem ersten Koffein der Verlauf als Kurve, was zu deiner Schlafenszeit noch übrig ist (orange ab 30 mg) und bis wann ein Kaffee noch geht. Gerechnet wird mit etwa 45 Minuten Aufnahme und 5 Stunden Halbwertszeit; bei dir kann das abweichen. Die Schlafenszeit stellst du über das Zahnrad oben unter „Nutzung“ ein.</li><li><b>Vitamine &amp; Mineralstoffe</b> (zum Aufklappen): heute oder im 7-Tage-Schnitt, gemessen an den Empfehlungen der DGE. Grün heißt im Rahmen, auch unter dem Ziel, Gelb bis Rot nähert sich der sicheren Obergrenze oder liegt darüber. Der kräftige Teil eines Balkens kommt aus deinem Essen, der blasse aus Präparaten. Tippe auf einen Nährstoff, dann siehst du darunter, aus welchen Einträgen und Präparaten er kommt. „Erfasst: x %“ sagt, für wie viel deiner Kalorien Werte vorliegen.</li><li><b>Essen im Rückblick</b> (unter „Heute“ ganz unten): Kalorien pro Tag gegen dein Ziel, dazu der Gewichtstrend. Tage ohne Eintrag sind grau. Tippe auf einen Tag oder blättere mit ‹ ›, um zu sehen, was du gegessen hast.</li><li><b>Nachtragen:</b> Unter „Heute“ ganz unten bei „Essen im Rückblick“ einen vergangenen Tag wählen. Dort kannst du Einträge genauso ändern, die Uhrzeit anpassen und mit ✕ löschen. „+ Eintragen für diesen Tag“ öffnet das Eintragen direkt darunter (Suche, Scan, Schätzen, Gericht, Reste), bis du „Fertig“ tippst.</li><li><b>Lebensmittel:</b> Über 550 Lebensmittel und viele Markenprodukte sind eingebaut. Mit ☆ markierst du Favoriten, sie stehen beim Eintragen oben und in der Liste zugeklappt unter „★ Favoriten“. Eigene und gescannte Produkte stehen in ihrer Gruppe ganz oben; die Gruppe änderst du beim Produkt. Lebensmittel antippen, um Werte von der Verpackung zu übernehmen; das wird dein eigener Eintrag.</li><li><b>Meal Prep:</b> Mahlzeiten stellst du aus Lebensmitteln zusammen. Die Gerichte stehen eingeklappt als Zeile; antippen zum Bearbeiten, ▴ klappt wieder zu. Für Meal Prep bei „Ergibt“ die Portionen eintragen, dann wird je eine Portion gezählt. Ein eingetragenes Meal Prep antippen zeigt seine Zutaten von damals – spätere Änderungen am Meal Prep ändern vergangene Tage nicht.</li><li><b>Vorratsregal (Ernährung → Vorrat):</b> Zuerst stehen deine Supplemente, danach Lebensmittel-Vorräte wie Whey. Die Zahl am Behälter zeigt, wie viele Tage es noch reicht (rot ab 7 Tagen). Behälter antippen: darunter alle Angaben – bei Supplementen Inhalt, Einnahme, Pausieren und Vorrat, bei Lebensmitteln Packungen und Behälter. Neues mit „+ Lebensmittel suchen“ (oder daneben den Barcode scannen) bzw. „+ Präparat“. Die App zieht ab, was du einnimmst bzw. einträgst (auch in Meal Prep und Gerichten), und rechnet bei Lebensmitteln aus deinem Schnitt der letzten 14 Tage, bis wann es reicht.</li><li><b>Vorratsregal ordnen:</b> Reihenfolge ändern: Behälter kurz gedrückt halten und ziehen (Supplemente bleiben vor den Lebensmitteln). Größe: Behälter antippen, dann unter „Größe im Schrank“ klein, mittel oder groß. Unter „Behälter“ wählst du ein anderes Bild.</li><li><b>Bald leer – Einkaufszettel und rote Zahl:</b> Der Einkaufszettel an der rechten Schranktür zeigt, was bald leer ist. Die rote Zahl am Bereich „Vorrat“ oben zählt dasselbe: alles, was höchstens noch 7 Tage reicht oder leer ist. Zusätzlich steht ein Hinweis unter „Heute“ und in der Glocke oben.</li></ul>"],
+    ["Aufbau der App", "<p>Unten schwebt die Leiste mit fünf Reitern (sie verschwindet, solange die Tastatur offen ist), oben stehen die Bereiche des Reiters als Text. Sind alle sichtbaren Heute-Karten klein und ist Training aktiv, erscheint unter dem Datum die Woche. Ein gefüllter Punkt steht für erfasstes Training, ein Ring für geplantes. Tippe auf einen Tag, um ihn im Trainingskalender zu öffnen. Das blaue i rechts oben am Abschnitt oder neben einem Wert öffnet die Erklärung. Gelbe Punkte kennzeichnen neue Bereiche. Beim Öffnen verschwindet der Punkt und die Änderung wird kurz umrahmt. Bei mehreren Seiten markiert der hervorgehobene Punkt über der Leiste deine Position. Wische nach links für die nächste Seite, nach rechts für die vorherige. Am Ende wechselst du so in den nächsten Reiter, am Anfang zurück in den vorherigen.</p><ul><li><b>Heute:</b> Übersicht mit Kalorien, Erholung, Gewicht, Schritten, Schlaf, Koffein und Trinken. Eine Karte antippen führt an die passende Stelle; die drei Trinkmengen unter den Karten tragen sofort ein (Mengen änderst du über das Zahnrad unter „Nutzung“ → „Schnellwahl unter Heute“). <b>Karten anordnen:</b> eine Karte lange drücken oder unten „Karten anordnen“ tippen. Dann verschiebst du Karten am Griff ⠿ oder mit ‹ ›, wählst klein (⅓) oder mittel (½) und blendest sie mit ✕ aus („+ Name“ holt sie zurück). „Standard wiederherstellen“ setzt alles zurück, „Fertig“ beendet das Anordnen. Die Anordnung wird mit deinen Daten gesichert. Die Karten öffnen den passenden Abschnitt. Kalorien, Koffein und Trinken zeigen dabei den heutigen Tag. Ruhepuls und HRV stehen direkt unter der Ampel.</li><li><b>Ernährung:</b> Tagebuch (Tag oben mit ‹ › wählen, alles darunter gilt für diesen Tag), Meal Prep, Vorrat und Lebensmittel.</li><li><b>Training:</b> Kalender, Einheit und bei Krafttraining Plan.</li><li><b>Körper:</b> Körperdaten (Gewicht eintragen, Phase, Angaben), Erholung und Aktivität (Schritte).</li><li><b>Analyse:</b> Kraft, Körper (Gewichtsdiagramm, Messungen, Phasen), Energie und Ausdauer.</li></ul><p>Steht in dieser Hilfe „Körper → Angaben“ oder „Fortschritt“, findest du das unter Körper bzw. Analyse.</p>"],
+        ["Ernährung", "<p>Tippe auf die Tasse mit Plus in der Koffein-Karte oder auf „+ Kaffee“ beim Koffeinverlauf. Wähle Getränk, Menge und Uhrzeit für heute. „Eintragen“ legt einen Eintrag im Tagebuch an. Koffein ist ein Schätzwert.</p><p>Beim Anlegen eines Präparats stehen Name, Portion, Form und Farbe oben. Einnahme, Vorrat, Inhaltsstoffe und weitere Angaben lassen sich einzeln aufklappen. Im Vorrat unter Form die Farbe von Tabletten, Kapseln oder Softgels auswählen. Das zweifarbige Feld stellt die ursprüngliche Darstellung wieder her.</p><p>Hier trägst du ein, was du isst, und siehst, was heute noch offen ist.</p><ul><li><b>Bereiche oben:</b> Heute (Eintragen, Ziel, Rückblick), Meal Prep, Vorrat und Lebensmittel.</li><li><b>Vorrat:</b> Halte ein Produkt kurz gedrückt und ziehe es auf den Zielplatz oder tippe es an und nutze ‹ und ›. Supplemente und Lebensmittel bleiben getrennt, der Quark bleibt unten. Ohne Verbrauch steht „offen“. Beim ersten Eintrag zählt die heutige Menge als Schätzung, danach der Verbrauch der letzten 14 abgeschlossenen Tage mit Einträgen. Beim Öffnen der App ist immer „Heute“ gewählt; wechselst du den Reiter, bleibt der Bereich, in dem du warst.</li><li><b>Die große Zahl</b> sind die Kalorien, die heute noch offen sind. Der Balken darunter zeigt Eiweiß, Fett und Kohlenhydrate. Der blasse orange Abschnitt sind die Kalorien, die dein noch fehlendes Eiweiß brauchen wird. Darunter stehen Defizit bzw. Überschuss nach dem, was du heute bis jetzt gegessen hast, dein geplantes Defizit („Ziel“) und dein geschätzter Verbrauch; das i daneben zeigt Schritt für Schritt, wie dein Ziel von heute zustande kommt.</li><li><b>Mahlzeiten:</b> Die Einträge stehen unter Frühstück, Mittagessen, Abendessen und Snacks, automatisch nach Uhrzeit. Jede Mahlzeit ist eine eigene Karte mit Anzahl der Einträge und ihren kcal; den Kopf antippen klappt sie ein oder aus, unten bleibt die Tagessumme mit allen Makros. Passt die Mahlzeit nicht: Eintrag gedrückt halten und auf eine andere Mahlzeit ziehen – oder Eintrag antippen und bei „Mahlzeit“ wählen.</li><li><b>Essen eintragen:</b> ins Suchfeld tippen, Lebensmittel oder Mahlzeit antippen, Menge angeben, „Eintragen“. Ohne Suchbegriff siehst du Meal Prep, Favoriten, eigene Lebensmittel und die ganze Bibliothek zum Durchscrollen. Über die Suche findest du zusätzlich rund 6.800 Lebensmittel und Gerichte aus dem Bundeslebensmittelschlüssel (BLS 4.0, Max Rubner-Institut, CC BY 4.0) – auch offline, mit Vitaminen und Mineralstoffen; sie stehen hinter den eigenen und eingebauten Treffern. Unter „Lebensmittel“ hat jede Gruppe oben Untergruppen (z. B. Gemüse, Obst, Pilze) mit allen Lebensmitteln. Wischst du in der Trefferliste, geht die Tastatur weg; zum Weitertippen wieder ins Suchfeld tippen.</li><li><b>Barcode:</b> Das Barcode-Symbol neben dem Suchfeld öffnet die Kamera. Bekannte Produkte werden ohne Internet erkannt. Unbekannte fragt die App mit Internet einmal bei Open Food Facts ab und speichert sie, danach gehen auch sie offline. Bleibt das Kamerabild schwarz, startet die App die Kamera von selbst neu; hilft das nicht, tippe „Kamera neu starten“.</li><li><b>Ohne Waage:</b> Die Suche versteht auch Umlaute ohne Punkte, Mehrzahl und andere Namen (Möhre, Semmel …); findet sie nichts, sucht „Online suchen …“ bei Open Food Facts, der gewählte Treffer bleibt offline gespeichert. Bei Meal Prep und „Gericht berechnen“ lassen sich Zutaten auch scannen. „Schätzen“ trägt eine kleine, mittlere oder große Mahlzeit als Schätzung ein. „Gericht berechnen“: alle Zutaten eines selbst gekochten Gerichts eintragen (wiegen oder scannen), wählen, wie viele Portionen es ergibt, und 1 Portion eintragen – der Rest steht unter „Reste“ und ist mit einem Tippen eingetragen. Ein eingetragenes Gericht antippen zeigt die Zutaten; „Zutaten ändern“ bzw. ✎ bei den Resten passt Zutaten, Mengen und Portionen nachträglich an, schon eingetragene Portionen rechnen sich mit.</li><li><b>Liste:</b> Unter jedem Eintrag stehen Eiweiß (orange), Fett (gelb), Kohlenhydrate (mint) und die kcal, ganz unten die Summe. „–“ heißt, der Wert fehlt beim Lebensmittel und zählt nicht zur Summe. Fehlt er nur bei einem Teil der Einträge, steht in der Summe „≥“ vor der Zahl: Es ist mindestens so viel. Die Uhrzeit links lässt sich antippen und ändern, wichtig vor allem bei Koffein.</li><li><b>Einträge ändern oder löschen:</b> Einen Eintrag antippen, dann Menge (bzw. Portionen) ändern – die Werte rechnen sich neu. Bei Gerichten stehen dort auch die Zutaten. Das ✕ rechts am Eintrag löscht ihn.</li><li><b>Wasser:</b> Mit „+ 250 ml“ trägst du ein Glas ein, „−“ nimmt das letzte zurück. Darunter stehen die letzten 14 Tage als Balken mit Wochenschnitt und die Gläser und Getränke von heute; die Uhrzeit änderst du durch Antippen. Das Ziel richtet sich nach der EFSA (Frauen etwa 1,5 l, Männer 2 l getrunken, an Trainingstagen 0,5 l mehr), Glasgröße und Ziel stellst du über das Zahnrad oben unter „Nutzung“ ein. Hast du länger nichts getrunken, steht beim Öffnen ein Hinweis da. Getränke aus der Essensliste (alles in ml, auch gescannt) zählen automatisch mit.</li><li><b>Täglich:</b> Supplements, die du jeden Tag nimmst, legst du einmal unter Ernährung → Vorrat mit „+ Präparat“ an (je Kapsel, Anzahl mit dem Auswahlrad, Beginn über das Datum hinter „seit“). Sie zählen automatisch bei den Vitaminen mit, ohne Kalorien. Unter „Heute“ in der Zeile „Täglich“ tippst du eines an, wenn du es heute ausgelassen hast.</li><li><b>Koffein:</b> Oben steht immer eine Box: Summe, wie viel gerade im Körper ist, nach dem ersten Koffein der Verlauf als Kurve, was zu deiner Schlafenszeit noch übrig ist (orange ab 30 mg) und bis wann ein Kaffee noch geht. Gerechnet wird mit etwa 45 Minuten Aufnahme und 5 Stunden Halbwertszeit; bei dir kann das abweichen. Die Schlafenszeit stellst du über das Zahnrad oben unter „Nutzung“ ein.</li><li><b>Vitamine &amp; Mineralstoffe</b> (zum Aufklappen): heute oder im 7-Tage-Schnitt, gemessen an den Empfehlungen der DGE. Grün heißt im Rahmen, auch unter dem Ziel, Gelb bis Rot nähert sich der sicheren Obergrenze oder liegt darüber. Der kräftige Teil eines Balkens kommt aus deinem Essen, der blasse aus Präparaten. Tippe auf einen Nährstoff, dann siehst du darunter, aus welchen Einträgen und Präparaten er kommt. „Erfasst: x %“ sagt, für wie viel deiner Kalorien Werte vorliegen.</li><li><b>Essen im Rückblick</b> (unter „Heute“ ganz unten): Kalorien pro Tag gegen dein Ziel, dazu der Gewichtstrend. Tage ohne Eintrag sind grau. Tippe auf einen Tag oder blättere mit ‹ ›, um zu sehen, was du gegessen hast.</li><li><b>Nachtragen:</b> Unter „Heute“ ganz unten bei „Essen im Rückblick“ einen vergangenen Tag wählen. Dort kannst du Einträge genauso ändern, die Uhrzeit anpassen und mit ✕ löschen. „+ Eintragen für diesen Tag“ öffnet das Eintragen direkt darunter (Suche, Scan, Schätzen, Gericht, Reste), bis du „Fertig“ tippst.</li><li><b>Lebensmittel:</b> Über 550 Lebensmittel und viele Markenprodukte sind eingebaut. Mit ☆ markierst du Favoriten, sie stehen beim Eintragen oben und in der Liste zugeklappt unter „★ Favoriten“. Eigene und gescannte Produkte stehen in ihrer Gruppe ganz oben; die Gruppe änderst du beim Produkt. Lebensmittel antippen, um Werte von der Verpackung zu übernehmen; das wird dein eigener Eintrag.</li><li><b>Meal Prep:</b> Mahlzeiten stellst du aus Lebensmitteln zusammen. Die Gerichte stehen eingeklappt als Zeile; antippen zum Bearbeiten, ▴ klappt wieder zu. Für Meal Prep bei „Ergibt“ die Portionen eintragen, dann wird je eine Portion gezählt. Ein eingetragenes Meal Prep antippen zeigt seine Zutaten von damals – spätere Änderungen am Meal Prep ändern vergangene Tage nicht.</li><li><b>Vorratsregal (Ernährung → Vorrat):</b> Zuerst stehen deine Supplemente, danach Lebensmittel-Vorräte wie Whey. Die Zahl am Behälter zeigt, wie viele Tage es noch reicht (rot ab 7 Tagen). Behälter antippen: darunter alle Angaben – bei Supplementen Inhalt, Einnahme, Pausieren und Vorrat, bei Lebensmitteln Packungen und Behälter. Neues mit „+ Lebensmittel suchen“ (oder daneben den Barcode scannen) bzw. „+ Präparat“. Die App zieht ab, was du einnimmst bzw. einträgst (auch in Meal Prep und Gerichten), und rechnet bei Lebensmitteln aus deinem Schnitt der letzten 14 Tage, bis wann es reicht.</li><li><b>Vorratsregal ordnen:</b> Reihenfolge ändern: Behälter kurz gedrückt halten und ziehen (Supplemente bleiben vor den Lebensmitteln). Größe: Behälter antippen, dann unter „Größe im Schrank“ klein, mittel oder groß. Unter „Behälter“ wählst du ein anderes Bild.</li><li><b>Bald leer – Einkaufszettel und rote Zahl:</b> Der Einkaufszettel an der rechten Schranktür zeigt, was bald leer ist. Die rote Zahl am Bereich „Vorrat“ oben zählt dasselbe: alles, was höchstens noch 7 Tage reicht oder leer ist. Zusätzlich steht ein Hinweis unter „Heute“ und in der Glocke oben.</li></ul>"],
     ["Training", "<p><b>Ausdauer</b> (Laufen, Rad, Schwimmen …) trägst du unter „Einheit“ ein: Sportart, Dauer, optional Strecke. Den Tag wählst du im Kalender, auch rückwirkend. Diese Tage zählen für die Kalorien als Trainingstage. Ob du Kraft, Ausdauer oder beides machst, stellst du über das Zahnrad oben unter „Nutzung“ → „Training“ ein.</p><p>Ein Tipp auf „Training“ öffnet den Kalender. Wische nach links zur Einheit.</p><ul><li><b>Training starten:</b> im Kalender einen Tag antippen, Trainingstag wählen, „Training starten“. Ansicht Tag, Woche oder Monat wählst du oben rechts. Die Kalenderwoche (KW) steht im Monat links neben jeder Woche, in Tag und Woche oben im Kopf. Vergangene Einheiten öffnest du genauso und trägst nach.</li><li><b>Sätze eintragen:</b> Gewicht und Wiederholungen eintippen, gespeichert wird automatisch. Ein Satz zählt, sobald Wiederholungen drinstehen.</li><li><b>Gewichtsvorschlag:</b> Ab der zweiten Einheit schlägt die App das Gewicht vor. Die Regel: erst in allen Sätzen die obere Wiederholungsgrenze schaffen, dann geht das Gewicht um den „Schritt“ der Übung hoch.</li><li><b>Aufwärmsätze</b> stehen eingeklappt über jeder Übung.</li><li><b>+ Übung für heute</b> und <b>Ersetzen</b> ändern nur diese Einheit, mit Häkchen auch den Plan. Hast du dich vertan, nimmt „eingetragene Sätze mitnehmen“ die Sätze zur richtigen Übung mit (nur am selben Tag).</li><li><b>Training beenden:</b> unten unter der Einheit. Bis dahin rechnet die App beim Kalorienziel mit deinem vollen Plan-Tag, danach nur mit den Sätzen, die du wirklich gemacht hast. „Weiter trainieren“ macht es rückgängig.</li><li><b>Krafttest:</b> ein Satz mit etwa 85 % deines geschätzten Maximums bis eine Wiederholung vor Schluss. Für Schwerpunktübungen erinnert die App alle 4 Wochen.</li><li><b>Plan ändern:</b> der Link hinter den Trainingstagen führt zum Plan-Assistenten.</li></ul>"],
     ["Fortschritt", "<p>Zeigt, ob du stärker wirst. Aussagekräftig wird es nach etwa drei bis vier Wochen.</p><ul><li><b>Kraft nach Körperbereichen:</b> Die Körperkarte färbt jede Muskelgruppe danach, wie sich dein geschätztes Maximum im Zeitraum verändert hat: orange = gleich, tiefrot = ab +20 %, graublau = schwächer, grau = keine Daten. Mit ▶ oder dem Regler läuft der Zeitraffer. Mit dem Zeitraum „Phase“ siehst du, ob du im Cut deine Kraft hältst. Im Diagramm darunter wählst du die Linien über die Knöpfe.</li><li><b>Verlauf pro Übung</b> als 1RM, schwerstes Gewicht oder Volumen.</li><li><b>Schwerpunkt:</b> deine wichtigsten Übungen mit geschätztem Maximum (1RM), Veränderung in der Phase, Rekord und nächstem Krafttest. Den Schwerpunkt setzt du im Plan unter „Übungskatalog“.</li><li><b>Rekorde</b> und Krafttest-Ergebnisse stehen am Ende.</li></ul><p class=\"small muted\">Das 1RM ist eine Schätzung aus Gewicht und Wiederholungen (Epley-Formel), kein gemessener Wert.</p>"],
     ["Körper", "<p>Gewicht, Körperfett, Umfänge und deine Phasen.</p><ul><li><b>Gewicht eintragen und ansehen:</b> im Reiter Körper, mit Diagramm deines Verlaufs. Das i am Diagramm erklärt Bedienung, KFA und Zielkorridor. Am besten täglich oder mehrmals pro Woche, morgens nach dem Aufstehen. Einzelne Werte schwanken um 1–2 kg, die App achtet auf den Verlauf: Die kräftige Linie ist der Schnitt der letzten 7 Tage, der Pfeil daneben zeigt die Veränderung zur Vorwoche (grün = in Richtung deiner Phase, gelb = schneller als empfohlen, rot = falsche Richtung). Die gestrichelte Verlängerung zeigt, wo der Schnitt in 7 Tagen liegt, wenn dein aktuelles Tempo bleibt. Herausgezoomt ist der Schnitt alle 7 Tage mit Zahl markiert. Tippst du einen Tag an, stehen seine Werte oben in der Legendenzeile. Mit zwei Fingern zoomst du die Zeitachse, ⤢ oben rechts öffnet das Diagramm im Vollbild quer. Trend und Bewertung im Cut und Aufbau starten nach der ersten Woche (Wasser) und brauchen zwei Wochen Daten. Auf dem iPhone holt „Aus Apple Health holen“ Gewicht, Körperfett und (wenn im Kurzbefehl eingerichtet) die Tagesschritte über einen Kurzbefehl.</li><li><b>Schritte:</b> unter Körper → Übersicht, unter „Aus Apple Health holen“: die letzten 14 Tage als Balken (heute blass, weil der Tag noch läuft) und der Schnitt der letzten 7 vollen Tage, verglichen mit den 7 Tagen davor. Die Schritte sind nur zur Info und fließen nicht in deine Kalorien ein, denn dein Alltag steckt schon in der Angabe „Alltag“. Liegt dein Schnitt über Wochen deutlich anders, passe dort deinen Alltag an. Wie du den Kurzbefehl ergänzt, steht unter „Wie funktioniert das?“.</li><li><b>Bereiche oben:</b> Übersicht (Gewichtsdiagramm, Phase und Ziel, Eintragen), Messungen (Verläufe und Tabelle), Phasen, Kalorien (Tabelle und Makroverteilung) und Angaben. Beim Öffnen der App ist immer „Übersicht“ gewählt.</li><li><b>Messung korrigieren:</b> unter „Messungen“ in der Tabelle das Datum antippen. Die Werte stehen dann im Formular unter „Übersicht“: ändern oder ein Feld leeren, „Speichern“. „Löschen“ entfernt den ganzen Tag.</li><li><b>Gewichtsdiagramm:</b> deine Messungen mit dem Korridor deiner Phase. Liegst du im Korridor, passt das Tempo. Hast du Körperfettwerte, läuft das Körperfett als gestrichelte Linie mit (Schnitt der letzten 7 Tage, Skala rechts). Tippe auf einen Tag, dann stehen unter dem Diagramm Datum, Gewicht und Körperfett dieses Tages; noch einmal tippen blendet es wieder aus.</li><li><b>Körperfett ohne Waage:</b> Ein Maßband reicht. Taille auf Höhe des Bauchnabels und Hals messen, Frauen zusätzlich die Hüfte an der breitesten Stelle.</li><li><b>Zielgewicht:</b> unter Körper → Übersicht, unter dem Gewichtsdiagramm (Feld „Zielgewicht im Cut“ bzw. „im Aufbau“).</li><li><b>Phasen:</b> Cut, Aufbau oder Halten mit Beginn und Zielgewicht. Mit „Übergang“ (Reverse Diet) wandert dein Kalorienziel nach einem Cut über 2 bis 4 Wochen gleichmäßig zum neuen Ziel, statt zu springen; 3 Wochen sind vorausgewählt. Nach einem Phasenwechsel rechnet die App mit deinem zuletzt gemessenen Verbrauch weiter, bis die neue Phase genug eigene Daten hat (etwa 3 Wochen). Der Korridor zeigt, ob du im Plan liegst. Fällst du heraus, schlägt die App Aufholen oder einen Neustart vor.</li><li><b>Kalorien und Makros:</b> Der Grundumsatz kommt aus Gewicht, Größe, Alter und Geschlecht, mit Körperfett genauer über die fettfreie Masse. Dazu kommen dein Alltag und dein Training. Trägst du Gewicht und Essen ein, leitet die App nach zwei Wochen deinen echten Bedarf aus dem Gewichtsverlauf ab. Die Tabelle zeigt den Wochenschnitt (Ø), die Zeile „Heute“ darunter dein Ziel für heute wie unter Ernährung.</li><li><b>Angaben und Makros</b> (Körper → Angaben bzw. Kalorien): die Angaben für deine Kalorien (Geschlecht, Geburtsjahr, Größe, Körperbau, Alltag, Trainingstage, Dauer) und Makros. Ändert sich dein Alltag oder Training, passe es hier an.</li></ul>"],
-    ["Erholung", "<p>Wie erholt du bist – aus HRV, Ruhepuls und Schlaf, die du per Kurzbefehl aus Apple Health holst (Knöpfe unter Körper → Übersicht oder hier, solange für heute Werte fehlen).</p><ul><li><b>Tagesform-Ampel:</b> erholt, normal oder eher schonen. Die App vergleicht HRV und Ruhepuls von heute mit deinem eigenen Schnitt der 30 Tage davor (ab 7 Werten) und nimmt den Schlaf der letzten Nacht dazu; darunter stehen die Gründe. Eine Orientierung, keine Diagnose – Krankheit, Alkohol oder Stress drücken die Werte genauso.</li><li><b>Am Morgen nach dem Training:</b> wie stark HRV und Ruhepuls nach schweren Krafteinheiten (oberes Drittel nach Volumen), anderem Training und Ruhetagen von deinem Schnitt abweichen. Aussagekräftig ab etwa 4–5 Morgen je Zeile.</li><li><b>Schlaf:</b> groß die letzte Nacht, darunter der Schnitt der letzten 7 Nächte mit dem Unterschied zu den 7 davor und die Phasen im Schnitt. Die Balken zeigen die letzten 7 Nächte aus Apple Health (Tag des Aufwachens) mit Dauer und Wochentag, mit Apple Watch in Tief-, Kern- und REM-Schlaf und Wachphasen aufgeteilt; die gestrichelte Linie markiert 7 Stunden. Auch der Schlaf fließt nicht in die Kalorien ein.</li><li><b>Ruhepuls und HRV:</b> zwei Karten nebeneinander, groß der Schnitt der letzten 7 Tage, darunter der Unterschied zu den 7 Tagen davor (Pfeil = nur Richtung) und der Verlauf über 14 Tage mit jedem Messwert als Punkt; Tage ohne Wert bleiben eine Lücke. Steigt der Ruhepuls über Tage an oder fällt die HRV deutlich, ist das oft ein Zeichen für zu wenig Erholung oder einen beginnenden Infekt. Nur mit dir selbst vergleichen.</li></ul>"],
+    ["Erholung", "<p>Tippe auf einen Schlafbalken für die Nachtansicht. Der Pfeil führt zum Diagramm zurück. Das Schlafziel (anfangs 8 h) gilt für alle Nächte. Der Index ist eine eigene Orientierung. Der Verlauf benötigt einen Import mit Zeitabschnitten, auch für ältere Nächte.</p><p>Wie erholt du bist – aus HRV, Ruhepuls und Schlaf, die du per Kurzbefehl aus Apple Health holst (Knöpfe unter Körper → Übersicht oder hier, solange für heute Werte fehlen).</p><ul><li><b>Tagesform-Ampel:</b> erholt, normal oder eher schonen. Die App vergleicht HRV und Ruhepuls von heute mit deinem eigenen Schnitt der 30 Tage davor (ab 7 Werten) und nimmt den Schlaf der letzten Nacht dazu; darunter stehen die Gründe. Eine Orientierung, keine Diagnose – Krankheit, Alkohol oder Stress drücken die Werte genauso.</li><li><b>Am Morgen nach dem Training:</b> wie stark HRV und Ruhepuls nach schweren Krafteinheiten (oberes Drittel nach Volumen), anderem Training und Ruhetagen von deinem Schnitt abweichen. Aussagekräftig ab etwa 4–5 Morgen je Zeile.</li><li><b>Schlaf:</b> groß die letzte Nacht, darunter der Schnitt der letzten 7 Nächte mit dem Unterschied zu den 7 davor und die Phasen im Schnitt. Die Balken zeigen die letzten 7 Nächte aus Apple Health (Tag des Aufwachens) mit Dauer und Wochentag, mit Apple Watch in Tief-, Kern- und REM-Schlaf und Wachphasen aufgeteilt; die gestrichelte Linie markiert 7 Stunden. Auch der Schlaf fließt nicht in die Kalorien ein.</li><li><b>Ruhepuls und HRV:</b> zwei Karten nebeneinander, groß der Schnitt der letzten 7 Tage, darunter der Unterschied zu den 7 Tagen davor (Pfeil = nur Richtung) und der Verlauf über 14 Tage mit jedem Messwert als Punkt; Tage ohne Wert bleiben eine Lücke. Steigt der Ruhepuls über Tage an oder fällt die HRV deutlich, ist das oft ein Zeichen für zu wenig Erholung oder einen beginnenden Infekt. Nur mit dir selbst vergleichen.</li></ul>"],
     ["Plan", "<p>Hier legst du fest, welche Übungen an welchem Trainingstag dran sind.</p><ul><li><b>Plan erstellen lassen:</b> Tage pro Woche, Dauer und Geräte wählen. Der Assistent zeigt eine Vorschau, mit ↻ tauschst du einzelne Übungen. Danach „Plan übernehmen“. Später heißt es „Plan neu erstellen“: Plan ersetzen oder Tage hinzufügen, dein Verlauf bleibt.</li><li><b>Übung hinzufügen:</b> ein Suchfeld je Tag. Namen eintippen und Treffer antippen, die Übung ist sofort im Plan. Ohne Suchbegriff stehen oben Vorschläge für Muskelgruppen mit zu wenig Sätzen, darunter alle Übungen nach Gruppen. Findet sich nichts, legst du sie als eigene Übung an.</li><li><b>Sätze pro Muskelgruppe</b> (ganz oben): Balken = was du trainiert hast, Strich = was dein Plan pro Woche vorsieht, grünes Feld = 10–20 Sätze, ein üblicher Bereich für Muskelaufbau.</li><li><b>Übungen ordnen:</b> ↑ ↓ ändert die Reihenfolge, „Verschieben“ bringt eine Übung zu einem anderen Tag, ✕ nimmt sie aus dem Plan (der Verlauf bleibt). „Einstellungen“ an einer Übung öffnet sie im Übungskatalog (Sätze, Wiederholungen, Schritt).</li><li><b>Tage:</b> umbenennen, duplizieren, löschen. Unter dem Namen stehen geschätzte Dauer und Sätze je Muskelgruppe.</li><li><b>Sätze pro Woche:</b> oben im Plan. ↓ heißt unter 10, ↑ über 20 Sätze.</li><li><b>Plan-Code:</b> ein Text, mit dem sich ein Trainingstag auf einmal einfügen lässt (einfügen, prüfen, übernehmen).</li><li><b>Plan teilen:</b> „Plan teilen“ oben im Plan schickt deinen ganzen Plan als Text, z. B. per WhatsApp (ohne Gewichte und Verlauf). Wer ihn bekommt, fügt ihn ganz unten bei „Plan-Code einfügen“ ein und wählt „Plan ersetzen“ oder „Tage hinzufügen“.</li><li><b>Übungskatalog</b> (im Plan unter den Trainingstagen, zum Aufklappen): Sätze, Wiederholungsbereich und Schritt je Übung, Sterne, Schwerpunkt, Muskelgruppe. Doppelte Übungen zusammenführen. „Katalog anpassen“ blendet Übungen aus, die du nie machst.</li></ul>"],
     ["Einstellungen (Zahnrad)", "<p>Das Zahnrad oben links öffnet die Einstellungen.</p><ul><li><b>Gruppen:</b> Persönliche Angaben (Körperangaben, Training, Schlafenszeit, Wasser), App-Einstellungen (Design, Hell/Dunkel, Farben, Haptik), Daten &amp; Sicherung (Sicherung, Export, Bericht, weitere Profile, Fehlerprotokoll) und Hilfe (Handbuch, „Was ist neu?“, Version). Jeder Punkt öffnet eine eigene Seite. „‹ Einstellungen“ oben bringt dich zurück ins Menü, dort führt „Fertig“ zurück dorthin, wo du vorher warst.</li><li><b>Sicherung:</b> Backup speichern und einspielen. Leg die Datei zum Beispiel in iCloud Drive ab.</li><li><b>Export:</b> Sätze und Körperwerte als CSV-Datei für Excel.</li><li><b>Bericht</b> für den Arzt: Zeitraum und Inhalt wählen, „Bericht erstellen“, dann drucken, als PDF sichern oder als Datei teilen. Der Name im Bericht wird nicht gespeichert.</li><li><b>Ein Profil:</b> Die App hat ein Profil pro Gerät. Waren früher mehrere angelegt, liegen die anderen unter „Weitere Profile“: als Backup sichern oder löschen.</li><li><b>Darstellung:</b> Design („Magerquark“ als Standard, „Klassisch“, „Hähnchen, Reis & Brokkoli“, „Sky Blue“, „Aurora“, „Diät“, „Aufbau“), Hell/Dunkel, Farben (Rot-Grün-Schwäche) und Haptik.</li><li><b>Nutzung:</b> Training (Krafttraining, Ausdauer, Beides oder „Gar nicht, nur Ernährung“), Schlafenszeit und Wasser. <b>„Gar nicht, nur Ernährung“</b> blendet Training, Fortschritt und Plan samt Übungskatalog aus; die Kalorien rechnen dann ohne Trainingstage. Bei „Ausdauer“ entfällt der Plan. Zurückschalten geht jederzeit, nichts wird gelöscht.</li><li><b>App:</b> Version, Einführung und Fehlerprotokoll.</li></ul>"],
     ["Häufige Fragen", "<ul><li><b>Es werden keine Kalorien angezeigt.</b> Dann fehlt eine Angabe: Geschlecht, Geburtsjahr, Größe oder Alltag unter Körper → Angaben, oder ein Gewicht unter Körper.</li><li><b>Mein Kalorienziel ändert sich von Tag zu Tag.</b> An Tagen mit eingetragenem oder eingeplantem Training bekommst du mehr, an Ruhetagen weniger. Der Wochenschnitt bleibt gleich. Nach „Training beenden“ zählen nur die gemachten Sätze.</li><li><b>Ich habe die falsche Übung eingetragen.</b> Im Training auf „Ersetzen“ tippen und „eingetragene Sätze mitnehmen“ anhaken. Das geht am selben Tag.</li><li><b>Ein Lebensmittel fehlt.</b> Barcode scannen oder unter Ernährung → Lebensmittel selbst anlegen. Die Werte stehen auf der Verpackung.</li><li><b>Ich habe gestern vergessen, Essen einzutragen.</b> Unter Ernährung → Heute ganz unten bei „Essen im Rückblick“ den Tag antippen und „+ Eintragen für diesen Tag“ wählen. Ein Tag ohne Einträge bleibt grau und zählt nicht in die Schnitte.</li><li><b>Das vorgeschlagene Gewicht ist zu leicht oder zu schwer.</b> Trag einfach ein, was du wirklich gemacht hast. Der nächste Vorschlag richtet sich danach.</li><li><b>Neues Handy.</b> Auf dem alten Gerät über das Zahnrad → Sicherung ein Backup speichern, auf dem neuen einspielen. Einen automatischen Abgleich zwischen Geräten gibt es nicht.</li><li><b>Mehrere Personen.</b> Über das Zahnrad → Profile legst du Profile an. Jedes Profil hat eigene Daten und ein eigenes Backup.</li><li><b>Wo ist der Reiter „Daten“?</b> Den gibt es seit Version 238 nicht mehr. Lebensmittel, Meal Prep, Supplemente und Vorrat stehen oben unter Ernährung, deine Angaben unter Körper → Angaben, die Makros unter Körper → Kalorien, der Übungskatalog im Plan unter den Trainingstagen. Sicherung, Export, Bericht, Profile und Hilfe erreichst du über das Zahnrad oben.</li></ul>"],
@@ -4786,7 +4900,8 @@
     376: ["ern","vor",".vsr"], 377: ["today","today",".dkc"], 378: ["today","today","#dgrid"],
     379: ["today","today","#dgrid"], 380: ["ges","koe","#wcorr .wchart"],
     382: ["ges","akt","#hbody .steps"], 383: ["today","today",".drec"], 384: ["tr","kal","#calwrap"],
-    385: ["ges","erh","#rhist .vtgrid"], 386: ["today","today",".dst"], 387: ["ges","koe","#wcorr .wchart"], 389: ["ern","meal","#navsub"], 390: ["ern","vor",".vsr"], 391: ["today","today","#dgrid"]
+    385: ["ges","erh","#rhist .vtgrid"], 386: ["today","today",".dst"], 387: ["ges","koe","#wcorr .wchart"], 389: ["ern","meal","#navsub"], 390: ["ern","vor",".vsr"], 391: ["today","today","#dgrid"],
+    394: ["today","today",".dashweek"], 395: ["ges","erh","#rhist .slcard"], 396: ["ern","vor",".vsr"], 397: ["ern","vor","[data-act=fsadd]"], 398: ["today","today",".coffeeQuick"]
   };
   var markFrame = 0, spotObserver;
   function changeMarks() {
@@ -6175,9 +6290,9 @@
     var nm = norm(m[1]), it = foodAll(fd).filter(function (x) { return norm(x.name) === nm; })[0]; return it ? { it: it, amt: num(m[2]) } : null;
   }
   function nReAmt(e, fd, amt) { var ei = entItem(fd, e); if (!ei) return nReQ(e, (e.q || 1) * amt); var o = Object.assign(clone(e), itemVals(ei.it, amt)); delete o.q; return nRound(o); }
-  function nutriAdd(date, e) {
+  function nutriAdd(date, e, time) {
     var id = "n_" + date, d = clone(S.nutri[id] || { kind: "nutri", date: date, entries: [] });
-    e.id = rid("n"); e.t = nowHM(); nRound(e);
+    e.id = rid("n"); e.t = time || nowHM(); nRound(e);
     d.entries.push(e); put(id, d);
   }
   function foodSave(fd) { put("food", fd); }
@@ -6605,6 +6720,51 @@
     /* Breiter als der Bildschirm: seitlich wischbar (overflow-x → Reiter-Wischen ausgenommen), beim Zeichnen auf „jetzt“ gestellt (cafScroll). */
     return Wpx ? '<div class="cafscroll" data-now="' + Math.round(X(now)) + '">' + svg + "</div>" : svg;
   }
+  function coffeeOpen() {
+    if ($("coffeeDialog")) return;
+    var day = today(), fd = foodDoc(), ids = ["f_l_kaffee","f_v8_espresso","f_l_cappu","f_l_latte","f_m_hafercapp","f_m_eiskaffee"];
+    var list = ids.map(function (key) { return foodItem(fd,key); }).concat(fd.items.filter(function (it) {
+      return ids.indexOf(it.id) < 0 && !isSupp(fd,it) && /kaffee|coffee|espresso|cappucc|latte|americano|flat white/i.test(it.name) && cafOf(it,1) > 0;
+    })).filter(function (it) { return it && !it.gone && !noVals(fd,it); });
+    if (!list.length) return;
+    var dlg = document.createElement("dialog");
+    dlg.id = "coffeeDialog"; dlg.setAttribute("aria-labelledby","coffeeTitle");
+    dlg.innerHTML = '<form><h2 id="coffeeTitle">Kaffee eintragen</h2><label>Getränk<select name="drink">' +
+      list.map(function (it,i) { return '<option value="' + i + '">' + esc(it.name) + '</option>'; }).join("") +
+      '</select></label><div class="coffeeFields"><label><span id="coffeeUnit">Menge</span><input name="amount" inputmode="decimal" required maxlength="7" autocomplete="off"></label>' +
+      '<label>Heute um<input name="when" type="time" required value="' + nowHM() + '"></label></div>' +
+      '<output aria-live="polite"></output><div class="coffeeFields"><button type="button">Abbrechen</button><button type="submit" class="primary">Eintragen</button></div></form>';
+    document.body.appendChild(dlg);
+    var form = dlg.querySelector("form"), fields = form.elements, info = dlg.querySelector("output");
+    function refresh(reset) {
+      var it = list[fields.drink.selectedIndex], cups = it.per === "st";
+      if (reset) {
+        $("coffeeUnit").textContent = cups ? "Tassen" : "Menge (" + unitOf(it) + ")";
+        fields.amount.value = it.id === "f_l_kaffee" && it.per === "ml" && !fd.items.some(function (x) { return x.id === it.id; }) ? 200 : (it.amt || (cups ? 1 : 200));
+      }
+      var raw = fields.amount.value.trim(), qty = /^\d+(?:[.,]\d{1,2})?$/.test(raw) ? num(raw) : null;
+      var err = day !== today() ? "Tag gewechselt. Bitte neu öffnen." :
+        !(qty > 0 && qty <= (cups ? 30 : 5000)) ? "Bitte eine gültige Menge eingeben." :
+        !fields.when.value || fields.when.value > nowHM() ? "Wähle eine Uhrzeit bis jetzt." : "";
+      var entry = err ? null : itemVals(it,qty);
+      info.textContent = err || "≈ " + entry.caf + " mg Koffein · " + Math.round(entry.kcal) + " kcal";
+      form.querySelector('[type=submit]').disabled = !!err;
+      return entry;
+    }
+    fields.drink.onchange = function () { refresh(true); };
+    form.oninput = function () { refresh(false); };
+    form.querySelector('[type=button]').onclick = function () { dlg.close(); };
+    form.onsubmit = function (ev) {
+      ev.preventDefault();
+      if (!dlg.open || !S.ready) return;
+      var entry = refresh(false); if (!entry) return;
+      var time = fields.when.value, y = window.scrollY;
+      dlg.close(); nutriAdd(day,entry,time); renderHome(); window.scrollTo(0,y);
+    };
+    dlg.onclose = function () { dlg.remove(); };
+    dlg.addEventListener("touchstart",function (ev) { ev.stopPropagation(); });
+    refresh(true); dlg.showModal();
+  }
   function cafLine(ent) {
     var cs = ent.filter(function (e) { return e.caf > 0; }); /* v183 (Wunsch des Nutzers): immer sichtbar, auch ohne Koffein (vorher verschwand die Anzeige, sobald der Rest von gestern unter 5 mg fiel) */
     var now = Date.now(), tot = 0, left = 0, gut = 0, atBed = 0, big = false, bt = bedTime();
@@ -6621,7 +6781,7 @@
       '<div class="cafbar"><span>Schlafen ' + bt.hm + '</span><span class="nb" role="img" aria-label="Zur Schlafenszeit noch etwa ' + Math.round(atBed) + ' mg"><i class="sc" style="width:' + Math.min(100, Math.max(2, atBed / (2 * CAF_BED) * 100)).toFixed(1) + '%"></i><b></b></span><span class="cbed">≈ ' + Math.round(atBed) + " mg</span></div>" +
       (cs.length ? cafChart(cs, now, bt) : "") + /* v152 (Wunsch des Nutzers): Zeile „Koffeinfrei ab …“ entfernt – relevant ist der Rest zur Schlafenszeit, den Verlauf zeigt die Kurve. */
       
-      (until ? '<p class="small muted">' + until + "</p>" : "") + "</div>" +
+      (until ? '<p class="small muted">' + until + "</p>" : "") + '<button class="coffeeAdd" data-act="coffee">+ Kaffee</button></div>' +
       itx("caf", "Bis 400 mg am Tag und 200 mg auf einmal gelten für Erwachsene als unbedenklich (EFSA)" + (warn ? " – heute liegst du darüber" : "") + ". Für den Schlaf zählt, was beim Zubettgehen noch im Körper ist: Laut einer Auswertung von 24 Studien (Gardiner u. a. 2023) sollte Kaffee mindestens etwa 9 Stunden, ein Booster etwa 13 Stunden vor dem Schlafen getrunken werden. Umgerechnet sind das jeweils noch rund 30 mg. Die Leiste zeigt, was zur Schlafenszeit noch im Körper ist: grün bis etwa 15 mg, dann gelb, orange ab 30 mg (Strich in der Mitte), rot ab 45 mg. Die App rechnet so: Koffein kommt über etwa eine Dreiviertelstunde ins Blut (Höchstwert nach ≈ 45 min, in Wirklichkeit je nach Magen 30 min bis 2 h) und wird mit einer Halbwertszeit von 5 Stunden abgebaut (je nach Mensch 3–7 h). Die Werte sind also Richtwerte. Deine Schlafenszeit stellst du über das Zahnrad oben unter „Nutzung“ ein. Werte der Getränke sind Durchschnitte; für eigene Produkte trag den Koffeingehalt unter Ernährung → Lebensmittel ein.");
   }
   /* Eintragen-Formular (Suche, Menge, Schätzen, Gericht) – unter Ernährung oder beim Nachtragen im Rückblick (v218). */
@@ -6894,6 +7054,39 @@
   var CONTS = [["dose", "Dose"], ["beutel", "Beutel"], ["flasche", "Flasche"], ["karton", "Karton"], ["riegelbox", "Riegel-Karton"], ["riegel", "Riegel"]]; /* v235: Riegel-Karton (Thekenkarton mit Deckel) */ /* v229: Karton (z. B. Riegel-Box, Eier) und einzelner Riegel */
   function suppCont(it) { return it.cont || (it.per === "g" ? "beutel" : it.per === "ml" ? "flasche" : "dose"); }
   /* v174 (Wunsch des Nutzers): Inhalt sichtbar – Kapseln, Tabletten, Pulver oder Flüssigkeit im gefüllten Teil. */
+  var PILL_COLORS = [
+    ["","Standard",""],["amber","Bernstein","#c8791c"],["white","Weiß","#ffffff"],["cream","Creme","#f6e1ba"],
+    ["yellow","Gelb","#f9cb34"],["red","Rot","#cf4746"],["green","Grün","#42956c"],["blue","Blau","#4c81df"]
+  ];
+  function pillAllowed(it) { return it.per === "st" && (!it.form || /^(Kapsel|Tablette|Softgel)$/.test(it.form)); }
+  function pillHex(id) {
+    var entry = PILL_COLORS.find(function (p) { return p[0] === id; });
+    return entry ? entry[2] : "";
+  }
+  function pillOptions(it) {
+    if (!pillAllowed(it)) return "";
+    var selected = pillHex(it.pill) ? it.pill : "";
+    return '<fieldset class="pillOptions"><legend>Farbe</legend>' + PILL_COLORS.map(function (p) {
+      return '<label title="' + p[1] + '"><input type="radio" name="pill-' + it.id + '" data-fi="pill" data-id="' + it.id +
+        '" value="' + p[0] + '" aria-label="' + p[1] + '"' + (selected === p[0] ? " checked" : "") +
+        '><span style="background:' + (p[2] || "linear-gradient(135deg,#fff 50%,#f4bd26 50%)") + '"></span></label>';
+    }).join("") + '</fieldset>';
+  }
+  function pillBottle(it, f) {
+    var color = pillHex(it.pill), tab = it.form === "Tablette", soft = it.form === "Softgel";
+    var spots = tab ? [[35,144],[69,145],[101,141],[49,115],[84,112],[31,93],[67,85],[101,89]] :
+      [[42,151,9],[86,152,-4],[95,125,-42],[42,126,9],[61,108,23],[91,89,10],[37,88,-35]];
+    var pills = spots.map(function (p) {
+      var shape = tab ? '<circle r="15"/>' : soft ? '<ellipse rx="23" ry="12"/>' : '<rect x="-24" y="-12" width="48" height="24" rx="12"/>';
+      return '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + (p[2] || -30) + ')"><g fill="' + color +
+        '" stroke="#51342e" stroke-opacity=".62" stroke-width="2.5">' + shape + '</g>' +
+        (soft ? "" : '<path d="M0 -11V11" stroke="#382325" stroke-opacity=".25" stroke-width="2"/>') +
+        '<ellipse cx="-5" cy="-6" rx="' + (tab ? 6 : 12) + '" ry="2.8" fill="white" opacity=".58"/></g>';
+    }).join("");
+    return '<svg class="pillBottle" viewBox="0 0 133 180" aria-hidden="true" style="height:' + Math.round(f*100) +
+      '%"><image href="vorrat/kapseldose.png" width="133" height="180"/><rect x="11" y="69" width="111" height="100" rx="17" fill="#afc2d9"/>' +
+      pills + '<path d="M16 77V150" stroke="white" stroke-width="5" stroke-linecap="round" opacity=".32"/></svg>';
+  }
   function suppFill(it) { return it.per === "g" ? "powder" : it.per === "ml" || it.form === "Tropfen" ? "liquid" : it.form === "Tablette" ? "tabs" : "caps"; }
   function jarPat(x0, x1, top, bot, pat) {
     var o = "", r, y, x, i = 0;
@@ -6926,8 +7119,9 @@
   function suppShelf(fd, it, big) {
     if (!it.pack || !it.stock) return ""; var tot = suppLeft(fd, it); if (tot == null) return ""; var sp = suppSplit(it, tot), r = suppRange(fd, it), low = r && r.days <= 7 ? " low" : "", n = Math.min(sp[1], big ? 12 : 6);
     var ck = suppCont(it), un = it.per === "st" ? "" : " " + it.per;
+    var tint = pillAllowed(it) && pillHex(it.pill);
     var jars = (sp[0] > 0 || !sp[1] ? suppJar(sp[0] / it.pack, "open" + low, ck, suppFill(it)) : "") + new Array(n + 1).join(suppJar(1, "full" + low, ck, suppFill(it))) + (sp[1] > n ? '<span class="jmore">+' + (sp[1] - n) + "</span>" : "");
-    return '<div class="shelf' + (big ? " big" : "") + '"><div class="jars">' + jars + '</div><span class="small muted">' + (sp[0] > 0 ? "offen " + fmt(sp[0]) + "/" + fmt(it.pack) + un : "keine offen") + (sp[1] ? " · " + sp[1] + " voll" : "") + suppUntil(fd, it, r) + "</span></div>";
+    return '<div class="shelf' + (big ? " big" : "") + '"><div class="jars' + (tint ? ' tinted" style="--pill:' + tint : '') + '">' + jars + '</div><span class="small muted">' + (sp[0] > 0 ? "offen " + fmt(sp[0]) + "/" + fmt(it.pack) + un : "keine offen") + (sp[1] ? " · " + sp[1] + " voll" : "") + suppUntil(fd, it, r) + "</span></div>";
   }
   /* v184 (Wunsch des Nutzers): im Vorratsschrank steht, bis wann der Vorrat reicht */
   function suppUntil(fd, it, r) { var a = suppAct(fd, it.id); if (!r || !a) return "";
@@ -7005,7 +7199,7 @@
     var ic = vsIcon(fd, it, sup), ar = VS_AR[ic], f = Math.min(1, .78 * VS_REL[ic] * (VS_SZ[it.vsz] || 1) + .12), tg = vsTag(fd, it, sup), op = S.fOpen === it.id;
     var al = esc(it.name) + (tg ? ", " + (tg[0] === "offen" ? "Reichweite noch offen" : tg[0] === "Pause" ? "pausiert" : tg[0] === "leer" ? "leer" : "reicht noch " + tg[0].replace(" T", " Tage")) : "");
     return '<button class="vsit' + (op ? " sel" : "") + (sup && !suppAct(fd, it.id) ? " off" : "") + (ic === "quark" ? " vsq" : "") + '" data-act="fiopen" data-vs="' + (sup ? "s" : "f") + '" data-id="' + it.id + '" aria-expanded="' + op + '" aria-label="' + al + '">' +
-      '<span class="vsim"><img src="vorrat/' + ic + '.png" draggable="false" width="' + ar[0] + '" height="' + ar[1] + '" alt="" style="height:' + Math.round(f * 100) + '%"></span>' +
+      '<span class="vsim">' + (sup && ic === "kapseldose" && pillAllowed(it) && pillHex(it.pill) ? pillBottle(it,f) : '<img src="vorrat/' + ic + '.png" draggable="false" width="' + ar[0] + '" height="' + ar[1] + '" alt="" style="height:' + Math.round(f * 100) + '%">') + '</span>' +
       '<span class="vstw">' + (tg ? '<span class="vstag ' + tg[1] + '">' + tg[0] + "</span>" : "") + "</span></button>";
   }
   function vsLow(fd, sp, fv) { var o = [];
@@ -7059,6 +7253,11 @@
   /* v186 (Wunsch des Nutzers): Zoomen aus. iOS übergeht user-scalable=no in Safari, daher zusätzlich die Fingergesten abfangen. Im Arzt-Bericht bleibt Zoomen erlaubt. */
   function zoomAllow(on) { var m = document.getElementById("vpm"); if (m) m.setAttribute("content", "width=device-width, initial-scale=1" + (on ? "" : ", maximum-scale=1, user-scalable=no") + ", viewport-fit=cover"); }
   ["gesturestart", "gesturechange"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!document.body.classList.contains("reporting")) e.preventDefault(); }, { passive: false }); });
+  function suppFold(it,key,title,summary,help) {
+    var open = S.suppFold && S.suppFold.id === it.id && S.suppFold[key];
+    return '<details class="suppFold" data-id="' + it.id + '" data-fold="' + key + '"' + (open ? " open" : "") +
+      '><summary><b>' + title + '</b><span class="small muted">' + summary + '</span>' + (help ? ib(help) : "") + '</summary><div class="suppFields">';
+  }
   function suppCard(fd, it, bare) { /* bare (v185): nur der Inhalt, aufgeklappt im Vorratsschrank */
     var open = bare || S.fOpen === it.id, a = suppAct(fd, it.id), pa = suppPortion(fd, it), f = suppFac(it, pa), raw = nutRaw(it), bb = nutBase(it), r = suppRange(fd, it), left = suppLeft(fd, it);
     var h = '<div class="scard' + (open ? " open" : "") + (a ? "" : " off") + '"><button class="fline shead" data-act="fiopen" data-id="' + it.id + '" aria-expanded="' + open + '"><span class="fn">' + esc(it.name) + (it.lib ? "" : ' <span class="fown">eigen</span>') + '</span><span class="muted">' + suppStatus(fd, it) + "</span></button>";
@@ -7069,25 +7268,26 @@
       '<label>Name<input class="fname" data-fi="name" data-id="' + it.id + '" value="' + esc(it.name) + '" autocomplete="off"></label>' +
       '<div class="srow"><label>Portion<select data-spa="' + it.id + '" aria-label="Portion">' + amtOpts(it, pa) + "</select></label>" +
 ('<label>Form<select data-fi="form" data-id="' + it.id + '">' + SFORMS.map(function (x) { return '<option value="' + x[0] + '"' + (it.per === "st" && (it.form || "Kapsel") === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") +
-        '<option value="g"' + (it.per === "g" ? " selected" : "") + '>Pulver (g)</option><option value="ml"' + (it.per === "ml" ? " selected" : "") + ">Flüssig (ml)</option></select></label>") + "</div>" +
+        '<option value="g"' + (it.per === "g" ? " selected" : "") + '>Pulver (g)</option><option value="ml"' + (it.per === "ml" ? " selected" : "") + ">Flüssig (ml)</option></select></label>") + "</div>" + pillOptions(it) +
+      suppFold(it,"intake","Einnahme",a ? everyLab(dlEvery(a)) : "pausiert") +
       (a ? '<div class="srow"><label>Einnahme' + selWheel('data-dle="' + a.id + '" aria-label="Rhythmus"', rng(1, 14, 1), dlEvery(a), everyLab) + '</label><label>seit<input type="date" class="dlfrom" data-dlf="' + a.id + '" value="' + a.from + '" max="' + today() + '"></label></div>' +
         '<button class="ghost xs" data-act="dldel" data-id="' + a.id + '">Pausieren</button>'
         : '<button class="primary xs" data-act="dladd" data-id="' + it.id + '">Ab heute einnehmen</button>') +
-      '<h4 class="sh">Vorrat' + ib("svr") + "</h4>" + (bare ? "" : suppShelf(fd, it, true)) + itx("svr", "Trag ein, wie viele volle Packungen du noch hast, wie viel in einer Packung ist und was in der offenen Packung übrig ist (nach der heutigen Einnahme). Die App zieht an jedem Einnahmetag die Portion ab und warnt unter „Heute“ und in der Glocke oben, wenn nur noch 7 Tage übrig sind. Leer lassen, wenn du das nicht brauchst.") +
+      '</div></details>' + suppFold(it,"stock","Vorrat",left == null ? "" : fmt(left) + " " + suppUnit(it,left),"svr") + (bare ? "" : suppShelf(fd, it, true)) + itx("svr", "Trag ein, wie viele volle Packungen du noch hast, wie viel in einer Packung ist und was in der offenen Packung übrig ist (nach der heutigen Einnahme). Die App zieht an jedem Einnahmetag die Portion ab und warnt unter „Heute“ und in der Glocke oben, wenn nur noch 7 Tage übrig sind. Leer lassen, wenn du das nicht brauchst.") +
       (function () { var sp2 = suppSplit(it, left); /* v168 (Wunsch des Nutzers): erst Anzahl Packungen, dann Inhalt je Packung, dann Rest der offenen */
         return '<div class="srow"><label>Behälter<select data-fi="cont" data-id="' + it.id + '">' + CONTS.map(function (c) { return '<option value="' + c[0] + '"' + (suppCont(it) === c[0] ? " selected" : "") + ">" + c[1] + "</option>"; }).join("") + "</select></label>" + vsSzSel(it) + "</div>" + /* v282: Größe im Schrank */
           '<div class="srow"><label>Volle Packungen' + selWheel('data-ssf="' + it.id + '" aria-label="Volle Packungen auf Vorrat"', rng(0, 30, 1), sp2[1], function (v) { return v + (v === 1 ? " Packung" : " Packungen"); }) + "</label>" +
           '<label>' + (it.per === "st" ? suppUnit(it, 2) : it.per) + ' pro Packung<input data-fi="pack" data-id="' + it.id + '" value="' + (it.pack ? fmt(it.pack) : "") + '" inputmode="numeric" placeholder="z. B. 210"></label></div>' +
           '<div class="srow"><label>In der offenen Packung noch<span class="unitin"><input data-sso="' + it.id + '" value="' + (left != null ? fmt(sp2[0]) : "") + '" inputmode="decimal" placeholder="–"><span class="muted">' + (it.per === "st" ? suppUnit(it, 2) : it.per) + "</span></span></label></div>"; })() +
       (r && !r.days ? '<p class="small slow">Vorrat leer – Zeit nachzukaufen.</p>' : "") + /* v184: Datum steht jetzt am Vorratsschrank */
-      '<h4 class="sh">Inhalt pro Portion (' + fmt(pa) + " " + suppUnit(it, pa) + ")" + ib("sinh") + "</h4>" + itx("sinh", "So, wie es auf dem Etikett steht: meist „pro Tagesportion“. Ändert sich die Portion, rechnet die App den Inhalt mit. Bei Omega-3 nur EPA und DHA eintragen – „Omega-3 gesamt“ leer lassen, die App rechnet EPA + DHA (Ziel und Grenzen gelten nur dafür; die Gesamtangabe auf Etiketten enthält oft weitere Fettsäuren). Leer = nicht enthalten.") +
+      '</div></details>' + suppFold(it,"nutrients","Inhaltsstoffe","pro " + fmt(pa) + " " + suppUnit(it,pa),"sinh") + itx("sinh", "So, wie es auf dem Etikett steht: meist „pro Tagesportion“. Ändert sich die Portion, rechnet die App den Inhalt mit. Bei Omega-3 nur EPA und DHA eintragen – „Omega-3 gesamt“ leer lassen, die App rechnet EPA + DHA (Ziel und Grenzen gelten nur dafür; die Gesamtangabe auf Etiketten enthält oft weitere Fettsäuren). Leer = nicht enthalten.") +
       '<div class="fnutg">' + NUTK.map(function (k, i) { if (i < 4 && !(raw && raw[i] != null)) return ""; var v = raw && raw[i] != null ? nutRound(raw[i] * f) : null;
         return "<label>" + k[1] + " " + k[2] + '<input data-fnp="' + i + '" data-id="' + it.id + '" value="' + (v != null ? fmt(v) : "") + '" inputmode="decimal" placeholder="' + (i === IO3 && bb && bb[IO3] && (!raw || raw[IO3] == null) ? "= " + fmt(nutRound(bb[IO3] * f)) : "–") + '"></label>'; }).join("") + "</div>" +
-      '<details class="fnut"><summary class="small">Mehr: Kalorien, Barcode, Gruppe</summary><div class="fitem">' +
+      '</div></details>' + suppFold(it,"more","Weitere Angaben","") + '<div class="fitem">' +
       '<label>kcal je ' + (it.per === "st" ? suppUnit(it, 1) : "100" + u1) + '<input data-fi="kcal" data-id="' + it.id + '" value="' + fmt(it.kcal) + '" inputmode="decimal"></label><label>Eiweiß g<input data-fi="p" data-id="' + it.id + '" value="' + fmt(it.p) + '" inputmode="decimal"></label>' +
       '<label class="fsp2">Barcode<input data-fi="code" data-id="' + it.id + '" value="' + esc(it.code || "") + '" inputmode="numeric" placeholder="optional" autocomplete="off"></label>' +
       '<label class="fcatsel">Gruppe<select data-fi="cat" data-id="' + it.id + '">' + FCATS.map(function (c) { return "<option" + (c === (it.cat || "Eigene") ? " selected" : "") + ">" + c + "</option>"; }).join("") + "</select></label>" +
-      "</div></details>" + '<button class="ghost xs sdel danger" data-act="sdel" data-id="' + it.id + '">' + (it.lib ? "Vorlage ausblenden" : "Präparat löschen") + "</button></div>";
+      "</div></div></details>" + '<button class="ghost xs sdel danger" data-act="sdel" data-id="' + it.id + '">' + (it.lib ? "Vorlage ausblenden" : "Präparat löschen") + "</button></div>";
     return h + "</div>";
   }
   /* v238 (Freigabe des Nutzers): Ernährung mit Unterbereichen Heute | Lebensmittel | Meal Prep | Supplemente | Vorrat (S.homeSec, beim Start „Heute“).
@@ -7098,6 +7298,20 @@
   /* Neugestaltung 5 (Konzept #3, „Heute“): Übersicht des Tages in der neuen Navigation (S.homeSec = "dash"). Nur Anzeige aus vorhandenen
      Daten und Rechnungen (energy, dayKcal, macros, recDay, Schritte, Schlaf, Koffein, Wasser), keine Diagramme. Jede Karte führt an die passende
      Stelle (Aktion navgo), Trinken +500 ml über die bestehende Wasser-Logik (wplus mit data-ml). Fehlende Daten als „–“ bzw. „Noch keine Daten“. */
+  function dashWeek(t) {
+    var mon = addDays(t, -((dateOf(t).getDay() + 6) % 7));
+    var h = '<div class="dashweek" role="group" aria-label="Trainingskalender dieser Woche">';
+    for (var i = 0; i < 7; i++) {
+      var ds = addDays(mon, i), day = (i + 1) % 7;
+      var done = workoutsOn(ds).length || cardioOn(ds).length;
+      var planned = !done && ds >= t && schedDay(ds);
+      var label = WDAYS[day] + ", " + dlong(ds) + (done ? ", Training erfasst" : planned ? ", Training geplant" : "");
+      h += '<button data-act="homecal" data-id="' + ds + '" aria-label="' + label + '"' +
+        (ds === t ? ' aria-current="date"' : '') + '><span>' + WD2[day] + '</span><b>' + Number(ds.slice(-2)) +
+        '</b><span aria-hidden="true" class="' + (done ? 'logged' : planned ? 'planned' : '') + '"></span></button>';
+    }
+    return h + '</div>';
+  }
   function dashHtml(fd) {
     var t = today(), list = bodyList(), E = energy(list), ph = phaseAt(t), done = workoutsOn(t), di = E ? dayKcal(t, E, done.length > 0) : null, mc = di ? macros(di.kcal, di.mtype, E.pw) : null;
     var nf = function (v) { return Math.round(v).toLocaleString("de-DE"); }, r1 = function (v) { return fmt(Math.round(v * 10) / 10); };
@@ -7107,6 +7321,8 @@
     var trn = E && E.n ? (di.train ? '<button class="phpill pp-train' + (di.plan ? " plan" : "") + '" data-act="navgo" data-id="tr" data-sub="ein">' + ic("dumbbell") + (di.plan ? "Training geplant" : "Training") + "</button>" : '<span class="phpill pp-rest">Ruhetag</span>') : "";
     var h = '<div class="dhead dshhead"><span class="ddate">' + ic("cal") + '<span title="' + WDAYS[dateOf(t).getDay()] + '">' + WD2[dateOf(t).getDay()] + ", " + dfmt(t) + '</span></span><span class="dpills">' + (navOk({ req: "train" }) ? trn : "") +
       (ph ? '<button class="phpill pp-' + ph.type + '" data-act="navgo" data-id="ges" data-sub="koe">' + ic(ph.type) + PH[ph.type] + (rampOf(ph, t) ? " · Übergang " + Math.ceil(rampOf(ph, t).n / 7) + "/" + ph.ramp / 7 : " · Woche " + weekOf(ph, t)) + "</button>" : "") + "</span></div>";
+    var c = dashCfg(), ed = !!S.dashEdit, vis = c.o.filter(function (k) { return c.h.indexOf(k) < 0; });
+    if (!ed && navOk({ req: "train" }) && vis.length && vis.every(function (k) { return dashZ(c, k) === "s"; })) h += dashWeek(t);
     /* Füllbereich der Flaschen-Grafik (Anteile von links/oben/rechts/unten, aus ART…fill), sonst der schlichte Balken */
     function botFill() { var a = artOf("heute", DASH_ART.wat), f = a && a[2] && a[2].fill; return f ? ";--fl:" + f[0] * 100 + "%;--ft:" + f[1] * 100 + "%;--fr:" + f[2] * 100 + "%;--fb:" + f[3] * 100 + "%" : ""; }
     /* Kalorienkarte: dieselbe wie im Tagebuch (v366, Wunsch des Besitzers); die Karte führt ins Tagebuch, nur das i bleibt eigener Knopf */
@@ -7137,7 +7353,7 @@
     var now = Date.now(), ctot = 0, cleft = 0, cbed = 0, bt = bedTime(), cev = 0;
     cafEvents(t, ent).forEach(function (e) { if (!(e.caf > 0)) return; cev++; if (!e.prev) ctot += e.caf; var c0 = cafMs(e, now); cleft += cafAmt(e.caf, now - c0); cbed += cafAmt(e.caf, bt.ms - c0); });
     cards.push(dcd("dcaf", go("ern", "tb", "Zum Koffein im Tagebuch"), "Koffein", ib("dcaf"),
-      cev ? '<p class="dval">' + nf(ctot) + ' <span class="du">mg</span></p><p class="small muted"><span class="nw">jetzt ≈ ' + nf(cleft) + " mg</span>" + (now < bt.ms ? '<br><span class="nw">um ' + bt.hm + " ≈ " + nf(cbed) + " mg</span>" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Heute noch kein Koffein</p>', art("caf"),
+      cev ? '<p class="dval">' + nf(ctot) + ' <span class="du">mg</span></p><p class="small muted"><span class="nw">jetzt ≈ ' + nf(cleft) + " mg</span>" + (now < bt.ms ? '<br><span class="nw">um ' + bt.hm + " ≈ " + nf(cbed) + " mg</span>" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Heute noch kein Koffein</p>', S.dashEdit ? art("caf") : '<button type="button" class="coffeeQuick" data-act="coffee" aria-label="Kaffee eintragen">' + art("caf") + '<span aria-hidden="true">+</span></button>',
       itx("dcaf", "Schätzung aus deinen Einträgen: Koffein kommt über etwa eine Dreiviertelstunde ins Blut und wird mit 5 Stunden Halbwertszeit abgebaut (je nach Mensch 3–7 h). „Um " + bt.hm + "“ ist der geschätzte Rest zu deiner Schlafenszeit (Zahnrad → Nutzung). Richtwerte, keine Messung.")));
     /* Trinken: Menge links, Flasche rechts als Füllstand (0–100 % des Ziels), drei Schnellwahlen darunter über die bestehende Wasser-Logik */
     var wsum = waterOf(t).concat(drinksOf(t)).reduce(function (a, x) { return a + x.ml; }, 0), wg = waterGoal(!!(di && di.train)), lt = function (ml) { return fmt(Math.round(ml / 50) / 20); }, wpc = Math.round(Math.min(1, wsum / Math.max(1, wg)) * 100);
@@ -7145,7 +7361,6 @@
       '<p class="dval">' + lt(wsum) + ' <span class="du">/ ' + lt(wg) + ' l</span></p><p class="small muted">' + (wsum >= wg ? "Ziel erreicht" : "noch " + lt(wg - wsum) + " l") + "</p>",
       '<span class="dbot' + (artOf("heute", DASH_ART.wat) ? " dbart" : "") + '" role="img" aria-label="Füllstand ' + wpc + ' Prozent des Tagesziels" style="--f:' + wpc + botFill() + '"><i></i>' + artImg("heute", DASH_ART.wat, "dbimg") + "</span>"));
     /* Die automatische Zeilenaufteilung des CSS-Rasters lässt die gewählte Breite unverändert. */
-    var c = dashCfg(), ed = !!S.dashEdit, vis = c.o.filter(function (k) { return c.h.indexOf(k) < 0; });
     var gh = vis.map(function (k) { var z = dashZ(c, k);
       var tools = ed ? '<div class="dedit"><b class="dedn">' + DASH_N[k] + '</b><button data-act="dmv" data-id="' + k + '" data-d="-1" aria-label="' + DASH_N[k] + ' nach vorn"' + (vis[0] === k ? " disabled" : "") + '>‹</button>' +
         '<button class="dgrip" data-dk="' + k + '" aria-label="' + DASH_N[k] + ' ziehen">' + ic("grip") + '</button><button data-act="dmv" data-id="' + k + '" data-d="1" aria-label="' + DASH_N[k] + ' nach hinten"' + (vis[vis.length - 1] === k ? " disabled" : "") + '>›</button>' +
@@ -7389,8 +7604,20 @@
   document.addEventListener("click", function (e) { if (lpEat && Date.now() - lpEat < 1200) { lpEat = 0; e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest(".dsh .dcard")) e.preventDefault(); });
   /* Tastatur offen (Eingabefeld hat Fokus): untere Leiste ausblenden, damit sie keine Eingabe verdeckt */
-  document.addEventListener("focusin", function (e) { var t = e.target; if (t && t.matches && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=date]), textarea, select')) document.documentElement.classList.add("kbd"); });
-  document.addEventListener("focusout", function () { setTimeout(function () { var a = document.activeElement; if (!a || !a.matches || !a.matches("input, textarea, select")) document.documentElement.classList.remove("kbd"); }, 60); });
+  // iOS kann nach „Fertig“ den Fokus behalten. Nur die verkleinerte sichtbare Fläche zählt.
+  function syncKeyboard() {
+    var el = document.activeElement, vv = window.visualViewport;
+    var typing = el && el.matches("textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=date])") &&
+      !el.readOnly && el.getClientRects().length;
+    var covered = vv && window.innerHeight - vv.height * vv.scale > 110;
+    document.documentElement.classList.toggle("kbd", !!(typing && covered));
+  }
+  document.addEventListener("focusin", syncKeyboard);
+  document.addEventListener("focusout", function () { setTimeout(syncKeyboard, 60); });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", syncKeyboard);
+  window.addEventListener("resize", syncKeyboard);
+  window.addEventListener("pageshow", syncKeyboard);
+  document.addEventListener("visibilitychange", syncKeyboard);
   window.addEventListener("resize", function () { navPill(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { navPill(); });
   /* Reiterleiste und Bereichsleiste aufbauen (beim Start und bei Wechsel der Trainingsart) */
@@ -7525,7 +7752,7 @@
   document.addEventListener("touchstart", function (ev) {
     SW = null; if (!S.ready || ev.touches.length !== 1) return;
     var tc = ev.touches[0], wv = window.innerWidth; if (tc.clientX < 18 || tc.clientX > wv - 18) return; /* Randgesten von iOS frei lassen */
-    if (swBlocked(ev.target) || S.tab === "set") return; /* v236: Einstellungs-Seite hat keinen Nachbar-Reiter */
+    if ($("nightDetail") || swBlocked(ev.target) || S.tab === "set") return; /* v236: Einstellungs-Seite hat keinen Nachbar-Reiter */
     SW = { x: tc.clientX, y: tc.clientY, t: Date.now(), dir: 0, dx: 0, el: $("tab-" + S.tab) };
   }, { passive: true });
   document.addEventListener("touchmove", function (ev) {
@@ -7594,6 +7821,8 @@
     if (b.closest("#bellpop") && a !== "belldis" && a !== "migrate") bellClose(); /* v226: Aktion aus der Glocke schließt das Fenster */
     /* Startseite noch vom Vortag (nach Mitternacht nicht neu aufgebaut): erst aktualisieren, dann neu tippen. */
     if (/^n(add|est|estc|del|form)$/.test(a) && S.homeDay && S.homeDay !== today()) { renderHome(); return; }
+    if (a === "night") { openNight(id); return; }
+    if (a === "coffee") { coffeeOpen(); return; }
     if (a === "tip") {
       ev.preventDefault(); TIPS[id] = !TIPS[id];
       var tsd = b.closest("summary") && b.closest("details"); if (tsd && TIPS[id] && !tsd.open) { tsd.open = true; if (tsd.classList.contains("mpdet")) S.mpOpen = true; } /* v194: i im Klapp-Titel */
@@ -8450,6 +8679,7 @@
         var it3 = ownItem(fd3, t.dataset.id); if (!it3) return; var f3 = t.dataset.fi;
         if (f3 === "name") it3.name = t.value.trim().slice(0, 80) || it3.name;
         else if (f3 === "code") { var cd = t.value.replace(/\D/g, ""); if (cd && (cd.length < 8 || cd.length > 14)) return; if (cd) it3.code = cd; else delete it3.code; }
+        else if (f3 === "pill") { if (pillHex(t.value) && pillAllowed(it3)) it3.pill = t.value; else delete it3.pill; }
         else if (f3 === "form") { /* v170: Pulver (g) / Flüssig (ml) stellt die Einheit um; Inhalt pro Portion bleibt gleich */
           var nper = t.value === "g" || t.value === "ml" ? t.value : "st", pa3 = suppPortion(fd3, it3), of3 = suppFac(it3, pa3);
           if (nper !== it3.per) { var raw3 = nutRaw(it3); it3.per = nper; var nf3 = suppFac(it3, pa3); if (raw3) it3.n = raw3.map(function (v) { return v == null ? null : v * of3 / nf3; }); it3.kcal = (it3.kcal || 0) * of3 / nf3; it3.p = (it3.p || 0) * of3 / nf3; }
@@ -8484,6 +8714,12 @@
     }
   });
   document.addEventListener("toggle", function (ev) {
+    var fold = ev.target;
+    if (fold && fold.classList && fold.classList.contains("suppFold")) {
+      if (!S.suppFold || S.suppFold.id !== fold.dataset.id) S.suppFold = { id: fold.dataset.id };
+      S.suppFold[fold.dataset.fold] = fold.open;
+      return;
+    }
     if (ev.target && ev.target.classList && ev.target.classList.contains("mpdet")) { S.mpOpen = ev.target.open; return; }
     if (ev.target && ev.target.id === "excat") { S.exCatBox = ev.target.open; return; } /* v237 */
     if (ev.target && ev.target.classList && ev.target.classList.contains("nutdet")) { S.nutOpen = ev.target.open; if (S.nutOpen && $("nutbox") && !$("nutbox").innerHTML) $("nutbox").innerHTML = nutBlock(); return; }
