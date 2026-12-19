@@ -1407,7 +1407,7 @@ html.navneu .changedSpot { outline: 2px solid var(--dot); outline-offset: -2px; 
 .wfhead > button.ibtn { margin: 0 }
 #wcorr .wfhead { gap: 14px }
 .dsh .dcaf > .eyebrow { display: flex; align-items: center; flex-wrap: wrap }
-.dsh .dcaf > .eyebrow .ibtn { margin-left: auto }
+.dsh .dcard.dcaf > .eyebrow { z-index: 2; padding-right: 44px; margin-right: -9px; min-height: 23px }
 .fs-k:has(.dline1 .ibtn), .steps:has(.stline .ibtn), #rhist .slcard { position: relative }
 .fs-k:has(.dline1 .ibtn) .dline { padding-right: 32px; flex-wrap: wrap }
 .fs-k .dline1 > button.ibtn { position: absolute; right: 9px; top: 12px; margin: 0 }
@@ -1479,9 +1479,8 @@ body:has(#nightDetail[open]) { overflow: hidden }
 .sbody .suppFields > button { align-self: flex-start }
 
 /* #85 – Kaffee direkt aus der Koffeinansicht */
-.dsh .dcaf .coffeeQuick { pointer-events: auto; position: relative; display: grid; place-items: center; padding: 0; border: 0; background: transparent; box-shadow: none; flex: none; width: 52px; max-width: 100%; min-height: 44px; margin-left: auto; align-self: flex-end }
-.dsh .dcaf .coffeeQuick .dart { object-fit: contain; width: 100%; height: 44px }
-.dsh .dcaf .coffeeQuick span { position: absolute; bottom: 0; right: 0; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; color: var(--surface); background: var(--ink); font-size: 17px; line-height: 1 }
+.dsh .dcaf .coffeeQuick { pointer-events: auto; position: absolute; top: -9px; right: 0; display: grid; place-items: center; padding: 0; border: 0; background: transparent; box-shadow: none; width: 44px; height: 44px }
+.dsh .dcaf .coffeeQuick span { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; color: var(--accent-ink); background: var(--accent); font-size: 23px; font-weight: 700; line-height: 1 }
 .cafl .coffeeAdd { min-height: 44px; width: 100%; margin-top: 8px; color: var(--ink); background: var(--surface) }
 #coffeeDialog { margin: auto; padding: 18px; width: min(390px,94vw); border-radius: 22px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); overscroll-behavior: contain }
 #coffeeDialog::backdrop { background: color-mix(in srgb,var(--ink) 35%,transparent) }
@@ -1519,7 +1518,7 @@ body:has(#nightDetail[open]) { overflow: hidden }
 .dsh .drec .dval { grid-column: 2; grid-row: 1; font-size: clamp(14px,10.5cqi,19px); overflow-wrap: anywhere }
 .dsh .drec .dbx > .dart { grid-column: 3; grid-row: 1; width: 100%; max-width: 100% }
 .dsh .drec .small { grid-column: 1/-1; grid-row: 2 }
-.dsh .dcaf .coffeeQuick { align-self: center; width: 29%; min-width: 44px }
+.dsh .dcaf .dbx > .dart { width: 29%; height: 44px }
 .dsh .dcaf .dtx .small { font-size: clamp(11px,7cqi,13px) }
 .dsh .dwat .dwb { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; margin: 2px 0 0 }
 .dsh .dwat .dwb .dplus { min-height: 44px; padding: 0; font-size: clamp(11px,8cqi,14px); border: 0; border-radius: 9px; background: var(--surface); color: var(--ink); gap: 2px }
@@ -1570,7 +1569,7 @@ body:has(#nightDetail[open]) { overflow: hidden }
   .dsh .dcaf .dbx { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 1px }
   .dsh .dcaf .dtx { display: contents }
   .dsh .dcaf .dtx .small { grid-column: 1/-1; grid-row: 2 }
-  .dsh .dcaf .coffeeQuick { grid-area: 1/2 }
+  .dsh .dcaf .dbx > .dart { grid-area: 1/2; width: 100%; max-width: 100% }
   .dsh .dwat .dtx .small { grid-area: 3/1/4/3; text-align: left }
   .dsh .dwat .dbx > .dbot.dbart { grid-row: 1/4; height: 36px }
   .dsh .dwat .dwb { grid-row: 4; margin-inline: -5px }
@@ -1599,3 +1598,16 @@ body:has(#nightDetail[open]) { overflow: hidden }
 .rwFlag, .dsh .rwLink { background: color-mix(in srgb,var(--dot) 15%,var(--surface)); color: var(--ink); padding: 9px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; margin: 6px 0 }
 .dsh .rwLink { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; text-align: left; gap: 6px; border: 0 }
 .dsh .rwLink span { font-size: 20px }
+
+/* Schrittziel in Aktivität und auf Heute */
+#hbody .stepGoalRow { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px }
+#stepGoal { width: 8em; max-width: 46%; min-width: 0; min-height: 44px; font-size: 16px; text-align: right }
+#stepGoalMsg { color: var(--bad) }
+.dsh .dst.hasGoal .dbx { display: grid; grid-template-columns: minmax(0,1fr) 26%; gap: 4px }
+.dsh .dst.hasGoal .dbx > .dart { max-width: 100%; width: 100%; height: 42px }
+.dsh .dst.hasGoal .dbx .dval { font-size: clamp(14px,10.6cqi,20px); font-variant-numeric: tabular-nums }
+.dsh .dst.hasGoal .dval .du { font-size: 12px; font-weight: 600; white-space: nowrap }
+.dsh .dst.hasGoal .dtx { min-width: 0; overflow-wrap: normal }
+.stepTrack { margin: 5px 0; height: 5px; background: var(--line); border-radius: 5px; overflow: hidden }
+.stepTrack i { display: block; height: 100%; background: var(--accent); border-radius: inherit }
+.stepTrack.reached i { background: var(--good) }
