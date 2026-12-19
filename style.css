@@ -1586,3 +1586,16 @@ body:has(#nightDetail[open]) { overflow: hidden }
 /* Oberhalb der 44 px hohen Schnellwahl öffnet die Karte das Tagebuch. */
 .dsh .dwat .dcov { height: auto; min-height: 0; bottom: 51px }
 .dsh .dwat .dwb .dplus::after { inset: 0 }
+
+/* v409 · Wochenvergleich unter der Tagesform */
+#recWeeks { margin: 14px 0; padding-top: 12px; border-top: 1px solid var(--line) }
+#recWeeks .cafh { padding-right: 12px } /* Tippfläche des i vollständig im Abschnitt */
+#recWeeks table { width: 100%; table-layout: fixed; font-size: clamp(11px,3.2vw,14px); font-variant-numeric: tabular-nums }
+#recWeeks :is(th,td) { text-align: right; white-space: normal; padding: 5px 0; overflow-wrap: anywhere }
+#recWeeks th:first-child { width: 30%; text-align: left }
+#recWeeks th { font-weight: 500; color: var(--muted) }
+#recWeeks td:last-child { font-weight: 700 }
+#recWeeks p.small { margin: 7px 0 0 }
+.rwFlag, .dsh .rwLink { background: color-mix(in srgb,var(--dot) 15%,var(--surface)); color: var(--ink); padding: 9px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; margin: 6px 0 }
+.dsh .rwLink { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; text-align: left; gap: 6px; border: 0 }
+.dsh .rwLink span { font-size: 20px }
