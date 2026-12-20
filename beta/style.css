@@ -308,6 +308,8 @@ body.cardioonly .tabs button[data-tab="plan"] { display: none }
 .fcat { margin: 14px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
 .frow { border-bottom: 1px solid var(--line) }
 .fline { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; border: 0; background: none; padding: 9px 0; min-height: 0; text-align: left; font-weight: 400; border-radius: 0 }
+.fline.foodMacros { flex-direction: column; align-items: stretch; gap: 1px }
+.foodMacros .nmac { column-gap: 8px; line-height: 1.4 }
 .fline .fn { font-weight: 600; min-width: 0; overflow-wrap: break-word; flex: 1 1 auto }
 .fline .muted { font-size: 13px; white-space: normal; text-align: right; flex: 0 1 auto } /* v217: darf umbrechen, damit Namen nicht im Wort getrennt werden */
 .frow.open .fitem { border-bottom: 0; padding-top: 0 }
@@ -363,7 +365,7 @@ input[type="date"] { -webkit-appearance: none; appearance: none; display: block;
 input[type="date"]::-webkit-date-and-time-value { text-align: left }
 .bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
 .bgrid .full { grid-column: 1 / -1 }
-.hbox .hrow { margin-top: 12px } #wcorr .hbox .hrow { margin-top: 0 } #wcorr .htop { margin: 4px 0 12px }
+.hbox .hrow { margin-top: 12px } #wcorr .hbox .hrow { margin-top: 0 } #wcorr .htop { margin: 0 }
 .hbox .hmsg { margin: 8px 0 0 }
 .recamp { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--sunken) } .recamp p { margin: 0 } .recword { font-size: 20px; font-weight: 700; text-transform: capitalize }
 .recamp.recl0 { background: color-mix(in srgb, var(--good) 14%, var(--surface)) } .recamp.recl1 { background: color-mix(in srgb, var(--dot) 16%, var(--surface)) } .recamp.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--surface)) }
@@ -760,8 +762,33 @@ button, select, input { touch-action: manipulation } body:not(.reporting) { touc
 .vsinfo { position: absolute; right: 2%; top: 2%; } .vsinfo .ibtn { margin: 0 }
 .vsnotel { margin: 4px 0 8px; padding: 8px 10px; border-radius: 12px; background: var(--sunken); display: flex; flex-wrap: wrap; gap: 6px; align-items: center } .vsnotel > p { margin: 0; flex-basis: 100% }
 .vsdet { margin-top: 6px }
+/* v372 (#51, Besitzer 16.12.2026): Vorrat als offenes Regal – vier Plätze je Ebene, mindestens fünf Ebenen; Holz, Böden und Licht nur per CSS */
+:root { --vs-frame: #c8955e; --vs-frame2: #b07c46; --vs-back: #f3e3c8; --vs-back2: #ead4b0; --vs-board: #c98f52; --vs-edge: #9e6732; --vs-light: rgba(255, 214, 140, .38); --vs-spot: rgba(255, 220, 160, .34); --vs-lamp: rgba(255, 246, 225, .85) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vs-frame: #4a2e1a; --vs-frame2: #3a2314; --vs-back: #24160d; --vs-back2: #1b100a; --vs-board: #5e3b21; --vs-edge: #3b2313; --vs-light: rgba(255, 226, 170, .2); --vs-spot: rgba(255, 226, 170, .36); --vs-lamp: rgba(255, 244, 220, .95) } }
+:root[data-theme="dark"], [data-look] { --vs-frame: #4a2e1a; --vs-frame2: #3a2314; --vs-back: #24160d; --vs-back2: #1b100a; --vs-board: #5e3b21; --vs-edge: #3b2313; --vs-light: rgba(255, 226, 170, .2); --vs-spot: rgba(255, 226, 170, .36); --vs-lamp: rgba(255, 244, 220, .95) }
+.vstop { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px }
+.vstop .vsnote { position: relative; left: auto; top: auto; width: auto; height: auto; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 14px/1 var(--body) }
+.vstop .vsnote b { position: static; display: inline-block; margin-left: 6px; box-shadow: none; vertical-align: 1px }
+.vs.vsr { --row: 27cqw; --bd: 2.6cqw; aspect-ratio: auto; margin: 0 0 4px; padding: 2.4cqw 2.4cqw 0; border-radius: 16px; background: linear-gradient(90deg, var(--vs-frame2), var(--vs-frame) 8%, var(--vs-frame) 92%, var(--vs-frame2)); box-shadow: 0 2px 10px rgba(60, 30, 0, .18) }
+.vsr .vsgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--row); min-height: calc(var(--lv, 5) * var(--row)); border-radius: 9px 9px 0 0; overflow: hidden;
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row) - var(--bd)), var(--vs-board) calc(var(--row) - var(--bd)) calc(var(--row) - .7cqw), var(--vs-edge) calc(var(--row) - .7cqw) var(--row)),
+    radial-gradient(ellipse 11% 5% at 50% 0, var(--vs-lamp), transparent 100%) 0 0 / 25% var(--row),
+    radial-gradient(ellipse 62% 78% at 50% 0, var(--vs-spot), transparent 100%) 0 0 / 25% var(--row),
+    repeating-linear-gradient(to bottom, var(--vs-light) 0, transparent 5cqw, transparent var(--row)), linear-gradient(var(--vs-back), var(--vs-back2)) } /* v375: warme Spots unter jedem Boden je Platz (#51) */
+.vsr .vsit { position: relative; height: var(--row); min-width: 0; padding: 0 0 var(--bd); justify-content: flex-end }
+.vsr .vsim { height: calc(var(--row) - var(--bd) - 1.4cqw); width: 100%; display: flex; align-items: flex-end; justify-content: center }
+.vsr .vsim img { max-width: 94%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 .5cqw .5cqw rgba(40, 20, 0, .35)) }
+.vsr .vsit.vsq .vsim img { margin-bottom: -1.6cqw }
+.vsr .vstw { position: absolute; left: 0; right: 0; bottom: .1cqw; height: auto; z-index: 2 }
+.vsr .vstag { font-size: 11px; padding: 2px 5px }
+.vsr .vsgap { display: block }
+.vsr .vsit.vstarget { outline: 2px dashed var(--accent); outline-offset: -3px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent) }
+.vsr .vsit { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none }
+.vsdet .cbrow2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px }
+.vsdet .cbn { white-space: normal; overflow-wrap: anywhere; overflow: visible; text-overflow: clip }
+.vsdet .cbchev { grid-area: 1 / 2 }
+.vsdet .cbrow2 > :nth-child(2) { grid-column: 1 / -1 }
 .vsit.vsdrag { opacity: .3 } .vsghost { position: fixed; z-index: 80; pointer-events: none; transform: scale(1.12); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)) }
-.vsmark { flex: 0 0 auto; align-self: flex-start; width: 3px; height: var(--ia); margin: 0 -1px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 6px var(--accent) }
 .chips.hsec button { position: relative } .hbadge { position: absolute; top: -7px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #e5484d; color: #fff; font: 700 11px/18px var(--body); text-align: center; box-shadow: 0 0 0 2px var(--bg) }
 .cupboard { background: var(--sunken); border-radius: 12px; padding: 8px 10px 4px; margin: 4px 0 8px } .cupboard > p { margin: 0 0 2px }
 .cbrow2 { display: flex; align-items: flex-end; gap: 10px; width: 100%; background: none; border: 0; border-bottom: 3px solid var(--line); border-radius: 0; padding: 6px 0 3px; min-height: 0; text-align: left; font-weight: 400; color: var(--ink) } .cbrow2:last-child { border-bottom-color: transparent } .cbrow2 .cbchev { margin-left: auto; align-self: center } .cbrow2.off .cbn { color: var(--muted) } .cbrow2.open { border-bottom: 0 } .scard.inshelf { border-bottom: 3px solid var(--line); padding-bottom: 6px }
@@ -1065,24 +1092,54 @@ body.ndragging, body.ndragging * { -webkit-user-select: none; user-select: none;
 /* Neugestaltung 2: neue Navigation (Schalter "tlbeta-navneu"): eine Bereichsleiste #navsub unter den Reitern statt der Bereichsknöpfe in Ernährung und Körper */
 html.navneu #tab-home > .chips.hsec, html.navneu #bsecbar { display: none }
 /* Neugestaltung 3 (v360): Bereiche der neuen Navigation – data-nsub an <html> (navMark) zeigt in einer Ansicht nur die Blöcke des Bereichs */
-.wclink { display: none; align-self: flex-start; padding: 6px 0 }
 html.navneu[data-nsub="tr-ein"] #calwrap { display: none }
 html.navneu[data-nsub="tr-kal"] #tab-train > :not(#calwrap) { display: none }
-/* Gesundheit/Körper: Health-Import, letzte Messung, Korridor, Phase und Eintragen – das Diagramm liegt unter Analyse/Körper */
-html.navneu[data-nsub="ges-koe"] #wcorr > :is(.wleg, .wchart, .wchart + .muted, #hbody), html.navneu[data-nsub="ges-koe"] #wcorr .wfbtn { display: none }
-html.navneu[data-nsub="ges-koe"] #wcorr > .wclink { display: block }
+/* Gesundheit/Körper: Health-Import, letzte Messung, Korridor mit Gewichtsdiagramm (seit v366 wieder fest eingeblendet, Besitzer), Phase und Eintragen; Schritte unter Aktivität */
+html.navneu[data-nsub="ges-koe"] #wcorr > #hbody { display: none }
 /* Gesundheit/Aktivität: nur Schritte (und Health-Import in der iPhone-App) */
 html.navneu[data-nsub="ges-akt"] #tab-body > :not(#wcorr), html.navneu[data-nsub="ges-akt"] #wcorr > :not(.htop, #hbody) { display: none }
 /* Analyse/Körper: das eine Gewichtsdiagramm, Messungen und Phasen */
 html.navneu[data-nsub="ana-koe"] #tab-body > #wcorr, html.navneu[data-nsub="ana-koe"] #tab-body > [data-bsec="ph"] { display: flex !important }
-html.navneu[data-nsub="ana-koe"] #wcorr > :not(.wfhead, .wleg, .wchart, .wchart + .muted) { display: none }
+html.navneu[data-nsub="ana-koe"] #wcorr > :not(.wfhead, .wleg, .wchart, #tip-wcinfo) { display: none }
 html.navneu[data-nsub="ana-kraft"] #tab-prog > .cdprog { display: none }
 html.navneu[data-nsub="ana-aus"] #tab-prog > :not(.cdprog) { display: none }
 /* Neugestaltung 4: Ernährung/Tagebuch – Tag wählen im Kopf, Rückblick ohne zweite Tagesliste (das Diagramm wählt den Tag) */
-.foodblk .ddate.tbnav { gap: 2px; align-items: center } .foodblk .dhead:has(.tbnav) { flex-wrap: wrap; row-gap: 4px }
-.tbnav button { min-width: 34px; height: 34px; padding: 0 8px; font-size: 18px; line-height: 1 } .tbnav button:disabled { opacity: .35 }
-.tbnav .tbtoday { font-size: 13px; margin-left: 4px }
-.tbd { position: relative; display: inline-flex; align-items: center; font-weight: 700; padding: 0 4px; margin: 0 }
+/* #89 – Datum und Tagesart teilen sich einen Platz in der Tageswahl. */
+.foodblk .dhead:has(.tbnav) { container: diary / inline-size; flex-wrap: nowrap; gap: 4px }
+.foodblk .ddate.tbnav { gap: 4px; align-items: center }
+.foodblk .tbnav button { width: 44px; height: 44px; min-width: 0; padding: 0; border: 0; border-radius: 13px; font-size: 25px; line-height: 1; background: var(--accent-soft); color: var(--accent) }
+.foodblk .tbnav button:disabled { opacity: .4 }
+.foodblk .tbnav .tbtoday { width: 62px; font-size: 16px; font-weight: 700; background: var(--accent); color: var(--accent-ink) }
+.tbnav .tbd { position: relative; display: grid; place-items: center; min-height: 44px; text-align: center; width: 88px; padding: 0; margin: 0; color: var(--ink); line-height: 1.2 }
+.tbd strong, .tbd small { display: block }
+.tbd strong { font-size: 16px; font-weight: 750 }
+.tbd small { font-size: 11px; margin-top: 2px; font-weight: 500; white-space: normal }
+.tbd .tbTrain { color: var(--accent) }
+.tbd:focus-within { outline: 2px solid var(--accent); border-radius: 8px }
+.tbShort { display: none }
+.foodblk .tbnav + .dpills .phpill { padding: 5px 7px; gap: 3px; letter-spacing: 0 }
+@container diary (max-width: 383px) {
+  .foodblk .tbnav + .dpills .ic { display: none }
+  .foodblk .tbnav + .dpills .phpill { font-size: 10px; padding-inline: 5px }
+  .foodblk .ddate.tbnav { gap: 2px }
+  .foodblk .tbnav .tbtoday { width: 58px }
+}
+@container diary (max-width: 353px) {
+  .tbnav + .dpills .tbFull { display: none }
+  .tbnav + .dpills .tbShort { display: inline }
+  .foodblk .tbnav button { width: 40px }
+  .tbnav .tbd { width: 80px }
+  .tbd strong { font-size: 14px }
+}
+@container diary (max-width: 308px) {
+  .foodblk .tbnav button { width: 34px }
+  .foodblk .tbnav .tbtoday { width: 50px; font-size: 14px }
+  .tbnav .tbd { width: 68px }
+  .tbd strong { font-size: 13px }
+  .tbd small { font-size: 10px }
+  .foodblk .tbnav + .dpills .phpill { font-size: 9px; padding-inline: 3px }
+}
+
 .tbd input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; padding: 0; border: 0 }
 html.navneu #eatday { display: none }
 /* Neugestaltung 5: „Heute“-Übersicht (dashHtml) – eine Kalorienkarte, darunter gleich hohe Karten in zwei Spalten; die ganze Karte ist ein Knopf (.dcov) */
@@ -1094,12 +1151,550 @@ html.navneu #eatday { display: none }
 .dcard p { margin: 0 } .dcard .eyebrow { margin: 0 0 2px }
 .dcov { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; box-shadow: none; z-index: 0 }
 .dcov:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.dcard > :not(.dcov) { position: relative; z-index: 1; pointer-events: none } .dcard > .dplus { pointer-events: auto; align-self: flex-start; margin-top: 6px; min-height: 36px }
-.dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px }
+.dcard > :not(.dcov) { position: relative; z-index: 1; pointer-events: none } .dcard .ibtn, .dcard .itext, .dcard .dwb { pointer-events: auto }
+/* v368: Zeilen mit unterschiedlichen Breiten (Erholung/Gewicht 1:1, Schritte/Schlaf etwa 1:2, Koffein/Trinken 1:1); Karten je Zeile gleich hoch, aber ohne Leerraum-Zwang über die Zeilen */
+.dch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 6px; min-height: 34px } .dch .eyebrow { margin: 0; white-space: nowrap } .dchr { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto }
+/* Füllstand Trinken: ohne Grafik ein schlichter Balken, mit Grafik (heute/trinken-flasche.png, innen durchsichtig) füllt i den Bereich --fl/--ft/--fr/--fb hinter dem Bild */
+.dbot { position: relative; width: 14px; height: 40px; flex: none; overflow: hidden; border-radius: 5px; border: 1.5px solid color-mix(in srgb, var(--muted) 60%, transparent) }
+.dbot i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% * var(--f) / 100); background: color-mix(in srgb, #2f7fc6 55%, var(--surface)) }
+.dbot.dbart { display: block; width: auto; height: 76px; border: 0; border-radius: 0; overflow: visible } .dbot.dbart .dbimg { position: relative; height: 100%; width: auto; max-width: none; display: block }
+/* Innenkontur von trinken-flasche.png (105 × 192). Die Maske bleibt bei jedem Pegel gleich. */
+.dbot.dbart .waterGlass { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: multiply;
+  clip-path: polygon(13% 28%,71% 28%,71% 30%,76% 32%,79% 34%,80% 37%,80% 44%,77% 49%,78% 89%,77% 92%,74% 94%,69% 95.5%,60% 96.6%,50% 97%,35% 97%,24% 96.6%,15% 95.5%,10% 94%,7% 92%,6% 89%,7% 49%,4% 44%,4% 37%,5% 34%,8% 32%,13% 30%) }
+.dbot.dbart i { bottom: 3%; height: calc(69% * var(--f) / 100); background: #3f93e6; opacity: .72 }
+.dwb { display: flex; gap: 6px; margin-top: 6px } .dwb .dplus { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; font-size: 13px }
+.dcaf .dch .ibtn { margin-left: 4px }
+@media (prefers-reduced-motion: no-preference) { .dbot i { transition: height .25s ease-out } }
+@media (max-width: 359px) { .dval { font-size: 20px } } /* v373: alte .drow-Raster (v368) entfernt – sie legten in der Kalorienkarte den Balken neben „gegessen / Ziel“ */
 .dval { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15 } .dval .du { font-size: 13px; font-weight: 600; color: var(--muted) }
 .drec .dval { text-transform: capitalize }
+/* v366: Kalorienkarte der Übersicht = Karte aus dem Tagebuch (kcalBox), ganze Karte führt ins Tagebuch, nur das i ist eigener Knopf */
+.dkc { position: relative; border-radius: 10px } .dkc > .dcov { margin-inline: -6px; width: calc(100% + 12px) } .dkc > .fsec { position: relative; z-index: 1; pointer-events: none }
+.dkc .ibtn, .dkc .itext { pointer-events: auto }
 .dkcal { gap: 8px; background: color-mix(in srgb, var(--pr) 7%, var(--surface)) } .dkline { font-size: 15px } .dkline .dbig { font-size: 30px }
 .dkcal .dtrack { height: 10px } .dfill { height: 100%; border-radius: inherit; background: var(--pr) } .dkcal.over .dfill { background: var(--bad) }
-.drec.recl0 { background: color-mix(in srgb, var(--good) 14%, var(--surface)) } .drec.recl1 { background: color-mix(in srgb, var(--dot) 16%, var(--surface)) } .drec.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--surface)) }
 .dcaf { background: color-mix(in srgb, var(--caf) 11%, var(--surface)) } .dwat { background: color-mix(in srgb, #2f7fc6 9%, var(--surface)) }
 #navsub[hidden] { display: none }
+/* Neugestaltung 8 (#3, Besitzer 16.12.2026): Hauptnavigation als schwebende Glas-Leiste unten; oben nur Kopfzeile und die Text-Unternavigation #navsub.
+   Die Leiste bleibt .tabs (data-nav), nur ihre Lage ändert sich. Kein overflow/transform an Vorfahren der klebenden #navsub. */
+html.navneu.navneu .tabs { position: fixed; top: auto; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); max-width: 480px; margin-inline: auto; z-index: 15; gap: 0; padding: 5px; border-radius: 26px;
+  background: color-mix(in srgb, var(--surface) 62%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: 0 10px 28px -10px rgba(0, 0, 0, .35), inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent); transition: opacity .18s, translate .2s }
+html.navneu.navneu .tabs button { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 1px 5px; gap: 2px; border: 0; border-radius: 21px; background: none; box-shadow: none; text-shadow: none; color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; overflow: visible }
+html.navneu.navneu .tabs button span { display: block; max-width: 100%; line-height: 1.15 }
+html.navneu.navneu .tabs button .tabico { stroke: currentColor; width: 23px; height: 23px }
+html.navneu.navneu .tabs button[aria-selected="true"] { color: var(--accent); border: 0; box-shadow: none; font-weight: 700 }
+html.navneu.navneu .tabs button[aria-selected="true"] .tabico { stroke: var(--accent); stroke-width: 2; filter: none }
+html.navneu.navneu .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+.navpill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 21px; background: color-mix(in srgb, var(--accent) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); pointer-events: none; opacity: 0 }
+.navpill.on { opacity: 1; transition: transform .28s cubic-bezier(.3, .8, .3, 1), width .28s cubic-bezier(.3, .8, .3, 1), opacity .15s }
+@media (prefers-reduced-motion: reduce) { .navpill.on, html.navneu.navneu .tabs { transition: none } }
+html.navneu.navneu.kbd .tabs { opacity: 0; pointer-events: none; translate: 0 130% } /* Tastatur offen: Leiste weg, damit nichts Eingaben verdeckt */
+html.navneu .wrap { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) }
+html.navneu #tab-home > .chips.hsec, html.navneu #navsub { top: env(safe-area-inset-top, 0px) }
+html.navneu #navsub { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 4px; padding-block: 4px 0; border-bottom: 1px solid var(--line) }
+html.navneu #navsub::-webkit-scrollbar { display: none }
+html.navneu #navsub button { flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: 15px; font-weight: 600; border-bottom: 2.5px solid transparent; margin-bottom: -1px }
+html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+@media (max-width: 350px) { html.navneu.navneu .tabs { left: 6px; right: 6px; padding: 4px } html.navneu.navneu .tabs button { font-size: 10px; letter-spacing: -.1px } html.navneu.navneu .tabs button .tabico { width: 21px; height: 21px } html.navneu #navsub button { padding-inline: 10px; font-size: 14px } }
+/* v369 (#48, Besitzer 16.12.2026): Erholung → Verlauf. Schlaf-Karte mit gestapelten Balken (7 Nächte), darunter Ruhepuls und HRV als zwei Karten.
+   Phasenfarben und Akzente nur über diese Tokens (hell/dunkel). */
+:root { --sl-t: #1e3a8a; --sl-k: #3b82f6; --sl-r: #a78bfa; --sl-w: #dbe3f0; --hr: #e11d48; --hrv: #0d9488 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sl-t: #3f5fd8; --sl-k: #6fa3ff; --sl-r: #c4b5fd; --sl-w: #56647e; --hr: #fb7185; --hrv: #2dd4bf } }
+:root[data-theme="dark"], :root[data-look] { --sl-t: #3f5fd8; --sl-k: #6fa3ff; --sl-r: #c4b5fd; --sl-w: #56647e; --hr: #fb7185; --hrv: #2dd4bf }
+#rhist .slcard, #rhist .vtcard { background: var(--sunken); border-radius: 16px; padding: 12px 12px 10px; min-width: 0 }
+#rhist .slcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 4px 12px; align-items: end; margin-top: 6px }
+#rhist .slcard > .itext { grid-column: 1 / -1 }
+#rhist .vthd { display: flex; align-items: center; gap: 6px; min-width: 0 } #rhist .vthd .eyebrow { margin: 0; flex: 1 1 auto; min-width: 0 } #rhist .vthd .ibtn { flex: none }
+#rhist .slcard .dill { width: 40px; height: 26px }
+#rhist .vtbig { margin: 6px 0 0; font-size: 26px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums } #rhist .vtbig .du { font-size: 13px; font-weight: 600; color: var(--muted) }
+#rhist .vtbig + .small { margin: 1px 0 0 }
+#rhist .slavg { margin: 8px 0 0 } #rhist .slleg { display: flex; flex-wrap: wrap; gap: 2px 9px; margin: 5px 0 0 } #rhist .slleg span { white-space: nowrap }
+#rhist .slleg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: 0 }
+#rhist .slt { background: var(--sl-t) } #rhist .slk, #rhist .sls { background: var(--sl-k) } #rhist .slr { background: var(--sl-r) } #rhist .slw { background: var(--sl-w) } #rhist .slb { background: var(--sl-w) }
+#rhist .slleg i.slw { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent) }
+#rhist .slplot { position: relative; display: flex; gap: 4px; height: 112px; padding: 0 0 0 20px }
+#rhist .slgrid { position: absolute; left: 0; right: 0; top: 14px; bottom: 16px; pointer-events: none; z-index: 1; border-bottom: 1px solid color-mix(in srgb, var(--muted) 45%, transparent) }
+#rhist .slgrid b { position: absolute; left: 0; font-size: 9px; font-weight: 600; color: var(--muted); line-height: 1 } #rhist .slz { bottom: -4px }
+#rhist .slref { position: absolute; left: 20px; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--muted) 75%, transparent) }
+#rhist .slref b { left: -20px; top: -5px }
+#rhist .slcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center }
+#rhist .sldur { height: 14px; font-size: 9.5px; font-weight: 600; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 14px }
+#rhist .slbar { flex: 1 1 auto; width: 100%; max-width: 22px; display: flex; flex-direction: column-reverse; border-radius: 6px; overflow: hidden }
+#rhist .slbar i { display: block; flex: none } #rhist .slbar i + i { border-bottom: 1px solid var(--sunken) }
+#rhist .slwd { height: 16px; font-size: 10px; color: var(--muted); line-height: 16px; white-space: nowrap } #rhist .slcol.now .slwd { color: var(--ink); font-weight: 700 }
+#rhist .vtgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px }
+#rhist .vtgrid + .itext { margin-top: 8px }
+#rhist .vtico { width: 18px; height: 18px; flex: none; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+#rhist .vthr .vtico { stroke: var(--hr); fill: color-mix(in srgb, var(--hr) 18%, transparent) } #rhist .vthrv .vtico { stroke: var(--hrv) }
+#rhist .vtsub { margin: 2px 0 4px; line-height: 1.3 }
+#rhist .vtchart { display: block; width: 100%; height: auto; overflow: visible }
+#rhist .vtchart text { font-size: 8px; fill: var(--muted) } #rhist .vtchart .vtax { stroke: color-mix(in srgb, var(--muted) 55%, transparent); stroke-width: .8 } #rhist .vtchart .vtgr { stroke: var(--line); stroke-width: .6 }
+#rhist .vtchart .vtavg { stroke: var(--muted); stroke-width: .8; stroke-dasharray: 3 3 }
+#rhist .vthr .vtchart polyline { stroke: var(--hr) } #rhist .vthrv .vtchart polyline { stroke: var(--hrv) }
+#rhist .vtchart polyline { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round }
+#rhist .vthr .vtchart circle { fill: var(--hr) } #rhist .vthrv .vtchart circle { fill: var(--hrv) }
+#rhist .vthr .vtarea { fill: color-mix(in srgb, var(--hr) 13%, transparent) } #rhist .vthrv .vtarea { fill: color-mix(in srgb, var(--hrv) 14%, transparent) }
+#rhist .vtdays { display: flex; justify-content: space-between; margin: 2px 0 0 18px; font-size: 10px }
+@media (max-width: 400px) { #rhist .slcard { grid-template-columns: minmax(0, 1fr) } #rhist .slchart { margin-top: 8px } }
+@media (max-width: 359px) { #rhist .vtcard .vthd { gap: 4px } #rhist .vtcard .eyebrow { font-size: 10px; letter-spacing: 0 } #rhist .vtcard .vtico { width: 15px; height: 15px } #rhist .vtdays span:nth-child(2) { display: none } #rhist .vtbig { font-size: 22px } #rhist .vtcard { padding: 10px 9px 8px } #rhist .vtsub { font-size: 11px } }
+/* v404: gleich große Heute-Karten, Reihenfolge und Sichtbarkeit bleiben einstellbar. */
+.dsh .dgrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: 1fr; align-items: stretch; gap: 9px }
+.dsh .dgrid .dcard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none }
+.dsh.editing .dcov, .dsh.editing .dplus, .dsh.editing .dcard .ibtn { pointer-events: none }
+.dsh.editing .dgrid .dcard { outline: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: -1.5px; min-height: 118px }
+.dsh .dcard.drag { opacity: .75; outline-style: solid }
+.dsh .dcard > .dedit { position: absolute; inset: 0; z-index: 3; pointer-events: auto; display: grid; grid-template-columns: repeat(3, 36px); align-content: center; justify-content: center; gap: 5px; padding: 6px; border-radius: inherit; background: color-mix(in srgb, var(--surface) 82%, transparent) }
+.dedit .dedn { grid-column: 1 / -1; text-align: center; white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--ink) }
+.dedit button { min-width: 0; min-height: 36px; padding: 0; border-radius: 10px; font-size: 15px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); color: var(--ink) }
+.dedit .dgrip { touch-action: none; cursor: grab } .dedit .dgrip .ic { width: 18px; height: 18px; fill: var(--muted); stroke: none; vertical-align: middle }
+.dedit button:disabled { opacity: .35 }
+.dedbar { display: flex; flex-direction: column; gap: 8px; margin-top: 10px } .dedbar p { margin: 0 } .dedbar .row { display: flex; gap: 8px; justify-content: space-between }
+.dedin { margin: 8px 0 0; text-align: right }
+.wqrow { display: flex; gap: 8px } .wqrow label { flex: 1 1 0; min-width: 0 }
+
+/* v371 Design-Bilder (ART, app/design/assets.py): Größen je Karte, damit die Bilder wirken, ohne den Text zu verdrängen */
+.art { display: block; width: auto; max-width: 100%; flex: none; object-fit: contain; pointer-events: none }
+.dart { height: 56px; max-width: 50% } .dart-st { height: 46px } .dart-sl { height: 64px } .dart-rec { height: 56px } .dchr .dart { max-width: none } .dchr { gap: 4px }
+.dhead .dart-kcal { height: 48px; max-width: 28%; margin-inline: auto 6px } /* Kalorienkarte: Bild in der Kopfzeile, verdrängt keine Zahlen */
+@media (max-width: 359px) { .dhead .dart-kcal { display: none } .dart, .dart-sl, .dart-rec { height: 40px } .dart-st { height: 34px } .dbot.dbart { height: 56px } }
+.damp { flex: none; display: inline-flex; flex-direction: column; gap: 3px; padding: 4px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 8%, transparent) }
+.damp i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 35%, transparent) }
+.damp i.on.l2 { background: var(--bad) } .damp i.on.l1 { background: var(--dot) } .damp i.on.l0 { background: var(--good) }
+
+/* v373 Heute kompakt (Besitzer 16.12.2026): Überschrift und Werte links, Bild rechts; Innenabstand 12 px, Abstand 9 px; Karten heben sich im Dunkeln ab */
+.dsh { --dcb: var(--sunken); --dcl: transparent }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) } }
+:root[data-theme="dark"] .dsh, [data-look] .dsh { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) }
+.dsh { gap: 10px }
+.dsh .dcard { padding: 12px; gap: 6px; border-radius: 14px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl) }
+.dsh .dcard.drec.recl0 { background: color-mix(in srgb, var(--good) 13%, var(--dcb)) }
+.dsh .dcard.drec.recl1 { background: color-mix(in srgb, var(--dot) 13%, var(--dcb)) }
+.dsh .dcard.drec.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--dcb)) }
+.dsh .dwt, .dsh .dst, .dsh .dsl { background: var(--dcb) }
+.dsh .dkc .dkcal, .dsh .dkc > .fsec { box-shadow: inset 0 0 0 1px var(--dcl); border-radius: 14px }
+.dbx { display: flex; align-items: center; gap: 8px; min-width: 0 } .dtx { flex: 1 1 auto; min-width: 0 } .dtx .eyebrow { margin: 0 0 3px; white-space: nowrap } .dtx .dval { margin: 0 }
+.dsh .dbx > .dart, .dsh .dbx > .dside, .dsh .dbx > .dbot { flex: 0 1 auto; margin-left: auto; min-width: 0 }
+.dsh .dart { height: 62px; width: auto; max-width: 100%; object-fit: contain } .dsh .dart-st { height: 46px } .dsh .dart-sl { height: 66px } .dsh .dart-caf { height: 58px }
+.dsh .dside { display: flex; align-items: center; gap: 6px; flex: none }
+.dsh .dside .dart { height: 58px }
+.dsh .damp { gap: 4px; padding: 5px; border-radius: 11px } .dsh .damp i { width: 13px; height: 13px }
+.dsh .dbot.dbart { height: 100px } .dsh .dwb { margin-top: 2px } .dsh .dwb .dplus { font-size: 13px; white-space: nowrap } .dsh .dwb .dplus .du { font-size: 11px; font-weight: 600; color: inherit; opacity: .75 }
+.dsh .dst .dbx { gap: 4px } .dsh .dst .dart { max-width: 46% } .dsh .dst .dval { font-size: 20px }
+.dsh .dhead { flex-wrap: nowrap; gap: 6px } .dsh .ddate { flex: none } .dsh .dpills { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px }
+@media (max-width: 359px) { .dsh .dart, .dsh .dside .dart, .dsh .dart-sl, .dsh .dart-caf { height: 44px } .dsh .dart-st { height: 34px } .dsh .dbot.dbart { height: 80px } }
+/* v373 Feinschliff: Textspalte nie schmaler als ihr längstes Wort, das Bild gibt nach; Ampel waagerecht unter dem Wert; ml unter der Menge */
+.dsh .dtx { min-width: min-content } .dsh .dbx > .dart, .dsh .dbx > .dbot { flex: 0 1 auto }
+.dsh .drec .dval { font-size: 19px; line-height: 1.15 } .dsh .drec .damp { flex-flow: column nowrap; gap: 4px; padding: 6px 4px; margin-top: 5px } .dsh .drec .damp i { width: 14px; height: 14px }
+.dsh .dwt .dart { height: 56px } .dsh .dst .dart { height: 38px } .dsh .dst .dval { font-size: 19px }
+.dsh .dwb .dplus { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.05; padding: 3px 2px; min-height: 46px } .dsh .dwb .dplus .du { display: block; font-size: 10.5px }
+.dsh .nw { white-space: nowrap }
+/* v373: Überschrift oben über die ganze Breite, darunter Werte links und Bild rechts; Bilder schrumpfen nicht, Werte brechen um */
+.dsh .dcard > .eyebrow { margin: 0; white-space: nowrap }
+.dsh .dtx { min-width: min-content } .dsh .dbx > .dart, .dsh .dbx > .dbot, .dsh .dbx > .dside { flex: none }
+.dsh .dbx { align-items: center } .dsh .dwat .dbx { align-items: flex-end }
+.dsh .dst .dart { height: 34px } .dsh .dst .dval { font-size: 18px } .dsh .dcaf .dart { height: 52px } .dsh .drec .dart { height: 58px }
+@media (max-width: 399px) {
+  .dsh .dst .dart { height: 24px } .dsh .dst .dbx { gap: 4px }
+  .dsh .dcaf .nw { white-space: normal } .dsh .dcaf .dart { height: 42px } .dsh .drec .dart, .dsh .dwt .dart { height: 46px } .dsh .dsl .dart { height: 54px }
+  .mopen { white-space: normal; font-size: 11px; align-items: flex-start } .mopen .mdt { margin-top: 3px; flex: none }
+}
+@media (max-width: 359px) { .dsh .drec .dart, .dsh .dwt .dart, .dsh .dsl .dart, .dsh .dcaf .dart { height: 36px } .dsh .drec .dval, .dsh .dsl .dval { font-size: 17px } .dsh .dst .dart { height: 22px } }
+@media (max-width: 359px) { .dline { flex-wrap: wrap; row-gap: 2px } }
+@media (max-width: 359px) { .dsh .drec .dart { height: 30px } .dsh .drec .dval { font-size: 16px } .dsh .drec .damp i { width: 12px; height: 12px } }
+.dsh .dcaf { background: color-mix(in srgb, var(--caf) 14%, var(--dcb)) } /* v374: Koffeinkarte wieder lila getönt (Besitzer) */
+/* v375 (Besitzer): Zahlen kräftiger – Werte fetter, Koffein in seiner Farbe, Nebenwerte dunkler */
+.dsh .dcard .dval { font-weight: 800 } .dsh .dcaf .dval { color: var(--caf) } .dsh .dcaf .small { color: var(--ink); font-weight: 600 }
+.dsh .dcaf { background: color-mix(in srgb, var(--caf) 20%, var(--dcb)) } .dsh .dcaf .small { color: var(--caf); font-weight: 700 }
+/* v377 (Besitzer): Makrowerte in ihren Farben; „über dem Ziel“ (nur Fett/KH) markiert jetzt das Ziel in Rot statt den Wert in Gelb */
+.mval.mv-p b { color: color-mix(in srgb, var(--pr) 78%, var(--ink)) } .mval.mv-f b { color: color-mix(in srgb, var(--m-f) 72%, var(--ink)) } .mval.mv-c b { color: color-mix(in srgb, var(--m-c) 72%, var(--ink)) }
+.mval .mgo.fover { color: var(--bad); font-weight: 700 }
+/* v378 (Besitzer): Karten passen sich ihrer eigenen Breite an (Position frei wählbar) – Container-Abfragen je Karte statt Bildschirmbreite.
+   Die Karte ist Container: ihr Inhalt kann sie nicht mehr verbreitern (vorher schob min-content die ganze Seite zur Seite). */
+.dsh .dgrid > .dcard { container-type: inline-size; min-width: 0 }
+.dsh .dcard .dtx { min-width: 0 }
+/* mittel schmal: Bild bleibt rechts, wird kleiner; Nebenwerte dürfen umbrechen */
+@container (max-width: 219px) {
+  .dsh .dbx { gap: 6px } .dsh .nw { white-space: normal }
+  .dsh .dbx > .dart { height: 46px; max-width: 42% } .dsh .dst .dbx > .dart { height: 30px }
+  .dsh .dwat .dbot.dbart { height: 84px }
+}
+/* schmal (klein, oder mittel auf kleinen iPhones): Bild unter die Werte, rechts unten */
+@container (max-width: 149px) {
+  .dsh .dbx { flex-direction: column; align-items: stretch; gap: 4px } .dsh .dwat .dbx { align-items: stretch }
+  .dsh .dbx > .dart, .dsh .dbx > .dbot, .dsh .dbx > .dside { align-self: flex-end; margin-left: 0; max-width: 100% }
+  .dsh .dbx > .dart { height: 44px } .dsh .dsl .dbx > .dart { height: 48px } .dsh .dst .dbx > .dart { height: 28px }
+  .dsh .dwat .dbot.dbart { height: 70px; align-self: center }
+  .dsh .dcard .dval { font-size: min(26px, 23cqi) } .dsh .dcard .small { font-size: 12px; line-height: 1.3 }
+  .dsh .dcard > .eyebrow, .dsh .dtx .eyebrow { white-space: normal; overflow-wrap: anywhere }
+  .dsh .dcard > .dedit { grid-template-columns: repeat(3, minmax(0, 36px)); gap: 3px; padding: 3px }
+  .dsh .dedit .dedn { font-size: 12px }
+  .dsh .dwb { gap: 4px } .dsh .dwb .dplus { font-size: 12px; padding: 3px 1px }
+}
+@container (max-width: 149px) { .dsh .dcaf .small { font-size: 11px; letter-spacing: -.1px } .dsh .dcaf .nw { white-space: nowrap } }
+@container (max-width: 79px) { .dsh .dcaf .nw { white-space: normal } }
+@container (max-width: 117px) {
+  .dsh .dcard .dtx { overflow-wrap: anywhere }
+}
+
+/* Gewicht – Verlauf und Legende bleiben auch im Vollbild farbgleich. */
+.wchart, .wleg {
+  --wc-blue: color-mix(in srgb, #104aff 82%, var(--ink));
+  --wc-meas: color-mix(in srgb, #3972ff 66%, var(--surface));
+  --s3: color-mix(in srgb, #fc286a 86%, var(--ink));
+  --wc-grid: color-mix(in srgb, #6482bf 17%, transparent);
+  --wc-goal: color-mix(in srgb, #04a548 81%, var(--ink));
+}
+.chart.wchart .cband.ph-cut { fill: #ff9a54; opacity: .16 }
+.chart.wchart .cline.ph-cut { stroke: #f88735; opacity: .85; stroke-dasharray: 6 4 }
+.chart.wchart .wavg, .wleg .lgs-a, .chart.wchart .wkpt, .chart.wchart .wfc { stroke: var(--wc-blue) }
+.chart.wchart .wavg { stroke-width: 2.3 }
+.chart.wchart .ln.lnday, .chart.wchart .pt.ptday { stroke-width: 1.2 }
+.chart.wchart .end { fill: var(--wc-blue); stroke: var(--surface); stroke-width: 1.5 }
+.chart.wchart .todaycol { fill: var(--wc-blue); opacity: .1 }
+.chart.wchart text.now, .chart.wchart text.wklab { fill: var(--wc-blue); font-weight: 750 }
+.chart.wchart .kfapt { stroke: var(--surface); stroke-width: 1.1 }
+.wleg .lgs-fp { fill: var(--surface); stroke: var(--s3); stroke-width: 1.4 }
+.chart.wchart .wgoal rect { fill: #087c3b }
+.chart.wchart .wgoal text { fill: white; font-size: 11px; font-weight: 700; stroke: none }
+.chart.wchart .goalline { stroke-width: 1.2 }
+.wleg:not(.wlsel) { justify-content: space-between; row-gap: 6px }
+.wcsummary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px } .wcsummary > .advice { flex-basis: 100% }
+.wcsummary > p { margin: 0 }
+.wcsummary > .hint { border-radius: 14px; max-width: 100% }
+.wcsummary > .hint.up::before { content: "✓ "; font-weight: 800 }
+
+/* Seitenanzeige über der Reiterleiste, ohne die Berührungsfläche zu blockieren */
+.tabs .navdots:not([hidden]) { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); display: flex; gap: 9px; padding: 5px 9px; pointer-events: none; border-radius: 20px; background: color-mix(in srgb, var(--surface) 88%, transparent) }
+.navdots > i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); opacity: .35 }
+.navdots > i.on { opacity: 1 }
+
+#hbody .stdates { display: grid; grid-template-columns: repeat(14,minmax(0,1fr)); margin-top: 6px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted) }
+#hbody .stdates span { justify-self: center; white-space: nowrap }
+#hbody .stdates span:first-child { justify-self: start }
+#hbody .stdates span:last-child { justify-self: end; font-weight: 700; color: var(--accent) }
+#hbody .steps .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+
+#wcorr { position: relative }
+#wcorr .wfhead { justify-content: flex-end }
+html[data-nsub="ges-koe"] #wcorr .htop:has(+ .wfhead) .hrow { padding-right: 76px; flex-wrap: wrap }
+html[data-nsub="ges-koe"] #wcorr .htop + .wfhead { position: absolute; right: 12px; top: 12px }
+@media (max-width: 370px) {
+  html[data-nsub="ges-koe"] #wcorr .htop:has(+ .wfhead) .hrow { padding-right: 0 }
+  html[data-nsub="ges-koe"] #wcorr .htop + .wfhead { position: static }
+}
+
+#navsub button.new { position: relative }
+#navsub button.new::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); position: absolute; top: 6px; right: 3px }
+html.navneu .changedSpot { outline: 2px solid var(--dot); outline-offset: -2px; border-radius: 12px }
+
+.vsmoves { display: flex; align-items: center; gap: 6px }
+.vsmoves span { margin-right: auto }
+.vsmoves button { width: 44px; min-height: 44px; padding: 0; font-size: 22px }
+
+/* Einheitliche Info-Position am zugehörigen Abschnitt oder Feld. */
+:is(h2,h3,h4,label > span,.lab > span,.mline):has(> button.ibtn) {
+  position: relative; padding-inline-end: 32px; min-height: 22px;
+}
+:is(label,.lab) > span:has(> button.ibtn) { display: block; width: 100%; box-sizing: border-box }
+:is(h2,h3,h4,label > span,.lab > span,.mline) > button.ibtn { position: absolute; top: 0; right: 0; margin: 0 }
+.tip > .tipbtn { align-self: stretch; width: 100%; text-align: left; justify-content: space-between; min-height: 32px }
+.tip > .tipbtn .ibtn { order: 1; margin: 0 }
+:is(.cafh,.vstop,.vthd,.wtx,.nl,.wfhead,.stline,.dcard > .eyebrow) > button.ibtn { margin: 0 0 0 auto; flex: none }
+.wfhead > button.ibtn { margin: 0 }
+#wcorr .wfhead { gap: 14px }
+.dsh .dcaf > .eyebrow { display: flex; align-items: center; flex-wrap: wrap }
+.dsh .dcard.dcaf > .eyebrow { z-index: 2; padding-right: 44px; margin-right: -9px; min-height: 23px }
+.fs-k:has(.dline1 .ibtn), .steps:has(.stline .ibtn), #rhist .slcard { position: relative }
+.fs-k:has(.dline1 .ibtn) .dline { padding-right: 32px; flex-wrap: wrap }
+.fs-k .dline1 > button.ibtn { position: absolute; right: 9px; top: 12px; margin: 0 }
+.steps .stline { padding-right: 30px }
+.steps .stline > button.ibtn { position: absolute; right: 0; top: 0; margin: 0 }
+#rhist .slcard .vthd > button.ibtn { position: absolute; top: 12px; right: 12px; margin: 0; z-index: 2 }
+@media (min-width: 401px) { #rhist .slcard .slchart { margin-top: 30px; align-self: start } }
+@media (max-width: 400px) { #rhist .slcard .vthd { padding-right: 32px } }
+
+.dsh .dashweek { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 2px }
+.dsh .dashweek button { display: grid; place-items: center; gap: 2px; min-width: 0; min-height: 48px; padding: 3px 0; border: 0; box-shadow: none; border-radius: 12px; background: transparent; color: var(--ink); font-size: 11px; line-height: 1.1 }
+.dsh .dashweek button[aria-current] { background: var(--accent-soft); color: var(--accent) }
+.dashweek b { font-size: 15px }
+.dashweek span:last-child { width: 6px; height: 6px; border-radius: 50%; box-sizing: border-box }
+.dashweek .logged { background: var(--accent) }
+.dashweek .planned { border: 1px solid var(--accent) }
+
+/* Schlafdetails, #79 */
+#rhist button.slcol { background: transparent; padding: 0; border: 0; box-shadow: none; border-radius: 6px; justify-content: flex-start }
+#rhist button.slcol:active { background: var(--accent-soft) }
+#rhist .slcard { grid-template-columns: minmax(0,1fr) }
+#rhist .slplot { height: 145px; margin-top: 6px }
+body:has(#nightDetail[open]) { overflow: hidden }
+#nightDetail { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; background: var(--bg); color: var(--ink); border: none; padding: 0 12px calc(24px + env(safe-area-inset-bottom)); overscroll-behavior: contain; font-variant-numeric: tabular-nums }
+#nightDetail > * { max-width: 550px; margin-inline: auto }
+#nightDetail header { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: calc(env(safe-area-inset-top) + 6px) 0 6px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; justify-items: center; font-size: 15px }
+#nightDetail .nightBack { width: 44px; height: 44px; color: var(--accent); background: transparent; border: none; padding: 0; font-size: 24px }
+#nightDetail section { padding: 16px; background: var(--surface); border-radius: 18px; margin-bottom: 12px }
+#nightDetail h2 { font-size: 17px; margin: 0 0 10px }
+#nightDetail label, .nightTop, .nightTicks, .nightRow { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+#nightDetail label { flex-direction: row; font-size: 14px; margin-top: 12px }
+#nightDetail input { width: auto; margin: 0 }
+.nightTop { font-size: 14px; color: var(--muted) }
+.nightTop strong { display: block; font-size: clamp(26px,7vw,34px); color: var(--ink); margin-top: 4px }
+.nightTop > div:first-child strong { color: var(--accent) }
+.nightTop small { font-size: 15px; color: var(--muted) }
+.nightPlot { margin: 16px 0 }
+.nightPlot > div { display: grid; grid-template-columns: 52px 1fr; align-items: center; margin: 4px 0; font-size: 13px }
+.nightTrack { height: 32px; border-radius: 5px; background: var(--sunken); position: relative; overflow: hidden }
+.nightTrack i { position: absolute; top: 3px; bottom: 3px; border-radius: 3px }
+.nightTicks { font-size: 11px; color: var(--muted) }
+.nightRow { border-top: 1px solid var(--line); min-height: 40px; font-size: 14px }
+.nightRow > span:first-child { width: 52px }
+.nightRow b { min-width: 58px; text-align: right }
+.nightMeter { flex: 1; height: 7px; background: var(--sunken); border-radius: 4px }
+.nightMeter i { display: block; height: 100%; border-radius: inherit }
+
+/* #81 – Farbe je Präparat */
+.pillOptions { border: 0; min-width: 0; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(38px,1fr)); gap: 2px }
+.pillOptions legend { color: var(--muted); font-size: 13px; padding: 0 }
+.sbody .pillOptions label { position: relative; display: grid; place-items: center; margin: 0; min-height: 44px; cursor: pointer }
+.sbody .pillOptions input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer }
+.pillOptions span { display: block; width: 27px; height: 27px; border: 1px solid #66728a80; border-radius: 50%; pointer-events: none }
+.pillOptions input:checked + span { outline: 2px solid var(--accent); outline-offset: 3px }
+.pillOptions input:focus-visible + span { box-shadow: 0 0 0 6px var(--ink) }
+.jars.tinted .jar .jp { fill: var(--pill); opacity: 1; stroke: #463120; stroke-opacity: .55; stroke-width: .18 }
+.jars.tinted .jar:not(.low) .jf { fill: var(--pill); opacity: .35 }
+.vsr .vsim .pillBottle { width: auto; max-width: 94%; filter: drop-shadow(0 .5cqw .5cqw rgba(40,20,0,.35)); pointer-events: none }
+
+/* #83 – Präparate */
+.sbody .suppFold { border-top: 1px solid var(--line); margin: 0 }
+.sbody .suppFold summary { cursor: pointer; display: flex; align-items: center; gap: 7px; min-height: 44px; list-style: none; font-size: 14px; flex-wrap: wrap }
+.sbody .suppFold summary::-webkit-details-marker { display: none }
+.sbody .suppFold summary::before { content: "›"; font-size: 20px; line-height: 1; color: var(--muted); transition: transform .15s }
+.sbody .suppFold[open] summary::before { transform: rotate(90deg) }
+.sbody .suppFold summary span { margin-left: auto; overflow-wrap: anywhere }
+.sbody .suppFields { display: flex; flex-direction: column; gap: 10px; padding: 2px 0 12px }
+.sbody .suppFields .srow { display: flex; gap: 8px 12px; align-items: flex-end; flex-wrap: wrap }
+.sbody .suppFields > button { align-self: flex-start }
+
+/* #85 – Kaffee direkt aus der Koffeinansicht */
+.dsh .dcaf .coffeeQuick { pointer-events: auto; position: absolute; top: -9px; right: 0; display: grid; place-items: center; padding: 0; border: 0; background: transparent; box-shadow: none; width: 44px; height: 44px }
+.dsh .dcaf .coffeeQuick span { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; color: var(--accent-ink); background: var(--accent); }
+.dsh .dcaf .coffeeQuick svg { display: block; pointer-events: none }
+.cafl .coffeeAdd { min-height: 44px; width: 100%; margin-top: 8px; color: var(--ink); background: var(--surface) }
+#coffeeDialog { margin: auto; padding: 18px; width: min(390px,94vw); border-radius: 22px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); overscroll-behavior: contain }
+#coffeeDialog::backdrop { background: color-mix(in srgb,var(--ink) 35%,transparent) }
+#coffeeDialog form { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr) }
+#coffeeDialog h2 { margin: 0 }
+#coffeeDialog .coffeeFields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+#coffeeDialog :is(label,input,select,button) { width: 100%; min-width: 0; max-width: 100% }
+#coffeeDialog :is(input,select,button) { min-height: 44px; font-size: 16px; padding-inline: 8px }
+#coffeeDialog output { font-weight: 600; font-size: 14px; text-align: center; background: var(--sunken); padding: 10px 4px; border-radius: 12px }
+
+/* #95 – vollständige Namen und Portionswerte */
+.block.mpblock { gap: 5px }
+.mpblock > .fmrow, .mpblock > .fmeal { margin: 0 }
+.mpblock > .fmrow { grid-template-columns: minmax(0,1fr) 16px; gap: 3px 6px; padding: 8px 10px; white-space: normal; min-height: 44px }
+.mpblock .fmrow > b { white-space: normal; overflow-wrap: anywhere; overflow: visible; text-overflow: clip; line-height: 1.24; font-size: 15px }
+.mpblock .fmchev { grid-column: 2; grid-row: 1/3; justify-self: center }
+.mpblock .fmValues { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; grid-column: 1; font-size: 12px; line-height: 1.32; text-align: left; font-variant-numeric: tabular-nums }
+.mpblock .fmValues > * { white-space: nowrap }
+.mpblock .fmValues > b { color: var(--ink); font-weight: 650 }
+.mpblock .fmhead { grid-template-columns: minmax(0,1fr) auto auto; gap: 5px }
+.mpblock .fmhead .fmValues { grid-column: 1/-1; grid-row: 2; padding: 0 5px 4px }
+.fmName { display: grid; min-width: 0 }
+.fmName::after, .fmName textarea { grid-area: 1/1; box-sizing: border-box; margin: 0; width: 100%; min-width: 0; min-height: 44px; padding: 9px 6px; border: 1px solid transparent; font: inherit; font-size: 16px; font-weight: 600; line-height: 1.3; white-space: pre-wrap; overflow-wrap: anywhere; resize: none }
+.fmName::after { content: attr(data-text) " "; visibility: hidden; pointer-events: none }
+
+/* Kompakte Karten mit gleich hohen Zeilen. */
+.dsh .dgrid .dcard { padding: 9px 10px; gap: 4px }
+.dsh .dcard .dbx { flex: 1; align-items: center; gap: 5px; flex-direction: row }
+.dsh .dcard .dtx .small { font-size: 12px; line-height: 1.28; margin-top: 3px }
+.dsh .dcard .dbx > .dart { max-width: 37%; height: 58px; object-fit: contain; align-self: center }
+.dsh .drec .dbx { display: grid; grid-template-columns: auto minmax(0,1fr) 32%; gap: 5px }
+.dsh .drec .dtx { display: contents }
+.dsh .drec .damp { grid-column: 1; grid-row: 1; margin: 0; gap: 3px; padding: 4px }
+.dsh .drec .damp i { width: 11px; height: 11px }
+.dsh .drec .dval { grid-column: 2; grid-row: 1; font-size: clamp(14px,10.5cqi,19px); overflow-wrap: anywhere }
+.dsh .drec .dbx > .dart { grid-column: 3; grid-row: 1; width: 100%; max-width: 100% }
+.dsh .drec .small { grid-column: 1/-1; grid-row: 2 }
+.dsh .dcaf .dbx > .dart { width: 29%; height: 44px }
+.dsh .dcaf .dtx .small { font-size: clamp(11px,7cqi,13px) }
+.dsh .dwat .dwb { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; margin: 2px 0 0 }
+.dsh .dwat .dwb .dplus { min-height: 44px; padding: 0; font-size: clamp(11px,8cqi,14px); border: 0; border-radius: 9px; background: var(--surface); color: var(--ink); gap: 2px }
+.dsh .dwat .dwb .du { font-size: 10px }
+@container (max-width: 145px) {
+  .dsh .drec .dbx { grid-template-columns: auto minmax(0,1fr) }
+  .dsh .drec .dbx > .dart { grid-column: 2; grid-row: 2; height: 36px }
+  .dsh .drec .small { grid-column: 1; grid-row: 2; max-width: 60px }
+  .dsh .dwat .dwb { margin-inline: -5px; gap: 2px }
+  .dsh .dwat .dwb .dplus { font-size: 11px; letter-spacing: -.3px }
+  .dsh .dwat .dwb .dplus .du { font-size: 10px }
+}
+
+.vsAdd { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
+.vsAdd button { background: var(--accent-soft); color: var(--accent); min-height: 44px; padding: 5px 0; font-size: 14px; letter-spacing: -.2px }
+.vsFree { text-align: right; margin: 6px 0; font-variant-numeric: tabular-nums }
+.vsr .vsgrid.placing .vsgap { outline: 2px dashed var(--muted); outline-offset: -6px; border-radius: 12px }
+.vsr .vsgrid.placing .vsgap.vstarget { outline-color: var(--accent); background: var(--accent-soft) }
+.vsr .vsit, .vsr .vsit * { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none }
+
+/* Gericht berechnen: langer Produktname mit kompakter Menge, darunter Werte der Zutat. */
+.cookf .ckIngredient { display: grid; grid-template-columns: minmax(0,1fr) auto 34px; align-items: center; gap: 3px 8px; padding-top: 8px; border-top: 1px solid var(--line); min-width: 0 }
+.ckIngredient > b { font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; font-weight: 650 }
+.ckQty { display: flex; gap: 4px; align-items: center }
+.cookf .ckQty input { width: 62px; min-width: 0; min-height: 44px; padding: 6px 3px; font-size: 16px; text-align: center; font-variant-numeric: tabular-nums }
+.cookf .ckValues { grid-column: 1/-1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 9px; font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums }
+.ckValues > b { color: var(--ink) }
+.ckValues > * { white-space: nowrap }
+.ckValues > span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; background: var(--pr) }
+.ckValues > span:nth-of-type(2)::before { background: var(--m-f) }
+.ckValues > span:nth-of-type(3)::before { background: var(--m-c) }
+.cookf .fmName { margin-top: 4px; color: var(--ink) }
+.scanbox p { overflow-wrap: anywhere }
+
+.dsh .dgrid .dwat { display: grid; grid-template-columns: auto minmax(0,1fr) auto; grid-template-rows: auto 1fr auto; align-items: center; gap: 1px 3px; padding: 7px 8px }
+.dsh .dwat .dbx, .dsh .dwat .dtx { display: contents }
+.dsh .dwat > .eyebrow { grid-area: 1/1; font-size: 11px; letter-spacing: .45px }
+.dsh .dwat .dtx .small { grid-area: 1/2; margin: 0; font-size: 11px; text-align: center; line-height: 1.15 }
+.dsh .dwat .dval { grid-area: 2/1/3/3; line-height: 1.08; font-size: 21px }
+.dsh .dwat .dbx > .dbot.dbart { grid-area: 1/3/3/4; height: 40px; margin: 0; align-self: center }
+.dsh .dwat .dwb { grid-column: 1/-1; margin-top: 1px }
+.dsh .dedit [data-act="dhide"] { grid-column: 1/-1; justify-self: center; width: 44px }
+.dsh .dgrid .dcard .dbx .nw { white-space: normal }
+@container (max-width: 149px) {
+  .dsh .dcard .dbx > .dart { height: 44px; max-width: 30% }
+  .dsh .dcard .dbx .dval { font-size: 17px }
+  .dsh .dcard .dbx .small { font-size: 11px; line-height: 1.22 }
+  .dsh .dcaf .dbx { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 1px }
+  .dsh .dcaf .dtx { display: contents }
+  .dsh .dcaf .dtx .small { grid-column: 1/-1; grid-row: 2 }
+  .dsh .dcaf .dbx > .dart { grid-area: 1/2; width: 100%; max-width: 100% }
+  .dsh .dwat .dtx .small { grid-area: 3/1/4/3; text-align: left }
+  .dsh .dwat .dbx > .dbot.dbart { grid-row: 1/4; height: 36px }
+  .dsh .dwat .dwb { grid-row: 4; margin-inline: -5px }
+  .dsh .drec .dbx > .dart { max-width: 100%; height: 36px }
+}
+@media (max-width: 359px) {
+  .dsh .dgrid { gap: 6px }
+  .dsh .dgrid .dcard { padding-inline: 6px }
+  .dsh .dcard .dval .du { font-size: 11px }
+  .dsh .dgrid .dwat .dwb .dplus { font-size: 10px; letter-spacing: -.5px }
+}
+
+/* Oberhalb der 44 px hohen Schnellwahl öffnet die Karte das Tagebuch. */
+.dsh .dwat .dcov { height: auto; min-height: 0; bottom: 51px }
+.dsh .dwat .dwb .dplus::after { inset: 0 }
+
+/* v409 · Wochenvergleich unter der Tagesform */
+#recWeeks { margin: 14px 0; padding-top: 12px; border-top: 1px solid var(--line) }
+#recWeeks .cafh { padding-right: 12px } /* Tippfläche des i vollständig im Abschnitt */
+#recWeeks table { width: 100%; table-layout: fixed; font-size: clamp(11px,3.2vw,14px); font-variant-numeric: tabular-nums }
+#recWeeks :is(th,td) { text-align: right; white-space: normal; padding: 5px 0; overflow-wrap: anywhere }
+#recWeeks th:first-child { width: 30%; text-align: left }
+#recWeeks th { font-weight: 500; color: var(--muted) }
+#recWeeks td:last-child { font-weight: 700 }
+#recWeeks p.small { margin: 7px 0 0 }
+.rwFlag, .dsh .rwLink { background: color-mix(in srgb,var(--dot) 15%,var(--surface)); color: var(--ink); padding: 9px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; margin: 6px 0 }
+.dsh .rwLink { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; text-align: left; gap: 6px; border: 0 }
+.dsh .rwLink span { font-size: 20px }
+
+/* Schrittziel in Aktivität und auf Heute */
+#stepGoalMsg { color: var(--bad) }
+.dsh .dst.hasGoal .dbx { display: grid; grid-template-columns: minmax(0,1fr) 26%; gap: 4px }
+.dsh .dst.hasGoal .dbx > .dart { max-width: 100%; width: 100%; height: 42px }
+.dsh .dst.hasGoal .dbx .dval { font-size: clamp(14px,10.6cqi,20px); font-variant-numeric: tabular-nums }
+.dsh .dst.hasGoal .dval .du { font-size: 12px; font-weight: 600; white-space: nowrap }
+.dsh .dst.hasGoal .dtx { min-width: 0; overflow-wrap: normal }
+.stepTrack { margin: 5px 0; height: 5px; background: var(--line); border-radius: 5px; overflow: hidden }
+.stepTrack i { display: block; height: 100%; background: var(--accent); border-radius: inherit }
+.stepTrack.reached i { background: var(--good) }
+
+/* Aktivität – Tagesstand, Verlauf und Import */
+#hbody .steps { margin: 0; font-variant-numeric: tabular-nums }
+#hbody .steps h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.3px }
+.stSummary h2 svg { color: var(--accent) }
+.stNumbers { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; margin: 6px 0 }
+.stNumbers strong { font-size: clamp(32px,10vw,46px); line-height: 1.12; letter-spacing: -1.5px }
+#hbody .stEdit { position: relative; display: grid; align-items: center; min-height: 44px; cursor: pointer; font-size: 20px; font-weight: 550 }
+.stEdit span { display: flex; align-items: center; gap: 9px }
+#stepGoal { position: absolute; inset: 0; height: 100%; width: 100%; min-width: 0; font-size: 17px; padding: 5px 7px; opacity: 0 }
+#stepGoal:focus { opacity: 1; background: var(--surface) }
+.stEdit:focus-within span { visibility: hidden }
+.stProgress { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 650; color: var(--muted) }
+.stProgress .stepTrack { flex: 1; height: 9px; background: var(--accent-soft) }
+.stProgress i { min-width: 2px }
+.stSummary p { margin: 4px 0 0; font-size: 14px }
+.stHistory { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line) }
+.stHeading { display: flex; justify-content: space-between; align-items: center }
+.stAvg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin: 5px 0 0; font-size: 14px }
+.stDown { color: var(--warn) }
+.stUp { color: var(--good) }
+.stPlot { --goalSpace: 0px; margin: 14px var(--goalSpace) 0 0 }
+.stPlot:has(.stTarget) { --goalSpace: 55px }
+#hbody .stbars { position: relative; display: grid; grid-template-columns: repeat(14,minmax(0,1fr)); height: clamp(150px,22svh,240px); border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%) }
+#hbody button.stDay { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 100%; min-width: 0; width: 100%; background: transparent; padding: 0; border: 0; box-shadow: none; border-radius: 4px }
+#hbody button.stDay[aria-pressed=true] { background: var(--accent-soft) }
+.stDay i { display: block; background: var(--accent); width: 74%; min-height: 2px; border-radius: 4px 4px 2px 2px }
+.stDay.hit i { background: var(--good) }
+.stTarget { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--good); pointer-events: none; box-shadow: 0 -1px var(--surface) }
+.stTarget span { position: absolute; left: 100%; width: var(--goalSpace); text-align: right; transform: translateY(-55%); color: var(--good); font-weight: 700; font-size: 11px; line-height: 1.15 }
+#hbody .stdates span:last-child { grid-column: 13/15 !important }
+#hbody .stRead:not([hidden]) { display: block; margin-top: 8px; font-size: 14px; text-align: center; font-weight: 650 }
+html[data-nsub="ges-akt"] #wcorr .htop { order: 2; display: grid; grid-template-columns: minmax(0,1fr) 32px; align-items: center; gap: 8px 4px; padding-top: 12px; border-top: 1px solid var(--line) }
+html[data-nsub="ges-akt"] .htop > * { grid-column: 1/-1 }
+html[data-nsub="ges-akt"] .htop .hrow { grid-area: 1/1; gap: 6px; flex-wrap: nowrap; align-items: stretch }
+html[data-nsub="ges-akt"] .htop .hrow button { min-height: 44px; font-size: 13px; padding: 6px 8px; flex: auto }
+html[data-nsub="ges-akt"] .htop .tip { display: contents }
+html[data-nsub="ges-akt"] .htop .tipbtn { grid-area: 1/2; justify-content: center; gap: 0; font-size: 0; min-height: 44px }
+html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
+
+/* v418 · Eigene Farben für die Erholungsampel, unabhängig von Warnungen und Makros. */
+:root {
+  --rec-off: #73777b;
+  --rec-green: #32e65a; --rec-mint-bg: #0c4037;
+  --rec-yellow: #ffd426; --rec-gold-bg: #402e0b;
+  --rec-red: #ff3038; --rec-red-bg: #500e13;
+}
+:is(.drec, .recamp).recl0 { --rec-lamp: var(--rec-green); --rec-tint: var(--rec-mint-bg) }
+:is(.drec, .recamp).recl1 { --rec-lamp: var(--rec-yellow); --rec-tint: var(--rec-gold-bg) }
+:is(.drec, .recamp).recl2 { --rec-lamp: var(--rec-red); --rec-tint: var(--rec-red-bg) }
+:root:is([data-theme="dark"], [data-look]):not([data-cvd]) {
+  & :is(.dsh .dcard.drec, .recamp):is(.recl0, .recl1, .recl2) { background: var(--rec-tint) }
+  & .recamp .recdots i { background: var(--rec-off); opacity: .58 }
+  & :is(.drec .damp i.on, .recl0 .recdots i:nth-child(3), .recl1 .recdots i:nth-child(2), .recl2 .recdots i:nth-child(1)) {
+    background: var(--rec-lamp); opacity: 1;
+    box-shadow: 0 0 7px color-mix(in srgb, var(--rec-lamp) 65%, transparent);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-cvd]) {
+    & :is(.dsh .dcard.drec, .recamp):is(.recl0, .recl1, .recl2) { background: var(--rec-tint) }
+    & .recamp .recdots i { background: var(--rec-off); opacity: .58 }
+    & :is(.drec .damp i.on, .recl0 .recdots i:nth-child(3), .recl1 .recdots i:nth-child(2), .recl2 .recdots i:nth-child(1)) {
+      background: var(--rec-lamp); opacity: 1;
+      box-shadow: 0 0 7px color-mix(in srgb, var(--rec-lamp) 65%, transparent);
+    }
+  }
+}
+
+/* v419 · gemeinsame Skala, die nativen Schieber fangen nur am Griff Gesten ab */
+#mcbar { min-width: 0 }
+.mcTop { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 13px }
+#mcLock { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; padding: 5px }
+.mcCols { display: grid; grid-template-columns: 1fr 1.6fr 1fr; text-align: center; align-items: center; font-size: clamp(12px,3.3vw,15px) }
+.mcCols b::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; background:var(--pr) }
+.mcCols b:nth-child(2)::before { background:var(--m-c) }
+.mcCols b:last-child::before { background:var(--m-f) }
+.mcCols strong, .mcCols small { display:block; font-variant-numeric:tabular-nums }
+.mcCols strong { font-size:clamp(16px,4.6vw,21px) }
+.mcCols small { color:var(--muted); font-size:13px }
+.mcTrack { position:relative; height:46px; margin:0 12px; touch-action:pan-y }
+.mcStrip { position:absolute; inset:18px 0; border-radius:8px; background:linear-gradient(to right,var(--pr) var(--mc-p),var(--m-c) var(--mc-p) calc(100% - var(--mc-f)),var(--m-f) calc(100% - var(--mc-f))) }
+.mcTrack input[type=range] { appearance:none; -webkit-appearance:none; position:absolute; left:-22px; top:1px; width:calc(100% + 44px); height:44px; margin:0; border:0; padding:0; background:none; box-shadow:none; pointer-events:none; touch-action:none }
+.mcTrack input[type=range]::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; box-sizing:border-box; width:44px; height:44px; border:11px solid transparent; background:radial-gradient(circle,#fff 58%,#cbd2e0 66%,transparent 71%) content-box; pointer-events:auto; cursor:grab; touch-action:none }
+.mcTrack input[type=range]::-moz-range-thumb { appearance:none; -webkit-appearance:none; box-sizing:border-box; width:44px; height:44px; border:11px solid transparent; background:radial-gradient(circle,#fff 58%,#cbd2e0 66%,transparent 71%) content-box; pointer-events:auto; cursor:grab; touch-action:none }
+#mcProtein:disabled { opacity:.55 }
+#mcProtein:disabled::-webkit-slider-thumb { pointer-events:none }
+.mcTrack input:focus-visible { outline:2px solid var(--acc) }
+#mcNote:not(:empty) { margin-top:8px; color:var(--warn) }
+@media (max-width:359px) { .mcCols b::before { display:none } }
