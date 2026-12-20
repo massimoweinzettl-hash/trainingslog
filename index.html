@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=414"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=415"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 414; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 415; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 415, tab: "home", text: "Das Plus auf der Koffein-Kachel sitzt mittig im Kreis." },
     { v: 414, tab: "home", text: "Im Tagebuch kannst du vorblättern und Mahlzeiten für kommende Tage eintragen." },
     { v: 413, tab: "home", text: "Kaffee trägst du über das Plus oben rechts auf der Koffein-Kachel ein." },
     { v: 412, tab: "body", text: "Unter Körper → Aktivität kannst du ein tägliches Schrittziel festlegen. Heute zeigt deinen Fortschritt." },
@@ -5023,7 +5024,7 @@
     379: ["today","today","#dgrid"], 380: ["ges","koe","#wcorr .wchart"],
     382: ["ges","akt","#hbody .steps"], 383: ["today","today",".drec"], 384: ["tr","kal","#calwrap"],
     385: ["ges","erh","#rhist .vtgrid"], 386: ["today","today",".dst"], 387: ["ges","koe","#wcorr .wchart"], 389: ["ern","meal","#navsub"], 390: ["ern","vor",".vsr"], 391: ["today","today","#dgrid"],
-    394: ["today","today",".dashweek"], 395: ["ges","erh","#rhist .slcard"], 396: ["ern","vor",".vsr"], 397: ["ern","vor","[data-act=fsadd]"], 398: ["today","today",".coffeeQuick"], 404: ["today","today","#dgrid"], 409: ["ges","erh","#recWeeks"], 410: ["ern","tb",".coffeeAdd"], 411: ["tr","ein","#tsess"], 412: ["ges","akt","#stepGoal"], 413: ["today","today",".coffeeQuick"], 414: ["ern","tb",".tbnav"]
+    394: ["today","today",".dashweek"], 395: ["ges","erh","#rhist .slcard"], 396: ["ern","vor",".vsr"], 397: ["ern","vor","[data-act=fsadd]"], 398: ["today","today",".coffeeQuick"], 404: ["today","today","#dgrid"], 409: ["ges","erh","#recWeeks"], 410: ["ern","tb",".coffeeAdd"], 411: ["tr","ein","#tsess"], 412: ["ges","akt","#stepGoal"], 413: ["today","today",".coffeeQuick"], 414: ["ern","tb",".tbnav"], 415: ["today","today",".coffeeQuick"]
   };
   var markFrame = 0, spotObserver;
   function changeMarks() {
@@ -7572,7 +7573,7 @@
     /* Koffein: heute getrunken, jetzt im Körper und zur Schlafenszeit (gleiche Rechnung wie cafLine: cafAmt, bedTime) */
     var now = Date.now(), ctot = 0, cleft = 0, cbed = 0, bt = bedTime(), cev = 0;
     cafEvents(t, ent).forEach(function (e) { if (!(e.caf > 0)) return; cev++; if (!e.prev) ctot += e.caf; var c0 = cafMs(e, now); cleft += cafAmt(e.caf, now - c0); cbed += cafAmt(e.caf, bt.ms - c0); });
-    cards.push(dcd("dcaf", go("ern", "tb", "Zum Koffein im Tagebuch"), "Koffein", ed ? "" : '<button type="button" class="coffeeQuick" data-act="coffee" aria-label="Kaffee eintragen"><span aria-hidden="true">+</span></button>',
+    cards.push(dcd("dcaf", go("ern", "tb", "Zum Koffein im Tagebuch"), "Koffein", ed ? "" : '<button type="button" class="coffeeQuick" data-act="coffee" aria-label="Kaffee eintragen"><span aria-hidden="true"><svg width="27" height="27" viewBox="0 0 54 54" focusable="false"><path d="M14 27H40M27 14V40" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></span></button>',
       cev ? '<p class="dval">' + nf(ctot) + ' <span class="du">mg</span></p><p class="small muted"><span class="nw">jetzt ≈ ' + nf(cleft) + "\u00a0mg</span>" + (now < bt.ms ? '<br><span class="nw">' + bt.hm + " ≈ " + nf(cbed) + "\u00a0mg</span>" : "") + "</p>" : '<p class="dval">–</p><p class="small muted">Heute noch kein Koffein</p>', art("caf")));
     /* Trinken: Menge links, Flasche rechts als Füllstand (0–100 % des Ziels), drei Schnellwahlen darunter über die bestehende Wasser-Logik */
     var water = dashWater(t, waterGoal(!!(di && di.train)));
