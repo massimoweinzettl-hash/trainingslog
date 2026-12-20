@@ -1677,24 +1677,37 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
   }
 }
 
-/* v419 · gemeinsame Skala, die nativen Schieber fangen nur am Griff Gesten ab */
-#mcbar { min-width: 0 }
-.mcTop { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 13px }
-#mcLock { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; padding: 5px }
-.mcCols { display: grid; grid-template-columns: 1fr 1.6fr 1fr; text-align: center; align-items: center; font-size: clamp(12px,3.3vw,15px) }
+/* v420 · Makros je Ziel. Native Griffe bleiben für Touch und Tastatur aktiv.
+   Sichtbare Kreise unabhängig von der Darstellung des Systems zeichnen. */
+#mcbar { min-width:0; font-variant-numeric:tabular-nums }
+.mcTop, #mcLock, #mcKgRow { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:14px }
+#mcGoal { width:auto; min-height:44px; font-weight:650; color:var(--ink); padding:7px; border:1px solid var(--line); background-color:var(--surface) }
+.mcTop b { text-align:right }
+.mcModes { display:grid; grid-template-columns:1fr 1.4fr; background:var(--sunken); padding:3px; border-radius:12px; margin:10px 0 0 }
+.mcModes button, #mcLock { background:none; color:var(--ink); padding:0 3px; border:0; box-shadow:none; min-height:42px; font-size:clamp(13px,3.55vw,16px); min-width:0; font-weight:500 }
+.mcModes [aria-pressed=true] { color:var(--accent); background:var(--surface); border-radius:9px; font-weight:700; box-shadow:0 1px 3px #0002 }
+#mcLock { width:100%; min-height:44px }
+#mcLock::after { content:""; width:43px; height:26px; border-radius:20px; background:radial-gradient(circle at 13px center,white 10px,transparent 11px),var(--muted) }
+#mcLock[aria-checked=true]::after { background:radial-gradient(circle at 30px center,white 10px,transparent 11px),var(--accent) }
+#mcKg { width:80px; text-align:center }
+.mcTrack { position:relative; height:40px; margin:0 12px }
+.editing .mcTrack { height:48px }
+.mcStrip { position:absolute; top:50%; transform:translateY(-50%); left:0; right:0; height:9px; border-radius:8px; background:linear-gradient(to right,var(--pr) var(--mc-p),var(--m-c) var(--mc-p) calc(100% - var(--mc-f)),var(--m-f) calc(100% - var(--mc-f))) }
+.unknown .mcStrip { background:linear-gradient(to right,var(--line) calc(100% - var(--mc-f)),var(--m-f) 0) }
+.editing .mcStrip::after, .free .mcStrip::before { content:""; position:absolute; width:21px; height:21px; background:white; border:1px solid #c9cfd9; box-shadow:0 1px 4px #0003; border-radius:50%; top:50%; transform:translate(-50%,-50%); left:calc(100% - var(--mc-f)); pointer-events:none }
+.free .mcStrip::before { left:var(--mc-p) }
+.mcTrack input[type=range] { appearance:none; -webkit-appearance:none; position:absolute; left:-22px; top:2px; width:calc(100% + 44px); height:44px; margin:0; border:0; padding:0; opacity:0; pointer-events:none; touch-action:none }
+.mcTrack input[type=range]::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:44px; height:44px; border:0; pointer-events:auto; touch-action:none; cursor:grab }
+.mcTrack input[type=range]::-moz-range-thumb { appearance:none; -webkit-appearance:none; width:44px; height:44px; border:0; pointer-events:auto; touch-action:none; cursor:grab }
+.mcTrack:has(input:focus-visible) .mcStrip { outline:2px solid var(--accent); outline-offset:6px }
+.mcCols { display:grid; grid-template-columns:1fr 1.6fr 1fr; text-align:center; font-size:clamp(12px,3.35vw,15px) }
 .mcCols b::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; background:var(--pr) }
 .mcCols b:nth-child(2)::before { background:var(--m-c) }
 .mcCols b:last-child::before { background:var(--m-f) }
-.mcCols strong, .mcCols small { display:block; font-variant-numeric:tabular-nums }
+.mcCols strong, .mcCols small { display:block; margin-top:4px }
 .mcCols strong { font-size:clamp(16px,4.6vw,21px) }
-.mcCols small { color:var(--muted); font-size:13px }
-.mcTrack { position:relative; height:46px; margin:0 12px; touch-action:pan-y }
-.mcStrip { position:absolute; inset:18px 0; border-radius:8px; background:linear-gradient(to right,var(--pr) var(--mc-p),var(--m-c) var(--mc-p) calc(100% - var(--mc-f)),var(--m-f) calc(100% - var(--mc-f))) }
-.mcTrack input[type=range] { appearance:none; -webkit-appearance:none; position:absolute; left:-22px; top:1px; width:calc(100% + 44px); height:44px; margin:0; border:0; padding:0; background:none; box-shadow:none; pointer-events:none; touch-action:none }
-.mcTrack input[type=range]::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; box-sizing:border-box; width:44px; height:44px; border:11px solid transparent; background:radial-gradient(circle,#fff 58%,#cbd2e0 66%,transparent 71%) content-box; pointer-events:auto; cursor:grab; touch-action:none }
-.mcTrack input[type=range]::-moz-range-thumb { appearance:none; -webkit-appearance:none; box-sizing:border-box; width:44px; height:44px; border:11px solid transparent; background:radial-gradient(circle,#fff 58%,#cbd2e0 66%,transparent 71%) content-box; pointer-events:auto; cursor:grab; touch-action:none }
-#mcProtein:disabled { opacity:.55 }
-#mcProtein:disabled::-webkit-slider-thumb { pointer-events:none }
-.mcTrack input:focus-visible { outline:2px solid var(--acc) }
-#mcNote:not(:empty) { margin-top:8px; color:var(--warn) }
-@media (max-width:359px) { .mcCols b::before { display:none } }
+.mcCols small { font-size:14px; color:var(--muted) }
+#mcSave { width:100%; margin-top:14px; min-height:44px }
+#mcNote:not(:empty), #mcmsg:not(:empty) { margin-top:8px }
+#mcNote { color:var(--warn) }
+@media (max-width:370px) { .mcCols b::before { display:none } .mcTop, #mcGoal { font-size:12px } }
