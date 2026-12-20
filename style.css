@@ -1647,3 +1647,32 @@ html[data-nsub="ges-akt"] .htop .hrow button { min-height: 44px; font-size: 13px
 html[data-nsub="ges-akt"] .htop .tip { display: contents }
 html[data-nsub="ges-akt"] .htop .tipbtn { grid-area: 1/2; justify-content: center; gap: 0; font-size: 0; min-height: 44px }
 html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
+
+/* v418 · Eigene Farben für die Erholungsampel, unabhängig von Warnungen und Makros. */
+:root {
+  --rec-off: #73777b;
+  --rec-green: #32e65a; --rec-mint-bg: #0c4037;
+  --rec-yellow: #ffd426; --rec-gold-bg: #402e0b;
+  --rec-red: #ff3038; --rec-red-bg: #500e13;
+}
+:is(.drec, .recamp).recl0 { --rec-lamp: var(--rec-green); --rec-tint: var(--rec-mint-bg) }
+:is(.drec, .recamp).recl1 { --rec-lamp: var(--rec-yellow); --rec-tint: var(--rec-gold-bg) }
+:is(.drec, .recamp).recl2 { --rec-lamp: var(--rec-red); --rec-tint: var(--rec-red-bg) }
+:root:is([data-theme="dark"], [data-look]):not([data-cvd]) {
+  & :is(.dsh .dcard.drec, .recamp):is(.recl0, .recl1, .recl2) { background: var(--rec-tint) }
+  & .recamp .recdots i { background: var(--rec-off); opacity: .58 }
+  & :is(.drec .damp i.on, .recl0 .recdots i:nth-child(3), .recl1 .recdots i:nth-child(2), .recl2 .recdots i:nth-child(1)) {
+    background: var(--rec-lamp); opacity: 1;
+    box-shadow: 0 0 7px color-mix(in srgb, var(--rec-lamp) 65%, transparent);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-cvd]) {
+    & :is(.dsh .dcard.drec, .recamp):is(.recl0, .recl1, .recl2) { background: var(--rec-tint) }
+    & .recamp .recdots i { background: var(--rec-off); opacity: .58 }
+    & :is(.drec .damp i.on, .recl0 .recdots i:nth-child(3), .recl1 .recdots i:nth-child(2), .recl2 .recdots i:nth-child(1)) {
+      background: var(--rec-lamp); opacity: 1;
+      box-shadow: 0 0 7px color-mix(in srgb, var(--rec-lamp) 65%, transparent);
+    }
+  }
+}
