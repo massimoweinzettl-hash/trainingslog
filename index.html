@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=425"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=426"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 425; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 426; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 426, tab: "home", text: "Im Tagebuch zeigt die Trinkflasche jetzt mit einem fließenden Füllstand, wie viel du schon getrunken hast." },
     { v: 425, tab: "home", text: "Reste eines Gerichts stehen jetzt direkt unter „Eintragen“ und ab dem Kochtag an jedem Tag im Tagebuch, bis alle Portionen gegessen sind, auch beim Nachtragen und Vorausplanen. Ein Tipp trägt die Portion für den gewählten Tag ein." },
     { v: 424, tab: "home", text: "Kalorienbalken: Eiweiß, Fett und Kohlenhydrate haben jetzt je einen festen Abschnitt nach ihrem Tagesziel und füllen sich unabhängig. Balken und Zahlen passen so zusammen, Eiweiß wird überall mit 4 kcal je Gramm gerechnet." },
     { v: 423, tab: "body", text: "Im Übergang zeigt der Makroregler die heute gültigen Vorgaben. Festes Eiweiß und Fett werden auch für Ruhetage geprüft." },
@@ -6994,7 +6995,7 @@
       if (lm == null) hint = "Heute noch nichts getrunken – Zeit für ein Glas.";
       else if (nm - lm >= 150) hint = "Seit " + Math.floor((nm - lm) / 60) + " Std. nichts getrunken – Zeit für ein Glas.";
     }
-    return '<div class="wline' + (hint ? " due" : "") + '"><div class="whead"><span class="wtx">'+ (hapSw() ? '<label class="wgbtn" aria-label="Ein Glas (' + gl + ' ml) eintragen"><input type="checkbox" switch class="hapsw" data-hap="wplus" tabindex="-1">' + waterGlassSvg(sum / goal) + "</label>" : '<button class="wgbtn" data-act="wplus" aria-label="Ein Glas (' + gl + ' ml) eintragen">' + waterGlassSvg(sum / goal) + "</button>") + "Trinken <b>" + lit(sum) + "</b> / " + lit(goal) + " l" + ib("wat") + "</span>" +
+    return '<div class="wline' + (hint ? " due" : "") + '" style="--bottle-fill:' + pc + '"><div class="whead"><span class="wtx">'+ (hapSw() ? '<label class="wgbtn" aria-label="Ein Glas (' + gl + ' ml) eintragen"><input type="checkbox" switch class="hapsw" data-hap="wplus" tabindex="-1">' + waterGlassSvg(sum / goal) + "</label>" : '<button class="wgbtn" data-act="wplus" aria-label="Ein Glas (' + gl + ' ml) eintragen">' + waterGlassSvg(sum / goal) + "</button>") + "Trinken <b>" + lit(sum) + "</b> / " + lit(goal) + " l" + ib("wat") + "</span>" +
       /* v193 (Wunsch des Nutzers): Haptik auch auf + und − (verdeckter Schalter über dem Knopf, wie beim Glas) */
       (!hapSw() ? (w.length ? '<button class="ghost xs" data-act="wminus" aria-label="Letztes Glas entfernen">−</button>' : "") + '<button class="xs wplus" data-act="wplus">+ ' + gl + " ml</button></div>" :
       (w.length ? '<span class="hapw"><button class="ghost xs" data-act="wminus" tabindex="-1" aria-hidden="true">−</button><input type="checkbox" switch class="hapsw" data-hap="wminus" aria-label="Letztes Glas entfernen"></span>' : "") + '<span class="hapw"><button class="xs wplus" data-act="wplus" tabindex="-1" aria-hidden="true">+ ' + gl + ' ml</button><input type="checkbox" switch class="hapsw" data-hap="wplus" aria-label="Ein Glas (' + gl + ' ml) eintragen"></span></div>') +
@@ -7860,7 +7861,16 @@
     /* Seit v91 hier statt unter „Körper“; seit v248 (Wunsch des Nutzers) dauerhaft eingeblendet, ohne Einklappen. */
     h += '<div class="block eatdet"><h2>Essen im Rückblick</h2><div id="eatbox">' + eatBlock() + "</div></div>";
     /* Apple Health steht seit v83 nur noch unter „Körper“ bei den Messwerten. */
-    el.innerHTML = hsecHtml() + h; fdRestore(); if (keepY != null) { window.scrollTo(0, keepY); var eb1 = ebTop != null && $("eatbox"); if (eb1) window.scrollBy(0, eb1.getBoundingClientRect().top - ebTop); } document.querySelectorAll('#tab-home .cafscroll').forEach(function (c) { c.scrollLeft = Math.max(0, +c.dataset.now - c.clientWidth * 0.45); });
+    /* Das Tagebuch ersetzt die Flasche. Auch bei schnellen Tipps am sichtbaren Pegel ansetzen. */
+    var oldGlass = el.querySelector(".fs-w .wglass");
+    var oldLevel = oldGlass && !matchMedia("(prefers-reduced-motion: reduce)").matches && getComputedStyle(oldGlass).backgroundSize;
+    el.innerHTML = hsecHtml() + h;
+    var newGlass = oldLevel && el.querySelector(".fs-w .wglass");
+    if (newGlass && newGlass.animate) {
+      var newLevel = getComputedStyle(newGlass).backgroundSize;
+      if (oldLevel !== newLevel) newGlass.animate([{ backgroundSize: oldLevel }, { backgroundSize: newLevel }], { duration: 250, easing: "ease-out" });
+    }
+    fdRestore(); if (keepY != null) { window.scrollTo(0, keepY); var eb1 = ebTop != null && $("eatbox"); if (eb1) window.scrollBy(0, eb1.getBoundingClientRect().top - ebTop); } document.querySelectorAll('#tab-home .cafscroll').forEach(function (c) { c.scrollLeft = Math.max(0, +c.dataset.now - c.clientWidth * 0.45); });
   }
 
   /* ---------- Rendern & Events ---------- */
