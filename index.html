@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=426"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=428"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 426; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 428; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 428, tab: "home", text: "Wer im Tagebuch über einen Rest oder einen anderen Schnellknopf wischt, um weiterzuscrollen, trägt nichts mehr aus Versehen ein. Nur ein echtes Antippen bucht." },
     { v: 426, tab: "home", text: "Im Tagebuch zeigt die Trinkflasche jetzt mit einem fließenden Füllstand, wie viel du schon getrunken hast." },
     { v: 425, tab: "home", text: "Reste eines Gerichts stehen jetzt direkt unter „Eintragen“ und ab dem Kochtag an jedem Tag im Tagebuch, bis alle Portionen gegessen sind, auch beim Nachtragen und Vorausplanen. Ein Tipp trägt die Portion für den gewählten Tag ein." },
     { v: 424, tab: "home", text: "Kalorienbalken: Eiweiß, Fett und Kohlenhydrate haben jetzt je einen festen Abschnitt nach ihrem Tagesziel und füllen sich unabhängig. Balken und Zahlen passen so zusammen, Eiweiß wird überall mit 4 kcal je Gramm gerechnet." },
@@ -9003,10 +9004,19 @@
       planChanged(false);
     }
   });
+  /* v428: Die verdeckten iOS-Schalter (hapWrap) schalten auch, wenn ein Wischen auf ihnen beginnt. Hat sich der Finger seit dem Aufsetzen bewegt
+     oder die Seite gescrollt, zählt das nicht als Antippen (sonst bucht z. B. ein Rest beim Scrollen im Tagebuch). Nur passive Hörer (v274). */
+  var hapT = null;
+  document.addEventListener("touchstart", function (ev) { var p = ev.touches[0]; hapT = p && ev.touches.length === 1 ? { x: p.clientX, y: p.clientY, mv: false } : { mv: true }; }, { capture: true, passive: true });
+  document.addEventListener("touchmove", function (ev) { var p = ev.touches[0]; if (hapT && !hapT.mv && (!p || Math.abs(p.clientX - hapT.x) > 8 || Math.abs(p.clientY - hapT.y) > 8)) hapT.mv = true; }, { capture: true, passive: true });
+  window.addEventListener("scroll", function () { if (hapT) hapT.mv = true; }, { capture: true, passive: true });
+  document.addEventListener("touchend", function () { var t = hapT; setTimeout(function () { if (hapT === t) hapT = null; }, 500); }, { capture: true, passive: true }); /* danach z. B. VoiceOver nicht sperren */
+  function hapMoved() { return !!(hapT && hapT.mv); }
   document.addEventListener("change", function (ev) {
     var tg = ev.target; if (tg && tg.dataset && tg.dataset.id && (/^(p|f|c|kcal|caf|per)$/.test(tg.dataset.fi || "") || tg.dataset.fn != null)) { S.fUpd = tg.dataset.id; S.fUpdDone = null; } /* v181 */
     /* v146: Glas als verdeckter iOS-Schalter – echtes Antippen löst auf dem iPhone (ab iOS 18) das System-Klick-Feedback aus. */
     if (ev.target && ev.target.classList && ev.target.classList.contains("hapsw") && !ev.target.dataset.hap) return; /* Reiter: nur Haptik */
+    if (ev.target && ev.target.classList && ev.target.classList.contains("hapsw") && hapMoved()) { ev.target.checked = !ev.target.checked; return; } /* v428: Wischen statt Tippen */
     if (ev.target && ev.target.classList && ev.target.classList.contains("hapsw")) { try { if (hapOn() && navigator.vibrate) navigator.vibrate(15); } catch (e) {} var hb = document.createElement("button"); hb.dataset.act = ev.target.dataset.hap; if (ev.target.dataset.hapid != null) hb.dataset.id = ev.target.dataset.hapid; hb.dataset.hap = "1"; hb.hidden = true; document.body.appendChild(hb); hb.click(); hb.remove(); return; }
     if (!S.ready) return;
     var t = ev.target;
