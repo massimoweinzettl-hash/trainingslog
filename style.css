@@ -1734,3 +1734,17 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 }
 .fs-w .wglass > * { opacity: 0 }
 .fs-w .wgbtn:active .wglass { transform: none }
+
+/* v431 · Erholungsspeicher unter der Ampel (Besitzer 21.12.2026, Variante A, kompakt): eine Zeile Name · Balken · Prozent, darunter die Begründung */
+.lbx { margin: 6px 0 2px; padding: 6px 10px 6px; border-radius: 10px; background: var(--sunken) }
+.lbx p { margin: 0 }
+.lbh { display: flex; align-items: center; gap: 8px; font-size: 13px }
+.lbh b { font-size: 14px; white-space: nowrap }
+.lbh .tip, .lbh .tipbtn { flex: none }
+.lbbar { flex: 1; display: flex; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden }
+.lbbar i { display: block; height: 100% }
+.lbbar .lbt { background: var(--accent) }
+.lbbar .lbs { background: var(--dot) }
+.lbx > .small { font-size: 12px; line-height: 1.3; margin-top: 3px }
+.lbx .lbfull { font-weight: 600; margin: 4px 0 }
+.lbx button.primary { width: 100%; min-height: 44px; margin: 2px 0 4px }
