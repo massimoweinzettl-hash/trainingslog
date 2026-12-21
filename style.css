@@ -291,6 +291,7 @@ body.cardioonly .tabs button[data-tab="plan"] { display: none }
 .sg { height: 100%; border-right: 2px solid var(--surface) } .sg:last-child { border-right: 0 }
 .sg.p, .mdt.p { background: var(--pr) } .sg.f, .mdt.f { background: var(--m-f) } .sg.c, .mdt.c { background: var(--m-c) } .sg.x { background: var(--muted); opacity: .45 }
 .sg.pg, .mdt.pg { background: var(--pr); opacity: var(--pg-op) } .sg.pg.gov, .mdt.pg.gov { background: var(--bad) } .sg.p.pj, .sg.f.pj, .sg.c.pj { border-right: 0 } .sg.fg, .mdt.fg { background: var(--m-f); opacity: var(--pg-op) } .sg.cg, .mdt.cg { background: var(--m-c); opacity: var(--pg-op) } .sg.fg.gov, .mdt.fg.gov, .sg.cg.gov, .mdt.cg.gov { background: var(--bad) } .mopen { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; margin-top: 1px } .mopen .mdt { width: 7px; height: 7px } /* v310/v311 */
+.sg.mov { box-shadow: inset -3px 0 0 var(--warn) } /* v424: Makro über dem Ziel */
 .foodblk .mgrid.m5 { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 4px } .foodblk .mgrid.m5 .mval b { font-size: 15px } .foodblk .mgrid.m5 .mval, .foodblk .mgrid.m5 .mlab { font-size: 12.5px; white-space: nowrap }
 .foodblk .mgrid.m4 { grid-template-columns: auto auto auto auto; justify-content: space-between; gap: 6px } .foodblk .mgrid.m4 .mval b { font-size: 17px } .foodblk .mgrid.m4 .mval { font-size: 14px }
 .mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-variant-numeric: tabular-nums }
