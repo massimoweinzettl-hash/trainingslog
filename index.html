@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=429"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=430"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 429; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 430; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 430, tab: "data", text: "Backup einspielen meldet nicht mehr „Nicht alles passte“, nur weil ein früher gelöschtes Produkt noch unter „zuletzt gescannt“ stand. Beim Löschen räumt die App das jetzt selbst mit auf." },
     { v: 429, tab: "home", text: "Frühstück reicht jetzt bis 10:59 Uhr. Ab 11 Uhr zählt ein Eintrag zum Mittagessen." },
     { v: 428, tab: "home", text: "Wer im Tagebuch über einen Rest oder einen anderen Schnellknopf wischt, um weiterzuscrollen, trägt nichts mehr aus Versehen ein. Nur ein echtes Antippen bucht." },
     { v: 426, tab: "home", text: "Im Tagebuch zeigt die Trinkflasche jetzt mit einem fließenden Füllstand, wie viel du schon getrunken hast." },
@@ -4512,12 +4513,12 @@
           if (Array.isArray(x.n) && x.n.length >= 21 && x.n.length <= NUTK.length && x.n.every(function (v) { return v === null || isN(v); })) ci.n = x.n; return ci;
         });
         return { kind: "food", v: d.v === 5 || d.v === 4 || d.v === 3 || d.v === 2 ? d.v : 0, items: items,
-          vso: d.vso && typeof d.vso === "object" ? ["s", "a", "b"].reduce(function (o, k) { o[k] = cap(keep(d.vso[k], function (x) { return typeof x === "string" && (fid[x] || LIBMAP[x]); }), 3000, "Plätze im Vorratsschrank"); if (k === "b" && Array.isArray(d.vso.slots)) o.slots = cap(d.vso.slots, 24000, "Regalplätze").map(function (id) {
+          vso: d.vso && typeof d.vso === "object" ? ["s", "a", "b"].reduce(function (o, k) { o[k] = cap(keep(d.vso[k], function (x) { return typeof x === "string" && (fid[x] || LIBMAP[x]); }).slice(), 3000, "Plätze im Vorratsschrank"); if (k === "b" && Array.isArray(d.vso.slots)) o.slots = cap(d.vso.slots, 24000, "Regalplätze").map(function (id) {
             return typeof id === "string" && IRE.test(id) && (fid[id] || LIBMAP[id]) ? id : null;
           }); return o; }, {}) : undefined, /* Reihenfolge und freie Plätze */
-          fav: cap(keep(d.fav, function (x) { return typeof x === "string" && (fid[x] || LIBMAP[x]); }), 3000, "Favoriten"),
+          fav: cap(keep(d.fav, function (x) { return typeof x === "string" && (fid[x] || LIBMAP[x]); }).slice(), 3000, "Favoriten"), /* wie scan: Stern eines gelöschten Produkts still auslassen */
           daily: cap(keep(d.daily, function (x) { return x && typeof x.id === "string" && typeof x.item === "string" && (fid[x.item] || LIBMAP[x.item]) && isN(x.amt) && x.amt > 0 && DRE.test(x.from) && (x.to == null || DRE.test(x.to)); }), 300, "Präparate").map(function (x) { var o = { id: capT(x.id, 40), item: x.item, amt: x.amt, from: x.from }; if (x.to) o.to = x.to; if (isN(x.every) && x.every >= 2 && x.every <= 14) o.every = Math.round(x.every); return o; }),
-          scan: cap(keep(d.scan, function (x) { return typeof x === "string" && (fid[x] || LIBMAP[x]); }), 20000, "gescannte Produkte"),
+          scan: cap(keep(d.scan, function (x) { return typeof x === "string" && (fid[x] || LIBMAP[x]); }).slice(), 20000, "gescannte Produkte"), /* Verweise auf gelöschte Produkte still auslassen: nur ein Merker „zuletzt gescannt“, nichts geht verloren */
           cooks: cap(keep(d.cooks, function (c) { return c && IRE.test(c.id) && Array.isArray(c.parts) && DRE.test(c.date || ""); }), 300, "Gerichte").map(function (c) { var o = { id: c.id, name: capT(c.name, 80), portions: isN(c.portions) && c.portions >= 1 && c.portions <= 20 ? Math.round(c.portions) : 1, date: c.date,
             parts: cap(keep(c.parts, function (q) { return q && (fid[q.item] || LIBMAP[q.item]) && isN(q.amt); }), 300, "Zutaten von Gerichten").map(function (q) { return { item: q.item, amt: q.amt }; }) }; if (c.done) { o.done = true; o.left = isN(c.left) ? Math.max(0, Math.round(c.left)) : 0; } return o; }), /* v171 */
           meals: cap(d.meals, 1000, "Meal Preps").map(function (m) {
@@ -6332,6 +6333,12 @@
     f2.items = f2.items.filter(function (x) { return out(x.id); }); f2.scan = (f2.scan || []).filter(out); f2.fav = (f2.fav || []).filter(out);
     if (f2.vso) Object.keys(f2.vso).forEach(function (k) { f2.vso[k] = (f2.vso[k] || []).filter(out); });
     foodSave(f2); return true;
+  }
+  /* Gelöschtes eigenes Lebensmittel auch aus „zuletzt gescannt“, Favoriten und Vorratsplätzen nehmen, sonst bleiben tote Verweise im Backup. */
+  function foodForget(fd, id) {
+    var out = function (x) { return x !== id; }; if (fd.scan) fd.scan = fd.scan.filter(out); if (fd.fav) fd.fav = fd.fav.filter(out);
+    if (fd.vso) ["s", "a", "b"].forEach(function (k) { if (Array.isArray(fd.vso[k])) fd.vso[k] = fd.vso[k].filter(out); });
+    if (fd.vso && Array.isArray(fd.vso.slots)) fd.vso.slots = fd.vso.slots.map(function (x) { return x === id ? null : x; });
   }
   function scanRemember(fd, id) { if (!id) return; fd.scan = [id].concat((fd.scan || []).filter(function (x) { return x !== id; })).slice(0, 2000); }
   /* Bibliothek nach Gruppen (ohne Favoriten und ohne von eigenen Einträgen überdeckte), alphabetisch. */
@@ -8789,7 +8796,7 @@
       if (!arm(b, "Wirklich löschen?")) return; var fdx = clone(foodDoc()), itx2 = ownItem(fdx, id), t0 = today(); if (!itx2) return;
       var used = (fdx.daily || []).some(function (x) { return x.item === id && x.from < t0; });
       fdx.daily = (fdx.daily || []).filter(function (x) { return !(x.item === id && x.from >= t0); }); fdx.daily.forEach(function (x) { if (x.item === id && (!x.to || x.to >= t0)) x.to = addDays(t0, -1); });
-      if (used) itx2.gone = t0; else { fdx.items = fdx.items.filter(function (x) { return x.id !== id; }); fdx.meals.forEach(function (m) { m.parts = m.parts.filter(function (q) { return q.item !== id; }); }); }
+      if (used) itx2.gone = t0; else { fdx.items = fdx.items.filter(function (x) { return x.id !== id; }); fdx.meals.forEach(function (m) { m.parts = m.parts.filter(function (q) { return q.item !== id; }); }); if (!LIBMAP[id]) foodForget(fdx, id); }
       if (S.fOpen === id) S.fOpen = null; foodSave(fdx); var yx = window.scrollY; renderData(); renderHome(); window.scrollTo(0, yx); /* v175: frühere Tage behalten ihre Werte */
     }
     else if (a === "dladd") { var fdd = clone(foodDoc()), itdd = foodItem(fdd, id); if (!itdd) return; fdd.daily = (fdd.daily || []).concat([{ id: rid("dl"), item: itdd.id, amt: itdd.amt || 1, from: today() }]); foodSave(fdd); var ydd = window.scrollY; renderData(); renderHome(); window.scrollTo(0, ydd); }
@@ -8804,7 +8811,7 @@
       else if (a === "fidel" && LIBMAP[id]) { if (!arm(b, "Zurücksetzen?")) return; fd.items = fd.items.filter(function (x) { return x.id !== id; }); }
       else if (a === "fidel") {
         if (!arm(b, fd.meals.some(function (m) { return m.parts.some(function (q) { return q.item === id; }); }) ? "Auch aus Mahlzeiten entfernen?" : "Sicher löschen?")) return;
-        fd.items = fd.items.filter(function (x) { return x.id !== id; }); fd.meals.forEach(function (m) { m.parts = m.parts.filter(function (q) { return q.item !== id; }); });
+        fd.items = fd.items.filter(function (x) { return x.id !== id; }); fd.meals.forEach(function (m) { m.parts = m.parts.filter(function (q) { return q.item !== id; }); }); foodForget(fd, id);
       }
       foodSave(fd); var y1 = window.scrollY; renderData(); renderHome(); window.scrollTo(0, y1);
     }
