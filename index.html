@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=428"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=429"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 428; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 429; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 429, tab: "home", text: "Frühstück reicht jetzt bis 10:59 Uhr. Ab 11 Uhr zählt ein Eintrag zum Mittagessen." },
     { v: 428, tab: "home", text: "Wer im Tagebuch über einen Rest oder einen anderen Schnellknopf wischt, um weiterzuscrollen, trägt nichts mehr aus Versehen ein. Nur ein echtes Antippen bucht." },
     { v: 426, tab: "home", text: "Im Tagebuch zeigt die Trinkflasche jetzt mit einem fließenden Füllstand, wie viel du schon getrunken hast." },
     { v: 425, tab: "home", text: "Reste eines Gerichts stehen jetzt direkt unter „Eintragen“ und ab dem Kochtag an jedem Tag im Tagebuch, bis alle Portionen gegessen sind, auch beim Nachtragen und Vorausplanen. Ein Tipp trägt die Portion für den gewählten Tag ein." },
@@ -6580,7 +6581,7 @@
       var d2 = clone(d); d2.entries.forEach(function (e) { if (e.ck === c.id && !e.ckz) { e.ckz = z; e.ckn = pn; } }); put(k, d2); }); }
   /* Liste der Einträge eines Tages (Ernährung und Rückblick): Uhrzeit, Name, Makros, ✕; Gericht antippen = Zutaten. */
   /* v260 (Wunsch des Nutzers): Einträge nach Mahlzeiten – Frühstück, Mittag, Abendessen, Snacks. Zuordnung automatisch nach Uhrzeit
-     (Frühstück 05:00–10:29, Mittag 11:00–14:29, Abendessen ab 17:30, sonst Snacks) oder fest über e.mz (Ziehen oder Auswahl im Eintrag).
+     (Frühstück 05:00–10:59 seit v429, vorher bis 10:29; Mittag 11:00–14:29, Abendessen ab 17:30, sonst Snacks) oder fest über e.mz (Ziehen oder Auswahl im Eintrag).
      Alle vier immer sichtbar, je Gruppe auf-/zuklappbar (Merker trainingslog-mzopen, gilt für alle Tage); eingeklappt rechts Makros + kcal. */
   var MZ = [["f", "Frühstück"], ["m", "Mittagessen"], ["a", "Abendessen"], ["s", "Snacks"]]; /* v321: „Mittagessen“ (Wunsch des Nutzers) */
   var MZSV = function (d, tr) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="' + tr + '">' + d + "</g></svg>"; }; /* tr: jede Form auf 16 hoch in der Mitte (Teller bis 21 breit), Bild 22 px (v320, Wunsch des Nutzers); Strich bleibt gleich (non-scaling-stroke) */
@@ -6589,7 +6590,7 @@
     m: MZSV('<circle cx="12" cy="12" r="5.4"/><path d="M2.2 4v5.5M1 4v3a1.2 1.2 0 0 0 2.4 0V4M2.2 9.5V20"/><path d="M22.8 4c-1.4.9-2 3-2 5.6 0 .5.4.9.9.9h1.1V4zM22.8 10.5V20"/>', "translate(0.54 0.44) scale(0.963)"),
     a: MZSV('<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/><path d="M16 4.5v3M14.5 6h3"/>', "translate(.09 -.57) scale(1.02)"),
     s: MZSV('<path d="M20 12.2A8 8 0 1 1 11.3 4.03a3.1 3.1 0 0 0 3.8 4.2 3.1 3.1 0 0 0 2.7 2.8 3.1 3.1 0 0 0 2.2 1.17z"/><path d="M8.5 10h.01M11.5 13.5h.01M8.5 15.5h.01M15 16h.01"/>', "translate(-0.0 -0.02) scale(1.0)") };
-  function mzAuto(t) { if (!HMRE.test(t || "")) return "s"; var m = +t.slice(0, 2) * 60 + +t.slice(3, 5); return m >= 300 && m < 630 ? "f" : m >= 660 && m < 870 ? "m" : m >= 1050 ? "a" : "s"; }
+  function mzAuto(t) { if (!HMRE.test(t || "")) return "s"; var m = +t.slice(0, 2) * 60 + +t.slice(3, 5); return m >= 300 && m < 660 ? "f" : m >= 660 && m < 870 ? "m" : m >= 1050 ? "a" : "s"; }
   function mzOf(e) { return /^[fmas]$/.test(e.mz) ? e.mz : mzAuto(e.t); }
   function mzOpen() { try { var o = JSON.parse(localStorage.getItem("trainingslog-mzopen") || "{}"); return o && typeof o === "object" ? o : {}; } catch (x) { return {}; } }
   function mzIsOpen(k) { var o = mzOpen(); return o[k] !== 0; } /* k = f|m|a|s (Heute) bzw. rf|rm|ra|rs (Rückblick) */
