@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=430"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=431"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 430; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 431; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 431, tab: "home", text: "Die Warnung „auffällige Werte“ rechnet Ballaststoffe jetzt mit 2 kcal je g mit. Ballaststoffreiche Produkte wie Flavour-Pulver werden nicht mehr zu Unrecht markiert, wenn der Wert eingetragen ist." },
     { v: 430, tab: "data", text: "Backup einspielen meldet nicht mehr „Nicht alles passte“, nur weil ein früher gelöschtes Produkt noch unter „zuletzt gescannt“ stand. Beim Löschen räumt die App das jetzt selbst mit auf." },
     { v: 429, tab: "home", text: "Frühstück reicht jetzt bis 10:59 Uhr. Ab 11 Uhr zählt ein Eintrag zum Mittagessen." },
     { v: 428, tab: "home", text: "Wer im Tagebuch über einen Rest oder einen anderen Schnellknopf wischt, um weiterzuscrollen, trägt nichts mehr aus Versehen ein. Nur ein echtes Antippen bucht." },
@@ -7255,7 +7256,11 @@
     var p = x.p || 0, f = x.f, c = x.c, kc = x.kcal || 0;
     if (!drink && !kc && !p && !f && !c) o.push("Nährwerte fehlen"); /* #11: sonst zählt es still als 0 kcal */
     if (f != null && c != null && p + f + c > 105) o.push("Eiweiß, Fett und KH zusammen " + fmt(Math.round(p + f + c)) + " g pro 100 " + x.per);
-    if (f != null && c != null && kc > 0) { var calc = 4 * p + 4 * c + 9 * f; if (Math.abs(kc - calc) > Math.max(40, 0.35 * Math.max(kc, calc)) && !(drink && kc > calc)) o.push(fmt(kc) + " kcal passen nicht zu den Makros (≈ " + Math.round(calc) + " kcal)"); }
+    if (f != null && c != null && kc > 0) { var calc = 4 * p + 4 * c + 9 * f;
+      /* Ballaststoffe zählen auf der Packung mit 2 kcal je g (LMIV). Manche Angaben enthalten sie schon in den KH, darum gilt der Bereich ohne bis mit Ballaststoffen. */
+      var fib = v("fib"), hi = calc + 2 * (fib || 0), near = kc < calc ? calc : Math.min(kc, hi);
+      if (Math.abs(kc - near) > Math.max(40, 0.35 * Math.max(kc, near)) && !(drink && kc > near)) o.push(fmt(kc) + " kcal passen nicht zu den Makros (≈ " + Math.round(near) + " kcal)" +
+        (fib == null && kc > calc && kc - calc <= 2 * Math.max(0, 100 - p - f - c) ? ". Falls auf der Packung angegeben: Ballaststoffe nachtragen" : "")); }
     if (v("sug") != null && c != null && v("sug") > c + 0.5) o.push("Zucker größer als Kohlenhydrate");
     if (v("sfa") != null && f != null && v("sfa") > f + 0.3) o.push("gesättigte Fette größer als Fett");
     var L = water ? { ca: 70, mg: 30, jod: 5, kal: 40, fe: 1, zn: 1 } : drink ? { ca: 150, mg: 40, jod: 25, kal: 500, fe: 5, zn: 5, c: 150, a: 400, d: 3 } : { ca: 1300, mg: 650, jod: 300, kal: 4500, fe: 40, zn: 40, c: 1000, a: 12000, d: 30, b12: 100, fol: 1000 };
