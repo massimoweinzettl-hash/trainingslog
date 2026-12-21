@@ -1735,6 +1735,26 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .fs-w .wglass > * { opacity: 0 }
 .fs-w .wgbtn:active .wglass { transform: none }
 
+/* Heute: Ballaststoff-Leiste unter der Kalorienkarte, Grün wie vom Besitzer gewählt */
+:root { --fbr-bg: #c9f2b8; --fbr: #3f9a1c; --fbr-t: rgba(60, 150, 30, .25) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fbr-bg: #1f5a2c; --fbr: #7ddc55; --fbr-t: rgba(150, 240, 130, .25) } }
+:root[data-theme="dark"], :root[data-look] { --fbr-bg: #1f5a2c; --fbr: #7ddc55; --fbr-t: rgba(150, 240, 130, .25) }
+.dfib { position: relative; margin: -6px -6px 0; padding: 10px 14px; border-radius: 16px; background: var(--fbr-bg); color: var(--ink) }
+.dfib > :not(.dcov) { position: relative; z-index: 1; pointer-events: none }
+.dfib .dfl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 14px; font-variant-numeric: tabular-nums }
+.dfib .dfm { font-size: 13px; color: color-mix(in srgb, var(--ink) 74%, var(--fbr-bg)) } .dfib .nw { white-space: nowrap }
+.dft { height: 7px; border-radius: 99px; background: var(--fbr-t); overflow: hidden } .dft i { display: block; height: 100%; border-radius: inherit; background: var(--fbr) }
+/* Flache Reihe: Erholung und Schritte nebeneinander */
+.dsh .dgrid .dcard.dflat { padding: 7px 10px; gap: 1px }
+@container (min-width: 146px) {
+  .dsh .dgrid .dflat .dbx > .dart { height: 42px } .dsh .dgrid .dflat.dst .dbx > .dart { height: 30px }
+  .dsh .dgrid .dflat.drec .dbx { grid-template-columns: auto minmax(0,1fr) 25% }
+  .dsh .dgrid .dflat.drec .dval { font-size: clamp(13px, 9cqi, 16px) } .dsh .dgrid .dflat.drec .damp { gap: 2px; padding: 3px } .dsh .dgrid .dflat.drec .damp i { width: 9px; height: 9px }
+  .dsh .dgrid .dflat.dst .dval { font-size: clamp(14px, 10cqi, 18px) } .dsh .dgrid .dflat.dst .dval .du { font-size: 11.5px; font-weight: 400; white-space: nowrap }
+  .dsh .dgrid .dflat .dtx .small { font-size: 11.5px; margin-top: 1px } .dsh .dgrid .dflat .stepTrack { margin: 3px 0 }
+}
+@media (max-width: 359px) { .dfib .dfl { font-size: 13px } .dfib .dfm { font-size: 11.5px } }
+
 /* v431 · Erholungsspeicher unter der Ampel (Besitzer 21.12.2026, Variante A, kompakt): eine Zeile Name · Balken · Prozent, darunter die Begründung */
 .lbx { margin: 6px 0 2px; padding: 6px 10px 6px; border-radius: 10px; background: var(--sunken) }
 .lbx p { margin: 0 }
