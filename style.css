@@ -1744,14 +1744,18 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .dfib .dfl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 14px; font-variant-numeric: tabular-nums }
 .dfib .dfm { font-size: 13px; color: color-mix(in srgb, var(--ink) 74%, var(--fbr-bg)) } .dfib .nw { white-space: nowrap }
 .dft { height: 7px; border-radius: 99px; background: var(--fbr-t); overflow: hidden } .dft i { display: block; height: 100%; border-radius: inherit; background: var(--fbr) }
-/* Flache Reihe: Erholung und Schritte nebeneinander */
+/* Flache Reihen: Erholung, Schritte, Gewicht, Schlaf in jeder Reihenfolge */
 .dsh .dgrid .dcard.dflat { padding: 7px 10px; gap: 1px }
-@container (min-width: 146px) {
+@container (min-width: 120px) {
   .dsh .dgrid .dflat .dbx > .dart { height: 42px } .dsh .dgrid .dflat.dst .dbx > .dart { height: 30px }
-  .dsh .dgrid .dflat.drec .dbx { grid-template-columns: auto minmax(0,1fr) 25% }
+  .dsh .dgrid .dflat.drec .dbx { grid-template-columns: auto minmax(0,1fr) 25% } .dsh .dgrid .dflat.drec .dbx > .dart { grid-area: 1/3 }
   .dsh .dgrid .dflat.drec .dval { font-size: clamp(13px, 9cqi, 16px) } .dsh .dgrid .dflat.drec .damp { gap: 2px; padding: 3px } .dsh .dgrid .dflat.drec .damp i { width: 9px; height: 9px }
-  .dsh .dgrid .dflat.dst .dval { font-size: clamp(14px, 10cqi, 18px) } .dsh .dgrid .dflat.dst .dval .du { font-size: 11.5px; font-weight: 400; white-space: nowrap }
-  .dsh .dgrid .dflat .dtx .small { font-size: 11.5px; margin-top: 1px } .dsh .dgrid .dflat .stepTrack { margin: 3px 0 }
+  .dsh .dgrid .dflat:is(.dst, .dwt, .dsl) .dval { font-size: clamp(14px, 10cqi, 18px) } .dsh .dgrid .dflat:is(.dst, .dwt, .dsl) .dval .du { font-size: 11.5px; font-weight: 400 } .dsh .dgrid .dflat.dst .dval .du { white-space: nowrap }
+  .dsh .dgrid .dflat .dtx .small { font-size: 11.5px; margin-top: 1px } .dsh .dgrid .dflat:is(.dwt, .dsl) .dtx .small { font-size: clamp(10.5px, 7cqi, 11.5px) } .dsh .dgrid .dflat .stepTrack { margin: 3px 0 }
+}
+@container (min-width: 120px) and (max-width: 154px) {
+  .dsh .dgrid .dflat:not(.dst) .dbx > .dart { height: 34px; max-width: 24% } .dsh .dgrid .dflat.drec .dbx { grid-template-columns: auto minmax(0,1fr) 20%; gap: 4px } .dsh .dgrid .dflat.drec .dbx > .dart { max-width: 100% }
+  .dsh .dgrid .dflat:is(.dwt, .dsl) .dbx { gap: 2px } .dsh .dgrid .dflat:is(.dwt, .dsl) .dval .du { font-size: 10.5px }
 }
 @media (max-width: 359px) { .dfib .dfl { font-size: 13px } .dfib .dfm { font-size: 11.5px } }
 
