@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=437"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=438"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 437; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 438; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 438, tab: "body", text: "Fehler behoben: Beim Holen aus Apple Health bleiben ältere Nächte jetzt vollständig. Reste eines Gerichts zählen auch dann richtig, wenn du eine Zutat gelöscht hast. Gelöschte Beispiel-Meal-Preps kommen nach dem Einspielen eines Backups nicht zurück, und die Zielfeier erscheint nach einer Diätpause nicht doppelt." },
     { v: 437, tab: "body", text: "Körper → Aktivität: Deine Schritte gibt es jetzt für 7 Tage, 30 Tage, 6 Monate und 1 Jahr, jeweils mit Schnitt pro Tag und Vergleich zum Zeitraum davor. Tippe auf einen Balken für seinen Wert." },
     { v: 436, tab: "body", text: "Körper → Erholung: Ruhepuls und HRV stehen jetzt untereinander, ihre Diagramme gehen über die ganze Breite." },
     { v: 435, tab: "home", text: "Heute: Erholung, Gewicht, Schritte und Schlaf sind jetzt immer niedrig, egal wie du sie untereinander anordnest. Neben Koffein oder Trinken sind sie so hoch wie diese Karten." },
@@ -2301,7 +2302,7 @@
     var curPh = phaseAt(today());
     return '<div class="tablewrap"><table><thead><tr><th>Phase</th><th>Zeitraum</th><th>Gewicht</th><th></th></tr></thead><tbody>' + S.phases.slice().reverse().map(function (p) {
       var nx = S.phases[S.phases.indexOf(p) + 1], end = nx ? nx.start : "9999";
-      var span = nx ? dfmt(p.start, 1) + " – " + dfmt(dayBefore(nx.start), 1) : "seit " + dfmt(p.start, 1);
+      var span = nx ? dfmt(p.start, 1) + " – " + dfmt(dayBefore(nx.start), 1) : (p.start > today() ? "ab " : "seit ") + dfmt(p.start, 1);
       var ws = list.filter(function (x) { return x.weight != null && x.date >= p.start && x.date < end; });
       var txt = !ws.length ? "–" : ws.length === 1 ? fmt(ws[0].weight) + " kg" : fmt(ws[0].weight) + " → " + fmt(ws[ws.length - 1].weight) + " kg (" + sign(ws[ws.length - 1].weight - ws[0].weight) + ")";
       return "<tr><td>" + (p === curPh ? "<b>" + PH[p.type] + '</b> <span class="muted">(aktuell)</span>' : PH[p.type]) + (isN(p.goal) ? '<br><span class="small muted">Ziel ' + fmt(p.goal) + " kg</span>" : "") + (p.ramp ? '<br><span class="small muted">Übergang ' + p.ramp / 7 + " Wochen</span>" : "") + "</td><td>" + span + "</td><td>" + txt + '</td><td class="r"><button class="danger" data-act="phdel" data-id="' + p.start + '">Löschen</button></td></tr>';
@@ -3338,6 +3339,12 @@
   function sleepMin(iv) { iv = iv.slice().sort(function (a, b) { return a[0] - b[0]; }); var tot = 0, cs = null, ce = null;
     iv.forEach(function (x) { if (cs == null || x[0] > ce) { if (cs != null) tot += ce - cs; cs = x[0]; ce = x[1]; } else if (x[1] > ce) ce = x[1]; });
     if (cs != null) tot += ce - cs; return Math.round(tot / 6e4); }
+  /* v438: Der Kurzbefehl holt ab Mitternacht, der ältesten Nacht im Import fehlt dadurch der Teil davor. Ist sie kürzer als die
+     gespeicherte und beginnt später (ohne gespeicherte Abschnitte zählt nur die Dauer), bleibt die gespeicherte Nacht. */
+  function sleepCut(old, next) {
+    if (!old || !(old.a > next.a)) return false;
+    return !old.iv || !next.iv || next.iv[0][1] > old.iv[0][1];
+  }
   function healthImport(txt) {
     var p = healthParse(txt), add = { weight: 0, fat: 0 }, upd = {};
     if (!p.n) return "Keine Health-Daten gefunden. Lief vorher der Kurzbefehl „" + HSC + "“?";
@@ -3355,11 +3362,13 @@
       if (sch) { localApply("steps", so); DOCS.steps = so; } }
     var zd = Object.keys(p.sleep), zch = 0; /* v340: eine Nacht wird beim erneuten Holen ersetzt */
     if (zd.length) { var zo = clone(DOCS.sleep || { kind: "sleep", d: {} }); zo.kind = "sleep"; zo.d = zo.d || {};
+      var zmin = zd.slice().sort()[0];
       zd.forEach(function (d) {
         var old = zo.d[d], next = p.sleep[d];
         // Never replace a detailed night with bed time alone or a less specific summary.
         if (old && ((old.a && !next.a) || ((old.k || old.r || old.t) && !(next.k || next.r || next.t)) ||
           (old.iv && !next.iv))) return;
+        if (d === zmin && sleepCut(old, next)) return;
         if (JSON.stringify(old) !== JSON.stringify(next)) { zo.d[d] = next; zch++; }
       });
       if (zch) { localApply("sleep", zo); DOCS.sleep = zo; } }
@@ -3785,7 +3794,7 @@
     var t = today(), ph = phaseAt(t), np = clone(S.phases).filter(function (q) { return q.start < t || (ph && q.start === ph.start && q.start !== t); });
     if (ph && ph.start === t) np = np.filter(function (q) { return q.start !== t; });
     var back = addDays(t, 14); np = np.filter(function (q) { return q.start <= t; });
-    np.push({ start: t, type: "maintain" }); var c = { start: back, type: "cut" }; if (isN(goal)) c.goal = goal; np.push(c);
+    np.push({ start: t, type: "maintain" }); var c = { start: back, type: "cut" }; if (isN(goal)) { c.goal = goal; if (ph && ph.done && ph.goal === goal) c.done = ph.done; } np.push(c); /* v438: schon gefeiertes Ziel nicht noch einmal feiern */
     np.sort(function (x, y) { return x.start < y.start ? -1 : 1; }); saveSettings(np); renderAll(false);
     return back;
   }
@@ -4613,6 +4622,7 @@
           fav: cap(keep(d.fav, function (x) { return typeof x === "string" && (fid[x] || LIBMAP[x]); }).slice(), 3000, "Favoriten"), /* wie scan: Stern eines gelöschten Produkts still auslassen */
           daily: cap(keep(d.daily, function (x) { return x && typeof x.id === "string" && typeof x.item === "string" && (fid[x.item] || LIBMAP[x.item]) && isN(x.amt) && x.amt > 0 && DRE.test(x.from) && (x.to == null || DRE.test(x.to)); }), 300, "Präparate").map(function (x) { var o = { id: capT(x.id, 40), item: x.item, amt: x.amt, from: x.from }; if (x.to) o.to = x.to; if (isN(x.every) && x.every >= 2 && x.every <= 14) o.every = Math.round(x.every); return o; }),
           scan: cap(keep(d.scan, function (x) { return typeof x === "string" && (fid[x] || LIBMAP[x]); }).slice(), 20000, "gescannte Produkte"), /* Verweise auf gelöschte Produkte still auslassen: nur ein Merker „zuletzt gescannt“, nichts geht verloren */
+          mpTpl: d.mpTpl ? 1 : undefined, /* v438: Beispiele schon vorbelegt, sonst kommen gelöschte nach dem Einspielen zurück */
           cooks: cap(keep(d.cooks, function (c) { return c && IRE.test(c.id) && Array.isArray(c.parts) && DRE.test(c.date || ""); }), 300, "Gerichte").map(function (c) { var o = { id: c.id, name: capT(c.name, 80), portions: isN(c.portions) && c.portions >= 1 && c.portions <= 20 ? Math.round(c.portions) : 1, date: c.date,
             parts: cap(keep(c.parts, function (q) { return q && (fid[q.item] || LIBMAP[q.item]) && isN(q.amt); }), 300, "Zutaten von Gerichten").map(function (q) { return { item: q.item, amt: q.amt }; }) }; if (c.done) { o.done = true; o.left = isN(c.left) ? Math.max(0, Math.round(c.left)) : 0; } return o; }), /* v171 */
           meals: cap(d.meals, 1000, "Meal Preps").map(function (m) {
@@ -6399,7 +6409,7 @@
   function isFav(fd, id) { return (fd.fav || []).indexOf(id) >= 0; }
   /* Alle Lebensmittel für die Suche: eigene zuerst, dann Bibliothek (ohne Doppelte nach Kennung oder Name). */
   function foodAll(fd) {
-    var ids = {}, names = {}, out = fd.items.filter(function (x) { ids[x.id] = 1; names[norm(x.name)] = 1; return !x.gone; }); /* v175: gelöschte Präparate (gone) bleiben für frühere Tage erhalten, tauchen aber nirgends mehr auf */
+    var ids = {}, names = {}, out = fd.items.filter(function (x) { ids[x.id] = 1; if (!x.gone || x.cat === "Nahrungsergänzung") names[norm(x.name)] = 1; return !x.gone; }); /* v175: gelöschte Präparate (gone) bleiben für frühere Tage erhalten, tauchen aber nirgends mehr auf */
     FOODLIB.forEach(function (x) { if (!ids[x[0]] && !names[norm(x[1])]) { ids[x[0]] = 1; var it = food0Item(x); it.lib = true; out.push(it); } });
     BLSLIB.forEach(function (it) { if (!ids[it.id] && !names[it.nn]) { ids[it.id] = 1; out.push(it); } }); /* v328: geteilte Objekte, nicht verändern */
     /* Seit v96: gescannte Markenprodukte sind immer in der Suche, auch die sonst nur per Barcode findbaren. */
@@ -6428,6 +6438,16 @@
     if (f2.vso) Object.keys(f2.vso).forEach(function (k) { f2.vso[k] = (f2.vso[k] || []).filter(out); });
     foodSave(f2); return true;
   }
+  /* v438: Steckt ein gelöschtes Lebensmittel noch in einem gekochten Gericht, bleibt es wie gelöschte Präparate ausgeblendet erhalten (gone),
+     damit Reste und nachträgliche Änderungen richtig rechnen. Barcode und Vorrat fallen weg, ein neuer Scan legt es neu an.
+     goneSweep entfernt es, sobald kein Gericht, keine Einnahme und kein Meal Prep mehr darauf verweist. */
+  function hasPart(list, id) { return (list || []).some(function (m) { return (m.parts || []).some(function (q) { return q.item === id; }); }); }
+  function foodRemove(fd, id) {
+    if (!LIBMAP[id] && hasPart(fd.cooks, id)) fd.items.forEach(function (x) { if (x.id === id) { x.gone = today(); delete x.code; delete x.vor; delete x.stock; } });
+    else fd.items = fd.items.filter(function (x) { return x.id !== id; });
+    fd.meals.forEach(function (m) { m.parts = m.parts.filter(function (q) { return q.item !== id; }); });
+  }
+  function goneSweep(fd) { fd.items = fd.items.filter(function (x) { return !x.gone || hasPart(fd.cooks, x.id) || hasPart(fd.meals, x.id) || (fd.daily || []).some(function (q) { return q.item === x.id; }); }); }
   /* Gelöschtes eigenes Lebensmittel auch aus „zuletzt gescannt“, Favoriten und Vorratsplätzen nehmen, sonst bleiben tote Verweise im Backup. */
   function foodForget(fd, id) {
     var out = function (x) { return x !== id; }; if (fd.scan) fd.scan = fd.scan.filter(out); if (fd.fav) fd.fav = fd.fav.filter(out);
@@ -7926,7 +7946,7 @@
     return h;
   }
   function foodItemsHtml(fd) {
-    var miss = fd.items.filter(function (x) { return x.f == null || x.c == null; }).length;
+    var miss = fd.items.filter(function (x) { return !x.gone && (x.f == null || x.c == null); }).length;
     var sus = fd.items.filter(function (x) { return !x.gone && !isSupp(fd, x) && plausIssues(x).length; }); /* v179 */
     var h = '<h2>Lebensmittel' + ib("fitems") + "</h2>" + (sus.length ? '<details class="flib plaus"' + (sus.some(function (x) { return x.id === S.fOpen; }) ? " open" : "") + '><summary class="plausw">⚠ ' + sus.length + (sus.length === 1 ? " eigenes Lebensmittel hat" : " eigene Lebensmittel haben") + " auffällige Werte</summary>" +
       sus.map(function (x) { return foodLine(fd, x, "") + (S.fOpen === x.id ? "" : '<p class="small muted plausl">' + plausIssues(x).map(esc).join(" · ") + "</p>"); }).join("") + "</details>" : "") + (miss ? '<p class="small fmiss">' + miss + (miss === 1 ? " Lebensmittel hat" : " Lebensmittel haben") + " noch keine Werte für Fett und Kohlenhydrate. Antippen und nachtragen.</p>" : "") + itx("fitems", "Orange steht für Eiweiß, Gelb für Fett, Türkisgrün für Kohlenhydrate und Lila für Koffein. Ein Strich bedeutet, dass der Wert fehlt. Alle Angaben gelten je 100 g, 100 ml oder Stück, wie auf der Verpackung. Eigene Lebensmittel ohne Fett und Kohlenhydrate sind mit „Fett/KH fehlt“ markiert und zählen dort mit 0. „Menge“ ist der Vorschlag beim Eintragen und beim Hinzufügen zu einer Mahlzeit. Die vorbelegten Werte sind Durchschnittswerte, Fleisch, Fisch, Reis und Nudeln roh gewogen.") +
@@ -8888,6 +8908,7 @@
         if (a === "ckrx") { cr.left = 0; if (S.ckEdit === cr.id) { S.ckEdit = null; S.nForm = null; } } }
       (fdk.cooks || []).forEach(function (c) { if (c.done && c.date < addDays(today(), -14)) cookSnap(fdk, c); }); /* v215: Zutaten vor dem Löschen in die Einträge schreiben */
       fdk.cooks = (fdk.cooks || []).filter(function (c) { return !c.done || c.date >= addDays(today(), -14); }); /* Reste nach 2 Wochen weg */
+      goneSweep(fdk);
       foodSave(fdk); var yk = window.scrollY; renderHome(); window.scrollTo(0, yk);
     }
     else if (a === "nest") { var es = EST[+id]; nutriAdd(nDay(), { name: es[0], p: es[1], kcal: es[2], f: es[3], c: es[4], est: true }); S.nForm = null; renderHome(); }
@@ -8912,7 +8933,7 @@
       if (!arm(b, "Wirklich löschen?")) return; var fdx = clone(foodDoc()), itx2 = ownItem(fdx, id), t0 = today(); if (!itx2) return;
       var used = (fdx.daily || []).some(function (x) { return x.item === id && x.from < t0; });
       fdx.daily = (fdx.daily || []).filter(function (x) { return !(x.item === id && x.from >= t0); }); fdx.daily.forEach(function (x) { if (x.item === id && (!x.to || x.to >= t0)) x.to = addDays(t0, -1); });
-      if (used) itx2.gone = t0; else { fdx.items = fdx.items.filter(function (x) { return x.id !== id; }); fdx.meals.forEach(function (m) { m.parts = m.parts.filter(function (q) { return q.item !== id; }); }); if (!LIBMAP[id]) foodForget(fdx, id); }
+      if (used) itx2.gone = t0; else { foodRemove(fdx, id); if (!LIBMAP[id]) foodForget(fdx, id); }
       if (S.fOpen === id) S.fOpen = null; foodSave(fdx); var yx = window.scrollY; renderData(); renderHome(); window.scrollTo(0, yx); /* v175: frühere Tage behalten ihre Werte */
     }
     else if (a === "dladd") { var fdd = clone(foodDoc()), itdd = foodItem(fdd, id); if (!itdd) return; fdd.daily = (fdd.daily || []).concat([{ id: rid("dl"), item: itdd.id, amt: itdd.amt || 1, from: today() }]); foodSave(fdd); var ydd = window.scrollY; renderData(); renderHome(); window.scrollTo(0, ydd); }
@@ -8927,7 +8948,7 @@
       else if (a === "fidel" && LIBMAP[id]) { if (!arm(b, "Zurücksetzen?")) return; fd.items = fd.items.filter(function (x) { return x.id !== id; }); }
       else if (a === "fidel") {
         if (!arm(b, fd.meals.some(function (m) { return m.parts.some(function (q) { return q.item === id; }); }) ? "Auch aus Mahlzeiten entfernen?" : "Sicher löschen?")) return;
-        fd.items = fd.items.filter(function (x) { return x.id !== id; }); fd.meals.forEach(function (m) { m.parts = m.parts.filter(function (q) { return q.item !== id; }); }); foodForget(fd, id);
+        foodRemove(fd, id); foodForget(fd, id);
       }
       foodSave(fd); var y1 = window.scrollY; renderData(); renderHome(); window.scrollTo(0, y1);
     }
