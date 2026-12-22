@@ -1224,7 +1224,7 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 #rhist .slbar { flex: 1 1 auto; width: 100%; max-width: 22px; display: flex; flex-direction: column-reverse; border-radius: 6px; overflow: hidden }
 #rhist .slbar i { display: block; flex: none } #rhist .slbar i + i { border-bottom: 1px solid var(--sunken) }
 #rhist .slwd { height: 16px; font-size: 10px; color: var(--muted); line-height: 16px; white-space: nowrap } #rhist .slcol.now .slwd { color: var(--ink); font-weight: 700 }
-#rhist .vtgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px }
+#rhist .vtgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px }
 #rhist .vtgrid + .itext { margin-top: 8px }
 #rhist .vtico { width: 18px; height: 18px; flex: none; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 #rhist .vthr .vtico { stroke: var(--hr); fill: color-mix(in srgb, var(--hr) 18%, transparent) } #rhist .vthrv .vtico { stroke: var(--hrv) }
