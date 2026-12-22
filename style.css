@@ -1370,10 +1370,6 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .navdots > i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); opacity: .35 }
 .navdots > i.on { opacity: 1 }
 
-#hbody .stdates { display: grid; grid-template-columns: repeat(14,minmax(0,1fr)); margin-top: 6px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted) }
-#hbody .stdates span { justify-self: center; white-space: nowrap }
-#hbody .stdates span:first-child { justify-self: start }
-#hbody .stdates span:last-child { justify-self: end; font-weight: 700; color: var(--accent) }
 #hbody .steps .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 
 
@@ -1622,25 +1618,35 @@ body:has(#nightDetail[open]) { overflow: hidden }
 #stepGoal:focus { opacity: 1; background: var(--surface) }
 .stEdit:focus-within span { visibility: hidden }
 .stProgress { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 650; color: var(--muted) }
-.stProgress .stepTrack { flex: 1; height: 9px; background: var(--accent-soft) }
+.stProgress .stepTrack { flex: 1; height: 9px; background: var(--accent-soft); border-radius: 2px }
+.stProgress .stepTrack i { border-radius: 2px }
 .stProgress i { min-width: 2px }
 .stSummary p { margin: 4px 0 0; font-size: 14px }
-.stHistory { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line) }
-.stHeading { display: flex; justify-content: space-between; align-items: center }
-.stAvg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin: 5px 0 0; font-size: 14px }
+.stHistory { margin-top: 10px; padding-top: 2px; border-top: 1px solid var(--line) }
+.stRange { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin-bottom: 10px; border-bottom: 1px solid var(--line) }
+#hbody .stRange button { min-width: 0; min-height: 44px; margin-bottom: -1px; padding: 0; border: 0; border-bottom: 2.5px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: clamp(12.5px,3.4vw,14px); font-weight: 600; white-space: nowrap }
+#hbody .stRange button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--accent) }
+.stHead { display: flex; justify-content: space-between; align-items: flex-start }
+.stHead p { margin: 0 }
+.stLab { font-size: 12.5px; font-weight: 600; color: var(--muted) }
+.stBig { font-size: 15px; font-weight: 600; color: var(--muted) }
+.stBig b { font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.8px; color: var(--ink) }
+.stBig span { margin-left: 6px; font-size: 14px }
 .stDown { color: var(--warn) }
 .stUp { color: var(--good) }
-.stPlot { --goalSpace: 0px; margin: 14px var(--goalSpace) 0 0 }
-.stPlot:has(.stTarget) { --goalSpace: 55px }
-#hbody .stbars { position: relative; display: grid; grid-template-columns: repeat(14,minmax(0,1fr)); height: clamp(150px,22svh,240px); border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%) }
-#hbody button.stDay { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 100%; min-width: 0; width: 100%; background: transparent; padding: 0; border: 0; box-shadow: none; border-radius: 4px }
+.stPlot { position: relative; height: 170px; margin: 14px 50px 0 0 }
+.stGrid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line) }
+.stGrid span, .stTarget span { position: absolute; left: 100%; width: 50px; text-align: right; font-size: 11px; color: var(--muted); transform: translateY(-50%) }
+#hbody .stbars { position: absolute; inset: 0; display: grid; height: 100% }
+#hbody button.stDay { display: flex; justify-content: center; align-items: flex-end; height: 100%; min-width: 0; min-height: 0; width: 100%; background: transparent; padding: 0; border: 0; box-shadow: none; border-radius: 0 }
 #hbody button.stDay[aria-pressed=true] { background: var(--accent-soft) }
-.stDay i { display: block; background: var(--accent); width: 74%; min-height: 2px; border-radius: 4px 4px 2px 2px }
-.stDay.hit i { background: var(--good) }
-.stTarget { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--good); pointer-events: none; box-shadow: 0 -1px var(--surface) }
-.stTarget span { position: absolute; left: 100%; width: var(--goalSpace); text-align: right; transform: translateY(-55%); color: var(--good); font-weight: 700; font-size: 11px; line-height: 1.15 }
-#hbody .stdates span:last-child { grid-column: 13/15 !important }
-#hbody .stRead:not([hidden]) { display: block; margin-top: 8px; font-size: 14px; text-align: center; font-weight: 650 }
+.stDay i { display: block; box-sizing: border-box; width: 78%; min-height: 2px; background: var(--accent); border-radius: 1px 1px 0 0 }
+.stDay.low i { background: color-mix(in srgb,var(--accent) 50%,var(--surface)) }
+.stDay.now i { background: repeating-linear-gradient(135deg,var(--accent) 0 2px,transparent 2px 6px); border: 1.5px solid var(--accent); border-bottom: 0 }
+.stTarget { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--good); pointer-events: none }
+.stTarget span { transform: translateY(-55%); color: var(--good); font-weight: 700; line-height: 1.15 }
+#hbody .stdates { display: grid; margin: 5px 50px 0 0; font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--muted) }
+#hbody .stdates span { display: flex; justify-content: center; min-width: 0; white-space: nowrap }
 html[data-nsub="ges-akt"] #wcorr .htop { order: 2; display: grid; grid-template-columns: minmax(0,1fr) 32px; align-items: center; gap: 8px 4px; padding-top: 12px; border-top: 1px solid var(--line) }
 html[data-nsub="ges-akt"] .htop > * { grid-column: 1/-1 }
 html[data-nsub="ges-akt"] .htop .hrow { grid-area: 1/1; gap: 6px; flex-wrap: nowrap; align-items: stretch }
