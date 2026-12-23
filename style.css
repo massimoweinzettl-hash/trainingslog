@@ -605,7 +605,7 @@ body.reporting { overflow: hidden }
 .tpitem > span:nth-of-type(1) { flex: 1; min-width: 0 }
 .qwrap { display: flex; gap: 6px; align-items: stretch } .qwrap input { flex: 1; min-width: 0 }
 .scanbtn { flex: none; width: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center } .scanbtn .ic { width: 24px; height: 24px }
-.searchbox.withscan { display: flex; gap: 6px; align-items: center } .searchbox.withscan input { flex: 1; min-width: 0 } .searchbox.withscan .scanbtn { height: 44px }
+.searchbox.withscan { display: flex; gap: 6px; align-items: center } .searchbox.withscan input { flex: 1; min-width: 0 } .searchbox.withscan .scanbtn { height: 44px } .searchbox.withscan .clearbtn { right: 58px } /* v440: ✕ im Feld, nicht auf dem Scan-Knopf (48 + 6 + 4) */
 #scan { z-index: 80; align-items: center } .scanbox { background: var(--surface); border-radius: 18px; padding: 16px; width: min(480px, calc(100% - 20px)); display: flex; flex-direction: column; gap: 10px }
 .scanvid { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 4 / 3 } .scanvid video { width: 100%; height: 100%; object-fit: cover; display: block }
 .scanframe { position: absolute; left: 7%; right: 7%; top: 29%; bottom: 29%; border: 3px solid var(--heat-hi); border-radius: 10px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .35) }
