@@ -1178,7 +1178,7 @@ html.navneu #eatday { display: none }
 #navsub[hidden] { display: none }
 /* Neugestaltung 8 (#3, Besitzer 16.12.2026): Hauptnavigation als schwebende Glas-Leiste unten; oben nur Kopfzeile und die Text-Unternavigation #navsub.
    Die Leiste bleibt .tabs (data-nav), nur ihre Lage ändert sich. Kein overflow/transform an Vorfahren der klebenden #navsub. */
-html.navneu.navneu .tabs { position: fixed; top: auto; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); max-width: 480px; margin-inline: auto; z-index: 15; gap: 0; padding: 5px; border-radius: 26px;
+html.navneu.navneu .tabs { position: fixed; top: auto; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px) - var(--vpgap, 0px)); max-width: 480px; margin-inline: auto; z-index: 15; gap: 0; padding: 5px; border-radius: 26px;
   background: color-mix(in srgb, var(--surface) 62%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
   border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: 0 10px 28px -10px rgba(0, 0, 0, .35), inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent); transition: opacity .18s, translate .2s }
 html.navneu.navneu .tabs button { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 1px 5px; gap: 2px; border: 0; border-radius: 21px; background: none; box-shadow: none; text-shadow: none; color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; overflow: visible }
@@ -1190,6 +1190,7 @@ html.navneu.navneu .tabs button:focus-visible { outline: 2px solid var(--accent)
 .navpill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 21px; background: color-mix(in srgb, var(--accent) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); pointer-events: none; opacity: 0 }
 .navpill.on { opacity: 1; transition: transform .28s cubic-bezier(.3, .8, .3, 1), width .28s cubic-bezier(.3, .8, .3, 1), opacity .15s }
 @media (prefers-reduced-motion: reduce) { .navpill.on, html.navneu.navneu .tabs { transition: none } }
+#vpprobe { position: fixed; top: 0; bottom: 0; left: 0; width: 0; visibility: hidden; pointer-events: none } /* v439: Messhilfe für --vpgap */
 html.navneu.navneu.kbd .tabs { opacity: 0; pointer-events: none; translate: 0 130% } /* Tastatur offen: Leiste weg, damit nichts Eingaben verdeckt */
 html.navneu .wrap { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) }
 html.navneu #tab-home > .chips.hsec, html.navneu #navsub { top: env(safe-area-inset-top, 0px) }

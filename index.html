@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=438"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=439"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 438; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 439; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 439, tab: "home", text: "Fehler behoben: Die untere Leiste bleibt nach dem Schließen der Tastatur nicht mehr mitten im Bild hängen." },
     { v: 438, tab: "body", text: "Fehler behoben: Beim Holen aus Apple Health bleiben ältere Nächte jetzt vollständig. Reste eines Gerichts zählen auch dann richtig, wenn du eine Zutat gelöscht hast. Gelöschte Beispiel-Meal-Preps kommen nach dem Einspielen eines Backups nicht zurück, und die Zielfeier erscheint nach einer Diätpause nicht doppelt." },
     { v: 437, tab: "body", text: "Körper → Aktivität: Deine Schritte gibt es jetzt für 7 Tage, 30 Tage, 6 Monate und 1 Jahr, jeweils mit Schnitt pro Tag und Vergleich zum Zeitraum davor. Tippe auf einen Balken für seinen Wert." },
     { v: 436, tab: "body", text: "Körper → Erholung: Ruhepuls und HRV stehen jetzt untereinander, ihre Diagramme gehen über die ganze Breite." },
@@ -8165,6 +8166,41 @@
       !el.readOnly && el.getClientRects().length;
     var covered = vv && window.innerHeight - vv.height * vv.scale > 110;
     document.documentElement.classList.toggle("kbd", !!(typing && covered));
+  }
+  /* v439: iOS lässt die Seitenhöhe der Home-Bildschirm-App nach dem Schließen der Tastatur manchmal verkleinert, dann hängt alles Feste
+     (untere Leiste) mitten im Bild. vpProbe misst die Höhe, an der sich Festes ausrichtet; Vergleichswert ist die größte seit dem Start.
+     Sofort: Leiste um die fehlende Höhe nach unten (--vpgap; bei offener Tastatur liegt sie dann dahinter). Danach ohne Fokus im Feld:
+     .wrap kurz aus- und einblenden, damit Safari neu misst (höchstens zweimal je Hänger, ohne sichtbares Bild dazwischen). */
+  var vpOn = navigator.standalone === true && /iPhone/.test(navigator.userAgent), vpProbe = null, vpMax = 0, vpW = 0, vpLast = 0, vpTries = 0, vpT = null;
+  function vpGap() {
+    if (!vpProbe) { vpProbe = document.createElement("div"); vpProbe.id = "vpprobe"; vpProbe.setAttribute("aria-hidden", "true"); document.body.appendChild(vpProbe); }
+    var h = vpProbe.offsetHeight; if (vpW !== window.innerWidth) { vpW = window.innerWidth; vpMax = 0; }
+    vpMax = Math.max(vpMax, h); var gap = vpMax - h; if (gap < 40) gap = 0;
+    if (gap !== vpLast) { vpLast = gap; document.documentElement.style.setProperty("--vpgap", gap + "px"); }
+    return gap;
+  }
+  function vpCheck() {
+    if (!vpOn || document.hidden) return;
+    clearTimeout(vpT);
+    if (!vpGap()) { vpTries = 0; return; }
+    vpT = setTimeout(vpHeal, 400);
+  }
+  function vpHeal() {
+    var el = document.activeElement, w = document.querySelector(".wrap");
+    if (!vpGap()) { vpTries = 0; return; }
+    if (!w || vpTries >= 2 || document.hidden || (el && el.matches("input, textarea, select"))) return;
+    vpTries++;
+    var x = window.scrollX, y = window.scrollY;
+    w.style.display = "none"; void document.documentElement.offsetHeight; w.style.display = ""; void document.documentElement.offsetHeight;
+    window.scrollTo(x, y); navSync();
+    vpT = setTimeout(vpCheck, 300);
+  }
+  if (vpOn) {
+    vpCheck();
+    ["resize", "pageshow", "focusin"].forEach(function (t) { window.addEventListener(t, vpCheck); });
+    window.addEventListener("focusout", function () { setTimeout(vpCheck, 400); });
+    document.addEventListener("visibilitychange", vpCheck);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", vpCheck);
   }
   document.addEventListener("focusin", syncKeyboard);
   document.addEventListener("focusout", function () { setTimeout(syncKeyboard, 60); });
