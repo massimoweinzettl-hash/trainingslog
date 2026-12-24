@@ -1216,8 +1216,11 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 #rhist .slt { background: var(--sl-t) } #rhist .slk, #rhist .sls { background: var(--sl-k) } #rhist .slr { background: var(--sl-r) } #rhist .slw { background: var(--sl-w) } #rhist .slb { background: var(--sl-w) }
 #rhist .slleg i.slw { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent) }
 #rhist .slplot { position: relative; display: flex; gap: 4px; height: 112px; padding: 0 0 0 20px }
-#rhist .slgrid { position: absolute; left: 0; right: 0; top: 14px; bottom: 16px; pointer-events: none; z-index: 1; border-bottom: 1px solid color-mix(in srgb, var(--muted) 45%, transparent) }
-#rhist .slgrid b { position: absolute; left: 0; font-size: 9px; font-weight: 600; color: var(--muted); line-height: 1 } #rhist .slz { bottom: -4px }
+#rhist .slgrid { position: absolute; left: 0; right: 0; top: 14px; bottom: 16px; pointer-events: none; z-index: 1 }
+#rhist .slgrid b { position: absolute; left: 0; font-size: 9px; font-weight: 600; color: var(--muted); line-height: 1 }
+#rhist .slplot { isolation: isolate } #rhist .slhrs { z-index: -1 }
+#rhist .slhrs i { position: absolute; left: 20px; right: 0; height: 0; border-top: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); font-style: normal } #rhist .slhrs i:first-child { border-color: color-mix(in srgb, var(--muted) 60%, transparent) }
+#rhist .slhrs b { left: -20px; top: -5px }
 #rhist .slref { position: absolute; left: 20px; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--muted) 75%, transparent) }
 #rhist .slref b { left: -20px; top: -5px }
 #rhist .slcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center }

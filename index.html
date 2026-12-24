@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=440"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=441"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,10 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 440; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 441; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 441, tab: "home", text: "Fehler behoben: Die untere Leiste rutscht nicht mehr aus dem Bild." },
+    { v: 441, tab: "body", text: "Schlaf unter Körper → Erholung: Die Achse zeigt jetzt jede Stunde mit einer feinen Linie, 7 Stunden bleiben hervorgehoben." },
     { v: 440, tab: "home", text: "Fehler behoben: Beim Anlegen und Bearbeiten von Lebensmitteln, Präparaten und Gerichten springt die Eingabe nicht mehr weg, das nächste Feld lässt sich direkt antippen. Das ✕ der Suche liegt nicht mehr auf dem Barcode-Knopf. „Kartoffeln (roh)“ findest du auch mit „geschält“, frisches Obst und Gemüse auch mit „roh“." },
     { v: 440, tab: "home", text: "Neues App-Symbol: vier eisblaue Tropfen auf Nachtblau. Auf dem Home-Bildschirm erscheint es, sobald du die Web-App neu hinzufügst." },
     { v: 439, tab: "home", text: "Fehler behoben: Die untere Leiste bleibt nach dem Schließen der Tastatur nicht mehr mitten im Bild hängen." },
@@ -3504,14 +3506,16 @@
         seg = parts.filter(function (q) { return q[1] > 0; }).map(function (q) { return '<i class="sl' + q[0] + '" style="height:' + (q[1] / mx * 100).toFixed(1) + '%"></i>'; }).join(""); }
       return '<button type="button" ' + (v ? 'data-act="night" data-id="' + x[0] + '" aria-label="Nacht zum ' + dlong(x[0]) + ', ' + slHM(v) + ' h"' : 'disabled') + ' class="slcol' + (x[0] === t ? " now" : "") + '"><span class="sldur">' + (v ? slHM(v) : "–") + '</span><span class="slbar">' + seg + '</span><span class="slwd">' + (x[0] === t ? "heute" : WD2[dateOf(x[0]).getDay()]) + "</span></button>"; }).join("");
     var ref = '<span class="slref" style="bottom:' + (420 / mx * 100).toFixed(1) + '%"><b>7 h</b></span>';
+    /* v441: Achse stündlich, Linien hinter den Balken; über 12 h nur jede zweite Stunde beschriftet (Platz). */
+    var hrs = ""; for (var h = 0; h <= mx / 60; h++) hrs += '<i style="bottom:' + (h * 6000 / mx).toFixed(1) + '%">' + (h !== 7 && (mx <= 720 || h % 2 === 0) ? "<b>" + h + "</b>" : "") + "</i>";
     var dd = a != null && b != null ? Math.round(a - b) : null, PN = { t: "Tief", k: "Kern", r: "REM", w: "wach" };
     var leg = ["t", "k", "r", "w"].map(function (f) { return [f, avg(0, 6, f)]; }).filter(function (q) { return q[1] != null; });
     return '<div class="slcard"><div class="slinfo"><div class="vthd"><p class="eyebrow">Schlaf</p>' + ib("sleep") + "</div>" +
       (dur(last) ? '<p class="vtbig">' + slHM(dur(last)) + ' <span class="du">h</span></p><p class="small muted">' + (ld === t ? "letzte Nacht" : "Nacht zum " + dfmt(ld)) + "</p>" : '<p class="vtbig">–</p><p class="small muted">letzte Nacht keine Daten</p>') +
       (a != null ? '<p class="small slavg">Ø 7 Nächte <b>' + slHM(a) + " h</b>" + (dd != null ? ' <span class="muted">' + "(" + sgnU(dd, " min") + " ggü. 7 Nächten davor)</span>" : "") + "</p>" : "") +
       (leg.length ? '<p class="small muted slleg">' + leg.map(function (q) { return '<span><i class="sl' + q[0] + '"></i>' + PN[q[0]] + " " + slHM(q[1]) + "</span>"; }).join("") + "</p>" : "") +
-      '</div><div class="slchart" role="group" aria-label="Schlaf der letzten 7 Nächte"><div class="slplot"><span class="slgrid"><b class="slz">0</b>' + ref + "</span>" + bars + "</div></div>" +
-      itx("sleep", "Tippe auf einen Balken für Schlafindex, Ziel und Zeitverlauf. Groß steht die letzte Nacht, darunter der Schnitt der letzten 7 Nächte (dahinter der Unterschied zu den 7 Nächten davor) und die Phasen im Schnitt. Balken = Schlaf der letzten 7 Nächte aus Apple Health, gezählt für den Tag des Aufwachens, die Zahl darüber ist die Schlafdauer. Mit Apple Watch unten Tiefschlaf, darüber Kern- und REM-Schlaf, ganz oben hell die Wachphasen im Bett (zählen nicht als Schlaf). Die Linie markiert 7 Stunden – 7 bis 9 Stunden empfehlen Fachgesellschaften Erwachsenen. Die Phasen schätzt die Uhr aus Bewegung und Puls; sie sind ein Anhaltspunkt, keine Messung wie im Schlaflabor. Nachmittagsschlaf zählt zum selben Tag.") + "</div>";
+      '</div><div class="slchart" role="group" aria-label="Schlaf der letzten 7 Nächte"><div class="slplot"><span class="slgrid slhrs" aria-hidden="true">' + hrs + '</span><span class="slgrid">' + ref + "</span>" + bars + "</div></div>" +
+      itx("sleep", "Tippe auf einen Balken für Schlafindex, Ziel und Zeitverlauf. Groß steht die letzte Nacht, darunter der Schnitt der letzten 7 Nächte (dahinter der Unterschied zu den 7 Nächten davor) und die Phasen im Schnitt. Balken = Schlaf der letzten 7 Nächte aus Apple Health, gezählt für den Tag des Aufwachens, die Zahl darüber ist die Schlafdauer. Mit Apple Watch unten Tiefschlaf, darüber Kern- und REM-Schlaf, ganz oben hell die Wachphasen im Bett (zählen nicht als Schlaf). Die Achse links zeigt die Stunden, die gestrichelte Linie markiert 7 Stunden – 7 bis 9 Stunden empfehlen Fachgesellschaften Erwachsenen. Die Phasen schätzt die Uhr aus Bewegung und Puls; sie sind ein Anhaltspunkt, keine Messung wie im Schlaflabor. Nachmittagsschlaf zählt zum selben Tag.") + "</div>";
   }
   function vitalHtml() {
     var D = S.vital || {}, t = today(); if (!Object.keys(D).length) return "";
@@ -8180,12 +8184,16 @@
   /* v439: iOS lässt die Seitenhöhe der Home-Bildschirm-App nach dem Schließen der Tastatur manchmal verkleinert, dann hängt alles Feste
      (untere Leiste) mitten im Bild. vpProbe misst die Höhe, an der sich Festes ausrichtet; Vergleichswert ist die größte seit dem Start.
      Sofort: Leiste um die fehlende Höhe nach unten (--vpgap; bei offener Tastatur liegt sie dann dahinter). Danach ohne Fokus im Feld:
-     .wrap kurz aus- und einblenden, damit Safari neu misst (höchstens zweimal je Hänger, ohne sichtbares Bild dazwischen). */
-  var vpOn = navigator.standalone === true && /iPhone/.test(navigator.userAgent), vpProbe = null, vpMax = 0, vpW = 0, vpLast = 0, vpTries = 0, vpT = null;
+     .wrap kurz aus- und einblenden, damit Safari neu misst (höchstens zweimal je Hänger, ohne sichtbares Bild dazwischen).
+     v441: Nur eine Lücke in Tastaturgröße (VPKB) zählt als Hänger. Kleinere Unterschiede macht iOS selbst (rund 60 px, Höhe der Statusleiste);
+     dann stimmt der untere Rand, und die kleinere Höhe wird zum Vergleichswert. Vorher schob das die Leiste unten aus dem Bild.
+     Solange verschoben ist, prüft vpCheck alle 0,5 s nach, damit die Leiste auch ohne Meldung von Safari zurückkommt. */
+  var vpOn = navigator.standalone === true && /iPhone/.test(navigator.userAgent), vpProbe = null, vpMax = 0, vpW = 0, vpLast = 0, vpTries = 0, vpT = null, VPKB = 180;
   function vpGap() {
     if (!vpProbe) { vpProbe = document.createElement("div"); vpProbe.id = "vpprobe"; vpProbe.setAttribute("aria-hidden", "true"); document.body.appendChild(vpProbe); }
     var h = vpProbe.offsetHeight; if (vpW !== window.innerWidth) { vpW = window.innerWidth; vpMax = 0; }
-    vpMax = Math.max(vpMax, h); var gap = vpMax - h; if (gap < 40) gap = 0;
+    if (vpMax - h < VPKB) vpMax = h;
+    var gap = vpMax - h;
     if (gap !== vpLast) { vpLast = gap; document.documentElement.style.setProperty("--vpgap", gap + "px"); }
     return gap;
   }
@@ -8198,12 +8206,13 @@
   function vpHeal() {
     var el = document.activeElement, w = document.querySelector(".wrap");
     if (!vpGap()) { vpTries = 0; return; }
-    if (!w || vpTries >= 2 || document.hidden || (el && el.matches("input, textarea, select"))) return;
+    if (document.hidden) return;
+    vpT = setTimeout(vpCheck, 500);
+    if (!w || vpTries >= 2 || (el && el.matches("input, textarea, select"))) return;
     vpTries++;
     var x = window.scrollX, y = window.scrollY;
     w.style.display = "none"; void document.documentElement.offsetHeight; w.style.display = ""; void document.documentElement.offsetHeight;
     window.scrollTo(x, y); navSync();
-    vpT = setTimeout(vpCheck, 300);
   }
   if (vpOn) {
     vpCheck();
