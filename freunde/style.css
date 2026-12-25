@@ -291,6 +291,7 @@ body.cardioonly .tabs button[data-tab="plan"] { display: none }
 .sg { height: 100%; border-right: 2px solid var(--surface) } .sg:last-child { border-right: 0 }
 .sg.p, .mdt.p { background: var(--pr) } .sg.f, .mdt.f { background: var(--m-f) } .sg.c, .mdt.c { background: var(--m-c) } .sg.x { background: var(--muted); opacity: .45 }
 .sg.pg, .mdt.pg { background: var(--pr); opacity: var(--pg-op) } .sg.pg.gov, .mdt.pg.gov { background: var(--bad) } .sg.p.pj, .sg.f.pj, .sg.c.pj { border-right: 0 } .sg.fg, .mdt.fg { background: var(--m-f); opacity: var(--pg-op) } .sg.cg, .mdt.cg { background: var(--m-c); opacity: var(--pg-op) } .sg.fg.gov, .mdt.fg.gov, .sg.cg.gov, .mdt.cg.gov { background: var(--bad) } .mopen { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; margin-top: 1px } .mopen .mdt { width: 7px; height: 7px } /* v310/v311 */
+.sg.mov { box-shadow: inset -3px 0 0 var(--warn) } /* v424: Makro über dem Ziel */
 .foodblk .mgrid.m5 { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 4px } .foodblk .mgrid.m5 .mval b { font-size: 15px } .foodblk .mgrid.m5 .mval, .foodblk .mgrid.m5 .mlab { font-size: 12.5px; white-space: nowrap }
 .foodblk .mgrid.m4 { grid-template-columns: auto auto auto auto; justify-content: space-between; gap: 6px } .foodblk .mgrid.m4 .mval b { font-size: 17px } .foodblk .mgrid.m4 .mval { font-size: 14px }
 .mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-variant-numeric: tabular-nums }
@@ -308,6 +309,8 @@ body.cardioonly .tabs button[data-tab="plan"] { display: none }
 .fcat { margin: 14px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
 .frow { border-bottom: 1px solid var(--line) }
 .fline { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; border: 0; background: none; padding: 9px 0; min-height: 0; text-align: left; font-weight: 400; border-radius: 0 }
+.fline.foodMacros { flex-direction: column; align-items: stretch; gap: 1px }
+.foodMacros .nmac { column-gap: 8px; line-height: 1.4 }
 .fline .fn { font-weight: 600; min-width: 0; overflow-wrap: break-word; flex: 1 1 auto }
 .fline .muted { font-size: 13px; white-space: normal; text-align: right; flex: 0 1 auto } /* v217: darf umbrechen, damit Namen nicht im Wort getrennt werden */
 .frow.open .fitem { border-bottom: 0; padding-top: 0 }
@@ -602,7 +605,7 @@ body.reporting { overflow: hidden }
 .tpitem > span:nth-of-type(1) { flex: 1; min-width: 0 }
 .qwrap { display: flex; gap: 6px; align-items: stretch } .qwrap input { flex: 1; min-width: 0 }
 .scanbtn { flex: none; width: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center } .scanbtn .ic { width: 24px; height: 24px }
-.searchbox.withscan { display: flex; gap: 6px; align-items: center } .searchbox.withscan input { flex: 1; min-width: 0 } .searchbox.withscan .scanbtn { height: 44px }
+.searchbox.withscan { display: flex; gap: 6px; align-items: center } .searchbox.withscan input { flex: 1; min-width: 0 } .searchbox.withscan .scanbtn { height: 44px } .searchbox.withscan .clearbtn { right: 58px } /* v440: ✕ im Feld, nicht auf dem Scan-Knopf (48 + 6 + 4) */
 #scan { z-index: 80; align-items: center } .scanbox { background: var(--surface); border-radius: 18px; padding: 16px; width: min(480px, calc(100% - 20px)); display: flex; flex-direction: column; gap: 10px }
 .scanvid { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 4 / 3 } .scanvid video { width: 100%; height: 100%; object-fit: cover; display: block }
 .scanframe { position: absolute; left: 7%; right: 7%; top: 29%; bottom: 29%; border: 3px solid var(--heat-hi); border-radius: 10px; box-shadow: 0 0 0 999px rgba(0, 0, 0, .35) }
@@ -1175,7 +1178,7 @@ html.navneu #eatday { display: none }
 #navsub[hidden] { display: none }
 /* Neugestaltung 8 (#3, Besitzer 16.12.2026): Hauptnavigation als schwebende Glas-Leiste unten; oben nur Kopfzeile und die Text-Unternavigation #navsub.
    Die Leiste bleibt .tabs (data-nav), nur ihre Lage ändert sich. Kein overflow/transform an Vorfahren der klebenden #navsub. */
-html.navneu.navneu .tabs { position: fixed; top: auto; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); max-width: 480px; margin-inline: auto; z-index: 15; gap: 0; padding: 5px; border-radius: 26px;
+html.navneu.navneu .tabs { position: fixed; top: auto; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px) - var(--vpgap, 0px)); max-width: 480px; margin-inline: auto; z-index: 15; gap: 0; padding: 5px; border-radius: 26px;
   background: color-mix(in srgb, var(--surface) 62%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
   border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: 0 10px 28px -10px rgba(0, 0, 0, .35), inset 0 1px 0 color-mix(in srgb, #fff 35%, transparent); transition: opacity .18s, translate .2s }
 html.navneu.navneu .tabs button { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; min-height: 52px; padding: 6px 1px 5px; gap: 2px; border: 0; border-radius: 21px; background: none; box-shadow: none; text-shadow: none; color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; overflow: visible }
@@ -1187,6 +1190,7 @@ html.navneu.navneu .tabs button:focus-visible { outline: 2px solid var(--accent)
 .navpill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 21px; background: color-mix(in srgb, var(--accent) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); pointer-events: none; opacity: 0 }
 .navpill.on { opacity: 1; transition: transform .28s cubic-bezier(.3, .8, .3, 1), width .28s cubic-bezier(.3, .8, .3, 1), opacity .15s }
 @media (prefers-reduced-motion: reduce) { .navpill.on, html.navneu.navneu .tabs { transition: none } }
+#vpprobe { position: fixed; top: 0; bottom: 0; left: 0; width: 0; visibility: hidden; pointer-events: none } /* v439: Messhilfe für --vpgap */
 html.navneu.navneu.kbd .tabs { opacity: 0; pointer-events: none; translate: 0 130% } /* Tastatur offen: Leiste weg, damit nichts Eingaben verdeckt */
 html.navneu .wrap { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) }
 html.navneu #tab-home > .chips.hsec, html.navneu #navsub { top: env(safe-area-inset-top, 0px) }
@@ -1212,8 +1216,11 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 #rhist .slt { background: var(--sl-t) } #rhist .slk, #rhist .sls { background: var(--sl-k) } #rhist .slr { background: var(--sl-r) } #rhist .slw { background: var(--sl-w) } #rhist .slb { background: var(--sl-w) }
 #rhist .slleg i.slw { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent) }
 #rhist .slplot { position: relative; display: flex; gap: 4px; height: 112px; padding: 0 0 0 20px }
-#rhist .slgrid { position: absolute; left: 0; right: 0; top: 14px; bottom: 16px; pointer-events: none; z-index: 1; border-bottom: 1px solid color-mix(in srgb, var(--muted) 45%, transparent) }
-#rhist .slgrid b { position: absolute; left: 0; font-size: 9px; font-weight: 600; color: var(--muted); line-height: 1 } #rhist .slz { bottom: -4px }
+#rhist .slgrid { position: absolute; left: 0; right: 0; top: 14px; bottom: 16px; pointer-events: none; z-index: 1 }
+#rhist .slgrid b { position: absolute; left: 0; font-size: 9px; font-weight: 600; color: var(--muted); line-height: 1 }
+#rhist .slplot { isolation: isolate } #rhist .slhrs { z-index: -1 }
+#rhist .slhrs i { position: absolute; left: 20px; right: 0; height: 0; border-top: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); font-style: normal } #rhist .slhrs i:first-child { border-color: color-mix(in srgb, var(--muted) 60%, transparent) }
+#rhist .slhrs b { left: -20px; top: -5px }
 #rhist .slref { position: absolute; left: 20px; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--muted) 75%, transparent) }
 #rhist .slref b { left: -20px; top: -5px }
 #rhist .slcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center }
@@ -1221,7 +1228,7 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 #rhist .slbar { flex: 1 1 auto; width: 100%; max-width: 22px; display: flex; flex-direction: column-reverse; border-radius: 6px; overflow: hidden }
 #rhist .slbar i { display: block; flex: none } #rhist .slbar i + i { border-bottom: 1px solid var(--sunken) }
 #rhist .slwd { height: 16px; font-size: 10px; color: var(--muted); line-height: 16px; white-space: nowrap } #rhist .slcol.now .slwd { color: var(--ink); font-weight: 700 }
-#rhist .vtgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px }
+#rhist .vtgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px }
 #rhist .vtgrid + .itext { margin-top: 8px }
 #rhist .vtico { width: 18px; height: 18px; flex: none; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 #rhist .vthr .vtico { stroke: var(--hr); fill: color-mix(in srgb, var(--hr) 18%, transparent) } #rhist .vthrv .vtico { stroke: var(--hrv) }
@@ -1367,12 +1374,6 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .navdots > i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); opacity: .35 }
 .navdots > i.on { opacity: 1 }
 
-#hbody .steps .stline { margin-bottom: 14px; font-size: 14px }
-#hbody .steps .stbars { height: 245px; height: clamp(165px, 28svh, 300px); border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%) }
-#hbody .stdates { display: grid; grid-template-columns: repeat(14,minmax(0,1fr)); margin-top: 6px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted) }
-#hbody .stdates span { justify-self: center; white-space: nowrap }
-#hbody .stdates span:first-child { justify-self: start }
-#hbody .stdates span:last-child { justify-self: end; font-weight: 700; color: var(--accent) }
 #hbody .steps .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 
 
@@ -1405,7 +1406,7 @@ html.navneu .changedSpot { outline: 2px solid var(--dot); outline-offset: -2px; 
 .wfhead > button.ibtn { margin: 0 }
 #wcorr .wfhead { gap: 14px }
 .dsh .dcaf > .eyebrow { display: flex; align-items: center; flex-wrap: wrap }
-.dsh .dcaf > .eyebrow .ibtn { margin-left: auto }
+.dsh .dcard.dcaf > .eyebrow { z-index: 2; padding-right: 44px; margin-right: -9px; min-height: 23px }
 .fs-k:has(.dline1 .ibtn), .steps:has(.stline .ibtn), #rhist .slcard { position: relative }
 .fs-k:has(.dline1 .ibtn) .dline { padding-right: 32px; flex-wrap: wrap }
 .fs-k .dline1 > button.ibtn { position: absolute; right: 9px; top: 12px; margin: 0 }
@@ -1477,9 +1478,9 @@ body:has(#nightDetail[open]) { overflow: hidden }
 .sbody .suppFields > button { align-self: flex-start }
 
 /* #85 – Kaffee direkt aus der Koffeinansicht */
-.dsh .dcaf .coffeeQuick { pointer-events: auto; position: relative; display: grid; place-items: center; padding: 0; border: 0; background: transparent; box-shadow: none; flex: none; width: 52px; max-width: 100%; min-height: 44px; margin-left: auto; align-self: flex-end }
-.dsh .dcaf .coffeeQuick .dart { object-fit: contain; width: 100%; height: 44px }
-.dsh .dcaf .coffeeQuick span { position: absolute; bottom: 0; right: 0; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; color: var(--surface); background: var(--ink); font-size: 17px; line-height: 1 }
+.dsh .dcaf .coffeeQuick { pointer-events: auto; position: absolute; top: -9px; right: 0; display: grid; place-items: center; padding: 0; border: 0; background: transparent; box-shadow: none; width: 44px; height: 44px }
+.dsh .dcaf .coffeeQuick span { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; color: var(--accent-ink); background: var(--accent); }
+.dsh .dcaf .coffeeQuick svg { display: block; pointer-events: none }
 .cafl .coffeeAdd { min-height: 44px; width: 100%; margin-top: 8px; color: var(--ink); background: var(--surface) }
 #coffeeDialog { margin: auto; padding: 18px; width: min(390px,94vw); border-radius: 22px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); overscroll-behavior: contain }
 #coffeeDialog::backdrop { background: color-mix(in srgb,var(--ink) 35%,transparent) }
@@ -1517,7 +1518,7 @@ body:has(#nightDetail[open]) { overflow: hidden }
 .dsh .drec .dval { grid-column: 2; grid-row: 1; font-size: clamp(14px,10.5cqi,19px); overflow-wrap: anywhere }
 .dsh .drec .dbx > .dart { grid-column: 3; grid-row: 1; width: 100%; max-width: 100% }
 .dsh .drec .small { grid-column: 1/-1; grid-row: 2 }
-.dsh .dcaf .coffeeQuick { align-self: center; width: 29%; min-width: 44px }
+.dsh .dcaf .dbx > .dart { width: 29%; height: 44px }
 .dsh .dcaf .dtx .small { font-size: clamp(11px,7cqi,13px) }
 .dsh .dwat .dwb { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; margin: 2px 0 0 }
 .dsh .dwat .dwb .dplus { min-height: 44px; padding: 0; font-size: clamp(11px,8cqi,14px); border: 0; border-radius: 9px; background: var(--surface); color: var(--ink); gap: 2px }
@@ -1568,7 +1569,7 @@ body:has(#nightDetail[open]) { overflow: hidden }
   .dsh .dcaf .dbx { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 1px }
   .dsh .dcaf .dtx { display: contents }
   .dsh .dcaf .dtx .small { grid-column: 1/-1; grid-row: 2 }
-  .dsh .dcaf .coffeeQuick { grid-area: 1/2 }
+  .dsh .dcaf .dbx > .dart { grid-area: 1/2; width: 100%; max-width: 100% }
   .dsh .dwat .dtx .small { grid-area: 3/1/4/3; text-align: left }
   .dsh .dwat .dbx > .dbot.dbart { grid-row: 1/4; height: 36px }
   .dsh .dwat .dwb { grid-row: 4; margin-inline: -5px }
@@ -1584,3 +1585,203 @@ body:has(#nightDetail[open]) { overflow: hidden }
 /* Oberhalb der 44 px hohen Schnellwahl öffnet die Karte das Tagebuch. */
 .dsh .dwat .dcov { height: auto; min-height: 0; bottom: 51px }
 .dsh .dwat .dwb .dplus::after { inset: 0 }
+
+/* v409 · Wochenvergleich unter der Tagesform */
+#recWeeks { margin: 14px 0; padding-top: 12px; border-top: 1px solid var(--line) }
+#recWeeks .cafh { padding-right: 12px } /* Tippfläche des i vollständig im Abschnitt */
+#recWeeks table { width: 100%; table-layout: fixed; font-size: clamp(11px,3.2vw,14px); font-variant-numeric: tabular-nums }
+#recWeeks :is(th,td) { text-align: right; white-space: normal; padding: 5px 0; overflow-wrap: anywhere }
+#recWeeks th:first-child { width: 30%; text-align: left }
+#recWeeks th { font-weight: 500; color: var(--muted) }
+#recWeeks td:last-child { font-weight: 700 }
+#recWeeks p.small { margin: 7px 0 0 }
+.rwFlag, .dsh .rwLink { background: color-mix(in srgb,var(--dot) 15%,var(--surface)); color: var(--ink); padding: 9px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; margin: 6px 0 }
+.dsh .rwLink { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; text-align: left; gap: 6px; border: 0 }
+.dsh .rwLink span { font-size: 20px }
+
+/* Schrittziel in Aktivität und auf Heute */
+#stepGoalMsg { color: var(--bad) }
+.dsh .dst.hasGoal .dbx { display: grid; grid-template-columns: minmax(0,1fr) 26%; gap: 4px }
+.dsh .dst.hasGoal .dbx > .dart { max-width: 100%; width: 100%; height: 42px }
+.dsh .dst.hasGoal .dbx .dval { font-size: clamp(14px,10.6cqi,20px); font-variant-numeric: tabular-nums }
+.dsh .dst.hasGoal .dval .du { font-size: 12px; font-weight: 600; white-space: nowrap }
+.dsh .dst.hasGoal .dtx { min-width: 0; overflow-wrap: normal }
+.stepTrack { margin: 5px 0; height: 5px; background: var(--line); border-radius: 5px; overflow: hidden }
+.stepTrack i { display: block; height: 100%; background: var(--accent); border-radius: inherit }
+.stepTrack.reached i { background: var(--good) }
+
+/* Aktivität – Tagesstand, Verlauf und Import */
+#hbody .steps { margin: 0; font-variant-numeric: tabular-nums }
+#hbody .steps h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.3px }
+.stSummary h2 svg { color: var(--accent) }
+.stNumbers { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; margin: 6px 0 }
+.stNumbers strong { font-size: clamp(32px,10vw,46px); line-height: 1.12; letter-spacing: -1.5px }
+#hbody .stEdit { position: relative; display: grid; align-items: center; min-height: 44px; cursor: pointer; font-size: 20px; font-weight: 550 }
+.stEdit span { display: flex; align-items: center; gap: 9px }
+#stepGoal { position: absolute; inset: 0; height: 100%; width: 100%; min-width: 0; font-size: 17px; padding: 5px 7px; opacity: 0 }
+#stepGoal:focus { opacity: 1; background: var(--surface) }
+.stEdit:focus-within span { visibility: hidden }
+.stProgress { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 650; color: var(--muted) }
+.stProgress .stepTrack { flex: 1; height: 9px; background: var(--accent-soft); border-radius: 2px }
+.stProgress .stepTrack i { border-radius: 2px }
+.stProgress i { min-width: 2px }
+.stSummary p { margin: 4px 0 0; font-size: 14px }
+.stHistory { margin-top: 10px; padding-top: 2px; border-top: 1px solid var(--line) }
+.stRange { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin-bottom: 10px; border-bottom: 1px solid var(--line) }
+#hbody .stRange button { min-width: 0; min-height: 44px; margin-bottom: -1px; padding: 0; border: 0; border-bottom: 2.5px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: clamp(12.5px,3.4vw,14px); font-weight: 600; white-space: nowrap }
+#hbody .stRange button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--accent) }
+.stHead { display: flex; justify-content: space-between; align-items: flex-start }
+.stHead p { margin: 0 }
+.stLab { font-size: 12.5px; font-weight: 600; color: var(--muted) }
+.stBig { font-size: 15px; font-weight: 600; color: var(--muted) }
+.stBig b { font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.8px; color: var(--ink) }
+.stBig span { margin-left: 6px; font-size: 14px }
+.stDown { color: var(--warn) }
+.stUp { color: var(--good) }
+.stPlot { position: relative; height: 170px; margin: 14px 50px 0 0 }
+.stGrid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line) }
+.stGrid span, .stTarget span { position: absolute; left: 100%; width: 50px; text-align: right; font-size: 11px; color: var(--muted); transform: translateY(-50%) }
+#hbody .stbars { position: absolute; inset: 0; display: grid; height: 100% }
+#hbody button.stDay { display: flex; justify-content: center; align-items: flex-end; height: 100%; min-width: 0; min-height: 0; width: 100%; background: transparent; padding: 0; border: 0; box-shadow: none; border-radius: 0 }
+#hbody button.stDay[aria-pressed=true] { background: var(--accent-soft) }
+.stDay i { display: block; box-sizing: border-box; width: 78%; min-height: 2px; background: var(--accent); border-radius: 1px 1px 0 0 }
+.stDay.low i { background: color-mix(in srgb,var(--accent) 50%,var(--surface)) }
+.stDay.now i { background: repeating-linear-gradient(135deg,var(--accent) 0 2px,transparent 2px 6px); border: 1.5px solid var(--accent); border-bottom: 0 }
+.stTarget { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--good); pointer-events: none }
+.stTarget span { transform: translateY(-55%); color: var(--good); font-weight: 700; line-height: 1.15 }
+#hbody .stdates { display: grid; margin: 5px 50px 0 0; font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--muted) }
+#hbody .stdates span { display: flex; justify-content: center; min-width: 0; white-space: nowrap }
+html[data-nsub="ges-akt"] #wcorr .htop { order: 2; display: grid; grid-template-columns: minmax(0,1fr) 32px; align-items: center; gap: 8px 4px; padding-top: 12px; border-top: 1px solid var(--line) }
+html[data-nsub="ges-akt"] .htop > * { grid-column: 1/-1 }
+html[data-nsub="ges-akt"] .htop .hrow { grid-area: 1/1; gap: 6px; flex-wrap: nowrap; align-items: stretch }
+html[data-nsub="ges-akt"] .htop .hrow button { min-height: 44px; font-size: 13px; padding: 6px 8px; flex: auto }
+html[data-nsub="ges-akt"] .htop .tip { display: contents }
+html[data-nsub="ges-akt"] .htop .tipbtn { grid-area: 1/2; justify-content: center; gap: 0; font-size: 0; min-height: 44px }
+html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
+
+/* v418 · Eigene Farben für die Erholungsampel, unabhängig von Warnungen und Makros. */
+:root {
+  --rec-off: #73777b;
+  --rec-green: #32e65a; --rec-mint-bg: #0c4037;
+  --rec-yellow: #ffd426; --rec-gold-bg: #402e0b;
+  --rec-red: #ff3038; --rec-red-bg: #500e13;
+}
+:is(.drec, .recamp).recl0 { --rec-lamp: var(--rec-green); --rec-tint: var(--rec-mint-bg) }
+:is(.drec, .recamp).recl1 { --rec-lamp: var(--rec-yellow); --rec-tint: var(--rec-gold-bg) }
+:is(.drec, .recamp).recl2 { --rec-lamp: var(--rec-red); --rec-tint: var(--rec-red-bg) }
+:root:is([data-theme="dark"], [data-look]):not([data-cvd]) {
+  & :is(.dsh .dcard.drec, .recamp):is(.recl0, .recl1, .recl2) { background: var(--rec-tint) }
+  & .recamp .recdots i { background: var(--rec-off); opacity: .58 }
+  & :is(.drec .damp i.on, .recl0 .recdots i:nth-child(3), .recl1 .recdots i:nth-child(2), .recl2 .recdots i:nth-child(1)) {
+    background: var(--rec-lamp); opacity: 1;
+    box-shadow: 0 0 7px color-mix(in srgb, var(--rec-lamp) 65%, transparent);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-cvd]) {
+    & :is(.dsh .dcard.drec, .recamp):is(.recl0, .recl1, .recl2) { background: var(--rec-tint) }
+    & .recamp .recdots i { background: var(--rec-off); opacity: .58 }
+    & :is(.drec .damp i.on, .recl0 .recdots i:nth-child(3), .recl1 .recdots i:nth-child(2), .recl2 .recdots i:nth-child(1)) {
+      background: var(--rec-lamp); opacity: 1;
+      box-shadow: 0 0 7px color-mix(in srgb, var(--rec-lamp) 65%, transparent);
+    }
+  }
+}
+
+/* v420 · Makros je Ziel. Native Griffe bleiben für Touch und Tastatur aktiv.
+   Sichtbare Kreise unabhängig von der Darstellung des Systems zeichnen. */
+#mcbar { min-width:0; font-variant-numeric:tabular-nums }
+.mcTop, #mcLock, #mcKgRow { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:14px }
+#mcGoal { width:auto; min-height:44px; font-weight:650; color:var(--ink); padding:7px; border:1px solid var(--line); background-color:var(--surface) }
+.mcTop b { text-align:right }
+.mcModes { display:grid; grid-template-columns:1fr 1.4fr; background:var(--sunken); padding:3px; border-radius:12px; margin:10px 0 0 }
+.mcModes button, #mcLock { background:none; color:var(--ink); padding:0 3px; border:0; box-shadow:none; min-height:42px; font-size:clamp(13px,3.55vw,16px); min-width:0; font-weight:500 }
+.mcModes [aria-pressed=true] { color:var(--accent); background:var(--surface); border-radius:9px; font-weight:700; box-shadow:0 1px 3px #0002 }
+#mcLock { width:100%; min-height:44px }
+#mcLock::after { content:""; width:43px; height:26px; border-radius:20px; background:radial-gradient(circle at 13px center,white 10px,transparent 11px),var(--muted) }
+#mcLock[aria-checked=true]::after { background:radial-gradient(circle at 30px center,white 10px,transparent 11px),var(--accent) }
+#mcKg { width:80px; text-align:center }
+.mcTrack { position:relative; height:40px; margin:0 12px }
+.editing .mcTrack { height:48px }
+.mcStrip { position:absolute; top:50%; transform:translateY(-50%); left:0; right:0; height:9px; border-radius:8px; background:linear-gradient(to right,var(--pr) var(--mc-p),var(--m-c) var(--mc-p) calc(100% - var(--mc-f)),var(--m-f) calc(100% - var(--mc-f))) }
+.unknown .mcStrip { background:linear-gradient(to right,var(--line) calc(100% - var(--mc-f)),var(--m-f) 0) }
+.editing .mcStrip::after, .free .mcStrip::before { content:""; position:absolute; width:21px; height:21px; background:white; border:1px solid #c9cfd9; box-shadow:0 1px 4px #0003; border-radius:50%; top:50%; transform:translate(-50%,-50%); left:calc(100% - var(--mc-f)); pointer-events:none }
+.free .mcStrip::before { left:var(--mc-p) }
+.mcTrack input[type=range] { appearance:none; -webkit-appearance:none; position:absolute; left:-22px; top:2px; width:calc(100% + 44px); height:44px; margin:0; border:0; padding:0; opacity:0; pointer-events:none; touch-action:none }
+.mcTrack input[type=range]::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:44px; height:44px; border:0; pointer-events:auto; touch-action:none; cursor:grab }
+.mcTrack input[type=range]::-moz-range-thumb { appearance:none; -webkit-appearance:none; width:44px; height:44px; border:0; pointer-events:auto; touch-action:none; cursor:grab }
+.mcTrack:has(input:focus-visible) .mcStrip { outline:2px solid var(--accent); outline-offset:6px }
+.mcCols { display:grid; grid-template-columns:1fr 1.38fr 1fr; text-align:center; font-size:clamp(12px,3.35vw,15px) }
+.mcCols b::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; background:var(--pr) }
+.mcCols b:nth-child(2)::before { background:var(--m-c) }
+.mcCols b:last-child::before { background:var(--m-f) }
+.mcCols strong, .mcCols small { display:block; margin-top:4px }
+.mcCols strong { font-size:clamp(15px,4.3vw,20px); font-weight:700 }
+#mcValues { --mc-unit:clamp(29px,8vw,36px); --mc-size:clamp(12px,3.35vw,15px) }
+#mcValues > div { min-width:0; justify-self:center; width:min(100%,clamp(74px,22vw,99px)) }
+#mcValues :is(strong,small) { white-space:nowrap; text-align:right; line-height:1.25; font-variant-numeric:tabular-nums }
+#mcValues span { display:inline-block; width:var(--mc-unit); text-align:left; font-size:var(--mc-size) }
+#mcValues strong span { font-weight:600 }
+@media (max-width:374px) { #mcValues strong { font-size:13px } #mcValues span { font-size:11px } }
+.mcCols small { font-size:14px; color:var(--muted) }
+#mcSave { width:100%; margin-top:14px; min-height:44px }
+#mcNote:not(:empty), #mcmsg:not(:empty) { margin-top:8px }
+#mcNote { color:var(--warn) }
+@media (max-width:370px) { .mcCols b::before { width:5px; height:5px; margin-right:2px } .mcCols b { font-size:11px } .mcTop, #mcGoal { font-size:12px } }
+
+/* Tagebuch: vorhandenen Füllstand auf die Innenfläche der Heute-Flasche abbilden. */
+.fs-w .wgbtn {
+  --bottle-height: 44px;
+  width: 42px; height: var(--bottle-height); flex: none; align-items: center; justify-content: center;
+  background: url("heute/trinken-flasche.png") center / auto 100% no-repeat;
+}
+.fs-w .wglass {
+  width: var(--bottle-height); height: var(--bottle-height); margin: 0; pointer-events: none; mix-blend-mode: multiply;
+  background: linear-gradient(#9fd0f8, #3f93e6 2px) center bottom no-repeat;
+  background-size: 100% calc(2% + .71% * var(--bottle-fill));
+  opacity: .8;
+  clip-path: polygon(28% 27%,62% 27%,62% 30%,65% 32%,67% 36%,67% 46%,65.8% 50%,65.8% 90%,65% 93%,63% 95%,59% 97%,52% 98%,37% 98%,31% 97%,27% 95%,25% 92%,25% 50%,23.6% 46%,23.6% 36%,25% 32%,28% 30%);
+}
+.fs-w .wglass > * { opacity: 0 }
+.fs-w .wgbtn:active .wglass { transform: none }
+
+/* Heute: Ballaststoff-Leiste unter der Kalorienkarte, Grün wie vom Besitzer gewählt */
+:root { --fbr: #e0352b, #f08a1d 35%, #f0c419 62%, #3f9a1c }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fbr: #ff4d45, #ff9d2e 35%, #ffd93b 62%, #5fdc4e } }
+:root[data-theme="dark"], :root[data-look] { --fbr: #ff4d45, #ff9d2e 35%, #ffd93b 62%, #5fdc4e }
+:root[data-cvd][data-cvd] { --fbr: var(--bad), #f0c419 55%, var(--good) } /* Farbenblind-Modus: Zinnober bis Blau */
+.dfib { position: relative; margin: -6px -6px 0; padding: 10px 14px; border-radius: 16px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl); color: var(--ink) }
+.dfib > :not(.dcov) { position: relative; z-index: 1; pointer-events: none }
+.dfib .dfl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 14px; font-variant-numeric: tabular-nums }
+.dfib .dfm { font-size: 13px; color: var(--muted) } .dfib .nw { white-space: nowrap }
+/* --p = Prozent vom Tagesziel. Der Verlauf ist immer so breit wie die ganze Leiste, die Füllung deckt nur ihren Teil auf: Grün erst am Ziel. */
+.dft { height: 9px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 28%, transparent); overflow: hidden }
+.dft i { display: block; width: calc(var(--p) * 1%); height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--fbr)) 0 0 / calc(10000% / max(var(--p), 1)) 100% no-repeat }
+/* Flache Reihen: Erholung, Schritte, Gewicht, Schlaf in jeder Reihenfolge */
+.dsh .dgrid .dcard.dflat { padding: 7px 10px; gap: 1px }
+@container (min-width: 120px) {
+  .dsh .dgrid .dflat .dbx > .dart { height: 42px } .dsh .dgrid .dflat.dst .dbx > .dart { height: 30px }
+  .dsh .dgrid .dflat.drec .dbx { grid-template-columns: auto minmax(0,1fr) 25% } .dsh .dgrid .dflat.drec .dbx > .dart { grid-area: 1/3 }
+  .dsh .dgrid .dflat.drec .dval { font-size: clamp(13px, 9cqi, 16px) } .dsh .dgrid .dflat.drec .damp { gap: 2px; padding: 3px } .dsh .dgrid .dflat.drec .damp i { width: 9px; height: 9px }
+  .dsh .dgrid .dflat:is(.dst, .dwt, .dsl) .dval { font-size: clamp(14px, 10cqi, 18px) } .dsh .dgrid .dflat:is(.dst, .dwt, .dsl) .dval .du { font-size: 11.5px; font-weight: 400 } .dsh .dgrid .dflat.dst .dval .du { white-space: nowrap }
+  .dsh .dgrid .dflat .dtx .small { font-size: 11.5px; margin-top: 1px } .dsh .dgrid .dflat:is(.dwt, .dsl) .dtx .small { font-size: clamp(10.5px, 7cqi, 11.5px) } .dsh .dgrid .dflat .stepTrack { margin: 3px 0 }
+}
+@container (min-width: 120px) and (max-width: 154px) {
+  .dsh .dgrid .dflat:not(.dst) .dbx > .dart { height: 34px; max-width: 24% } .dsh .dgrid .dflat.drec .dbx { grid-template-columns: auto minmax(0,1fr) 20%; gap: 4px } .dsh .dgrid .dflat.drec .dbx > .dart { max-width: 100% }
+  .dsh .dgrid .dflat:is(.dwt, .dsl) .dbx { gap: 2px } .dsh .dgrid .dflat:is(.dwt, .dsl) .dval .du { font-size: 10.5px }
+}
+@media (max-width: 359px) { .dfib .dfl { font-size: 13px } .dfib .dfm { font-size: 11.5px } }
+
+/* v431 · Erholungsspeicher unter der Ampel (Besitzer 21.12.2026, Variante A, kompakt): eine Zeile Name · Balken · Prozent, darunter die Begründung */
+.lbx { margin: 6px 0 2px; padding: 6px 10px 6px; border-radius: 10px; background: var(--sunken) }
+.lbx p { margin: 0 }
+.lbh { display: flex; align-items: center; gap: 8px; font-size: 13px }
+.lbh b { font-size: 14px; white-space: nowrap }
+.lbh .tip, .lbh .tipbtn { flex: none }
+.lbbar { flex: 1; display: flex; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden }
+.lbbar i { display: block; height: 100% }
+.lbbar .lbt { background: var(--accent) }
+.lbbar .lbs { background: var(--dot) }
+.lbx > .small { font-size: 12px; line-height: 1.3; margin-top: 3px }
+.lbx .lbfull { font-weight: 600; margin: 4px 0 }
+.lbx button.primary { width: 100%; min-height: 44px; margin: 2px 0 4px }
