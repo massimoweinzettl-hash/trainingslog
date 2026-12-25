@@ -1746,14 +1746,17 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .fs-w .wgbtn:active .wglass { transform: none }
 
 /* Heute: Ballaststoff-Leiste unter der Kalorienkarte, Grün wie vom Besitzer gewählt */
-:root { --fbr-bg: #c9f2b8; --fbr: #3f9a1c; --fbr-t: rgba(60, 150, 30, .25) }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fbr-bg: #1f5a2c; --fbr: #7ddc55; --fbr-t: rgba(150, 240, 130, .25) } }
-:root[data-theme="dark"], :root[data-look] { --fbr-bg: #1f5a2c; --fbr: #7ddc55; --fbr-t: rgba(150, 240, 130, .25) }
-.dfib { position: relative; margin: -6px -6px 0; padding: 10px 14px; border-radius: 16px; background: var(--fbr-bg); color: var(--ink) }
+:root { --fbr: #e0352b, #f08a1d 35%, #f0c419 62%, #3f9a1c }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fbr: #ff4d45, #ff9d2e 35%, #ffd93b 62%, #5fdc4e } }
+:root[data-theme="dark"], :root[data-look] { --fbr: #ff4d45, #ff9d2e 35%, #ffd93b 62%, #5fdc4e }
+:root[data-cvd][data-cvd] { --fbr: var(--bad), #f0c419 55%, var(--good) } /* Farbenblind-Modus: Zinnober bis Blau */
+.dfib { position: relative; margin: -6px -6px 0; padding: 10px 14px; border-radius: 16px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl); color: var(--ink) }
 .dfib > :not(.dcov) { position: relative; z-index: 1; pointer-events: none }
 .dfib .dfl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 14px; font-variant-numeric: tabular-nums }
-.dfib .dfm { font-size: 13px; color: color-mix(in srgb, var(--ink) 74%, var(--fbr-bg)) } .dfib .nw { white-space: nowrap }
-.dft { height: 7px; border-radius: 99px; background: var(--fbr-t); overflow: hidden } .dft i { display: block; height: 100%; border-radius: inherit; background: var(--fbr) }
+.dfib .dfm { font-size: 13px; color: var(--muted) } .dfib .nw { white-space: nowrap }
+/* --p = Prozent vom Tagesziel. Der Verlauf ist immer so breit wie die ganze Leiste, die Füllung deckt nur ihren Teil auf: Grün erst am Ziel. */
+.dft { height: 9px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 28%, transparent); overflow: hidden }
+.dft i { display: block; width: calc(var(--p) * 1%); height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--fbr)) 0 0 / calc(10000% / max(var(--p), 1)) 100% no-repeat }
 /* Flache Reihen: Erholung, Schritte, Gewicht, Schlaf in jeder Reihenfolge */
 .dsh .dgrid .dcard.dflat { padding: 7px 10px; gap: 1px }
 @container (min-width: 120px) {
