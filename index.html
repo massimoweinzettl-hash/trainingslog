@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=445"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=446"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 445; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 446; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 446, tab: "home", text: "Fehler behoben: Pulver wie Backkakao oder Instantkaffee zählt beim Trinken nicht mehr als Getränk, auch bei schon eingetragenen Tagen." },
     { v: 445, tab: "home", text: "App-Symbol: Die vier Tropfen haben jetzt eigene Pastellfarben (Eisblau, Pfirsich, Gelb, Mint). Auf dem Home-Bildschirm erscheint es, sobald du die Web-App neu hinzufügst." },
     { v: 444, tab: "home", text: "Tagebuch: Unter jeder Mahlzeit steht jetzt die Zwischensumme aus Eiweiß, Fett und Kohlenhydraten, auch wenn sie zugeklappt ist." },
     { v: 443, tab: "home", text: "App-Symbol: Die vier Tropfen sind etwas kleiner und haben mehr Rand. Auf dem Home-Bildschirm erscheint es, sobald du die Web-App neu hinzufügst." },
@@ -6964,7 +6965,7 @@
     var nv = OFFN.map(function (o) { var y = v(o[0]); return y == null ? null : nutRound(y * o[1]); });
     if (nv.some(function (y) { return y != null; })) r.n = nv;
     var cfo = v("caffeine_100g"); if (cfo != null && cfo > 0 && cfo < 2) r.caf = Math.round(cfo * 1000); /* g je 100 g → mg */
-    var ct = Array.isArray(x.categories_tags) ? x.categories_tags : []; if (ct.indexOf("en:beverages") >= 0 && ct.indexOf("en:alcoholic-beverages") < 0) r.drink = true; /* v148: Getränk → Gruppe „Getränke“ */
+    var ct = Array.isArray(x.categories_tags) ? x.categories_tags : []; if (ct.indexOf("en:beverages") >= 0 && ct.indexOf("en:alcoholic-beverages") < 0 && (ml || !dryG(r.name, r.kcal))) r.drink = true; /* v148: Getränk → Gruppe „Getränke“, v446: ohne Pulver */
     r.ok = !!nm && r.p != null && r.kcal != null && r.f != null && r.c != null && r.kcal <= 950;
     r.save = !!nm && r.p != null && r.kcal != null && r.kcal <= 950; /* seit v96 auch ohne Fett/KH speichern (dann „fehlt“) */
     return r;
@@ -7092,8 +7093,12 @@
   /* v147 (Wunsch des Nutzers): Getränke aus der Essensliste zählen mit – jeder Eintrag „… <Menge> ml“, außer Dingen, die man nicht trinkt. */
   var NODRINK = /sahne|essig|sirup|zitronensaft|brühe|öl\b|dressing|soße|sauce/i;
   /* v148: beim Eintragen fest merken (e.ml): Gruppe „Getränke“ zählt immer (in g: 1 g ≈ 1 ml; je Stück nicht), sonst Einheit ml ohne NODRINK. */
-  function drinkAmt(it, amt) { if (!it || !(amt > 0)) return 0; if (it.cat === "Getränke") return it.per === "st" ? 0 : amt; return it.per === "ml" && !NODRINK.test(it.name) ? amt : 0; }
-  function drinkMl(e) { if (e && isN(e.ml)) return e.ml; var m = /^(.*\S)\s+(\d+(?:[.,]\d+)?)\s+ml$/.exec(e && e.name || ""); return m && !NODRINK.test(m[1]) ? num(m[2]) || 0 : 0; }
+  /* v446: Pulver in g (Backkakao, Instantkaffee, Shake-Pulver) ist kein Getränk, auch wenn Open Food Facts es dort einordnet: am Namen oder ab 200 kcal je 100 g
+     (fertige Getränke liegen weit darunter). Gilt beim Anzeigen auch für ältere Einträge mit gemerktem e.ml, gespeicherte Daten bleiben unverändert. */
+  var DRYRE = /pulver|powder|instant|löslich|gemahlen|kaffeebohnen|back[ -]?kakao|kakao[ -]?back/i;
+  function dryG(name, kcal100) { return DRYRE.test(name || "") || kcal100 >= 200; }
+  function drinkAmt(it, amt) { if (!it || !(amt > 0)) return 0; if (it.cat === "Getränke") return it.per === "st" || it.per === "g" && dryG(it.name, it.kcal) ? 0 : amt; return it.per === "ml" && !NODRINK.test(it.name) ? amt : 0; }
+  function drinkMl(e) { if (e && isN(e.ml)) return / g(\s\(×[\d,]+\))?$/.test(e.name || "") && dryG(e.name, e.kcal / e.ml * 100) ? 0 : e.ml; var m = /^(.*\S)\s+(\d+(?:[.,]\d+)?)\s+ml$/.exec(e && e.name || ""); return m && !NODRINK.test(m[1]) ? num(m[2]) || 0 : 0; }
   function drinksOf(t) { var n = S.nutri["n_" + t]; return (n && n.entries || []).map(function (e) { return { t: e.t, ml: drinkMl(e), name: e.name, id: e.id }; }).filter(function (x) { return x.ml > 0; }); }
   function waterOf(t) { var n = S.nutri["n_" + t]; return n && Array.isArray(n.water) ? n.water : []; }
   function lit(ml) { return fmt(Math.round(ml / 50) * 50 / 1000); }
@@ -7151,7 +7156,7 @@
       (w.length || dr.length ? '<ul class="wlist">' + w.map(function (x, i) { return { t: x.t || "", html: '<input type="time" class="ntime" data-wt="' + i + '" value="' + esc(x.t || "") + '" aria-label="Uhrzeit Glas"><span>Glas ' + x.ml + ' ml</span><button class="ghost xs danger" data-act="wdel" data-id="' + i + '" aria-label="Glas um ' + esc(x.t || "") + ' entfernen">✕</button>' }; })
         .concat(dr.map(function (x) { return { t: x.t || "", html: (x.id ? '<input type="time" class="ntime" data-nt="' + esc(x.id) + '" data-nd="' + t + '" value="' + esc(x.t || "") + '" aria-label="Uhrzeit ' + esc(x.name) + '">' : "<span>" + esc(x.t || "–") + "</span>") + '<span class="muted">' + esc(x.name) + '</span><span class="small muted">Essensliste</span>' }; }))
         .sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; }).map(function (r) { return "<li>" + r.html + "</li>"; }).join("") + "</ul>" : "") +
-      itx("wat", "Zählt die Gläser, die du hier einträgst, und automatisch alle Getränke aus deiner Essensliste: alles aus der Gruppe „Getränke“ (auch in g, 1 g ≈ 1 ml; je Stück nicht) und sonst alles in ml (z. B. gescanntes Wasser, Saft, Milch; nicht: Sahne, Essig, Sirup, Zitronensaft, Brühe). Zählt ein Getränk nicht, stell unter Ernährung → Lebensmittel beim Produkt die Gruppe auf „Getränke“ oder die Einheit auf ml. Kaffee und Tee zählen mit – Koffein treibt in üblichen Mengen kaum Wasser aus. Ziel " + (S.person && isN(S.person.wgoal) ? "fest eingestellt" : "nach EFSA: insgesamt etwa 2,5 l Wasser am Tag für Männer und 2,0 l für Frauen, rund 80 % davon aus Getränken, an Trainingstagen etwa 0,5 l mehr; an heißen Tagen und bei viel Schwitzen mehr") + ". Glasgröße und Ziel änderst du über das Zahnrad oben unter „Nutzung“. Die App kann nicht von selbst erinnern, solange sie geschlossen ist – beim Öffnen weist sie dich darauf hin, wenn länger nichts getrunken wurde. Darunter zeigen die Balken die letzten 14 Tage (heute blass, gestrichelt dein Tagesziel); der Schnitt zählt nur Tage, an denen du etwas eingetragen hast.") + "</div>";
+      itx("wat", "Zählt die Gläser, die du hier einträgst, und automatisch alle Getränke aus deiner Essensliste: alles aus der Gruppe „Getränke“ (auch in g, 1 g ≈ 1 ml; je Stück und Pulver wie Backkakao nicht) und sonst alles in ml (z. B. gescanntes Wasser, Saft, Milch; nicht: Sahne, Essig, Sirup, Zitronensaft, Brühe). Zählt ein Getränk nicht, stell unter Ernährung → Lebensmittel beim Produkt die Gruppe auf „Getränke“ oder die Einheit auf ml. Kaffee und Tee zählen mit – Koffein treibt in üblichen Mengen kaum Wasser aus. Ziel " + (S.person && isN(S.person.wgoal) ? "fest eingestellt" : "nach EFSA: insgesamt etwa 2,5 l Wasser am Tag für Männer und 2,0 l für Frauen, rund 80 % davon aus Getränken, an Trainingstagen etwa 0,5 l mehr; an heißen Tagen und bei viel Schwitzen mehr") + ". Glasgröße und Ziel änderst du über das Zahnrad oben unter „Nutzung“. Die App kann nicht von selbst erinnern, solange sie geschlossen ist – beim Öffnen weist sie dich darauf hin, wenn länger nichts getrunken wurde. Darunter zeigen die Balken die letzten 14 Tage (heute blass, gestrichelt dein Tagesziel); der Schnitt zählt nur Tage, an denen du etwas eingetragen hast.") + "</div>";
   }
   function shortName(s) { return s.replace(/\s*\(.*\)\s*$/, "").slice(0, 26); }
   /* Koffein heute: Summe, Rest im Körper (Halbwertszeit 5 h), Hinweis um 23 Uhr; EFSA: bis 400 mg/Tag, 200 mg auf einmal unbedenklich. */
