@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=450"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=451"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 450; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 451; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 451, tab: "home", text: "Offene Fenster wie „Was ist neu?“, „Update bereit“ und die Glocke halten die Seite dahinter jetzt fest. Beim Wischen bewegt sich nur noch der Inhalt des Fensters." },
     { v: 450, tab: "home", text: "Trinken per Drehrad: Das Plus auf „Heute“ und im Tagebuch öffnet dasselbe Rad, du wählst die Menge und bestätigst. Dein Tagesziel änderst du im Tagebuch direkt am Stift. Die Wasser-Einstellungen im Zahnrad fallen weg." },
     { v: 449, tab: "body", text: "Tempo mitten in der Phase ändern: Der Korridor startet dann neu ab deiner letzten Messung, und bewertet wird nur noch der Verlauf im neuen Tempo. Vorher erschien der bisherige Verlauf fälschlich als zu schnell oder zu langsam." },
     { v: 448, tab: "body", text: "Health-Import mit Kontrolle: Nach dem Einfügen siehst du kurz „6 von 6 übernommen“. Fehlt ein Wert, zum Beispiel Schritte, nennt ihn ein Fenster und öffnet auf Wunsch den Kurzbefehl. Werte, die du nicht hast, schaltest du dort mit „Nicht mehr melden“ ab." },
@@ -8407,6 +8408,22 @@
     document.addEventListener("visibilitychange", vpCheck);
     if (window.visualViewport) window.visualViewport.addEventListener("resize", vpCheck);
   }
+  /* Fenster (.overlay, <dialog>, Glocke) halten die Seite dahinter fest. Die Regel in style.css (overflow an html) reicht iOS nicht in jedem Fall,
+     darum zusätzlich: Wischen im Fenster außerhalb eines scrollbaren Bereichs bewegt nichts. Nicht-passiver Hörer nur am Fenster selbst,
+     nie an document/window (v274). Regler, zwei Finger und offene Tastatur bleiben frei. */
+  function modalTouch(ev) {
+    if (ev.touches.length !== 1 || !ev.cancelable || document.documentElement.classList.contains("kbd")) return;
+    for (var n = ev.target; n && n.nodeType === 1; n = n.parentElement) {
+      if (n.matches("input[type=range]")) return;
+      var c = getComputedStyle(n);
+      if ((/auto|scroll/.test(c.overflowY) && n.scrollHeight > n.clientHeight + 1) || (/auto|scroll/.test(c.overflowX) && n.scrollWidth > n.clientWidth + 1)) return;
+      if (n === ev.currentTarget) break;
+    }
+    ev.preventDefault();
+  }
+  function modalHold(n) { if (n.nodeType === 1 && n.matches(".overlay, dialog, .bellpop, .bellscrim")) n.addEventListener("touchmove", modalTouch, { passive: false }); }
+  Array.prototype.forEach.call(document.body.children, modalHold);
+  new MutationObserver(function (l) { l.forEach(function (m) { m.addedNodes.forEach(modalHold); }); }).observe(document.body, { childList: true });
   document.addEventListener("focusin", syncKeyboard);
   document.addEventListener("focusout", function () { setTimeout(syncKeyboard, 60); });
   if (window.visualViewport) window.visualViewport.addEventListener("resize", syncKeyboard);
@@ -8533,7 +8550,7 @@
   document.addEventListener("contextmenu", function (ev) { if (ND && ND.on || (ev.target.closest && ev.target.closest(".nlist li.nent"))) ev.preventDefault(); });
   document.addEventListener("click", function (ev) { if (Date.now() - NDCLICK < 400) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   var swBlocked = function (el) {
-    if ((ND && ND.on) || (VD && VD.on) || dDrag || document.querySelector(".overlay:not([hidden])") || document.body.classList.contains("reporting") || document.body.classList.contains("touring") || ($("setup") && !$("setup").hidden)) return true;
+    if ((ND && ND.on) || (VD && VD.on) || dDrag || document.querySelector(".overlay:not([hidden])") || $("bellpop") || document.body.classList.contains("reporting") || document.body.classList.contains("touring") || ($("setup") && !$("setup").hidden)) return true;
     for (var n = el; n && n !== document.body; n = n.parentElement) {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName) || n.classList.contains("tabs") || n.classList.contains("mcTrack") || n.classList.contains("dgrip") || n.classList.contains("cbres") || n.id === "lookpop" || n.classList.contains("wscroll") || n.classList.contains("wfull")) return true;
       if (n.scrollWidth > n.clientWidth + 2) { var ox = getComputedStyle(n).overflowX; if (ox === "auto" || ox === "scroll") return true; }
