@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=452"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=453"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 452; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 453; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 453, tab: "home", text: "Trägst du Ausdauer ein, zeigt das i an der Defizit-Zeile Krafttraining und Ausdauer einzeln untereinander, darunter die Summe." },
     { v: 452, tab: "home", text: "Vitamine & Mineralstoffe sind im Tagebuch jetzt immer offen, ohne Auf- und Zuklappen." },
     { v: 451, tab: "home", text: "Offene Fenster wie „Was ist neu?“, „Update bereit“ und die Glocke halten die Seite dahinter jetzt fest. Beim Wischen bewegt sich nur noch der Inhalt des Fensters." },
     { v: 450, tab: "home", text: "Trinken per Drehrad: Das Plus auf „Heute“ und im Tagebuch öffnet dasselbe Rad, du wählst die Menge und bestätigst. Dein Tagesziel änderst du im Tagebuch direkt am Stift. Die Wasser-Einstellungen im Zahnrad fallen weg." },
@@ -1972,7 +1973,7 @@
     var rp = rampOf(ph, ds), off = 0;
     if (rp) { var k0 = kcal; kcal = Math.max(E.bmr, kcal + (E.target[rp.prev] - E.target[type]) * (1 - rp.n / rp.days)); off = kcal - k0; rp.off = off; }
     /* Eiweiß im Übergang: Cut-Wert, sobald eine der beiden Phasen ein Cut ist (sonst der der Vorphase). */
-    return { kcal: Math.round(kcal), type: type, mtype: rp ? (rp.prev === "cut" || type === "cut" ? "cut" : rp.prev) : type, ramp: rp, phase: !!ph, train: train, plan: train && !hasWorkout, min: min, fac: fac };
+    return { kcal: Math.round(kcal), type: type, mtype: rp ? (rp.prev === "cut" || type === "cut" ? "cut" : rp.prev) : type, ramp: rp, phase: !!ph, train: train, plan: train && !hasWorkout, min: min, fac: fac, ds: ds };
   }
   /* v117 (Wunsch des Nutzers: Berechnung transparent): Aufstellung mit den Zahlen des Nutzers.
      v408 (Besitzer 18.12.2026: „Alltag und Training“ am Ruhetag wirkte unlogisch, −181 pauschal): Mit Trainingstagen erst der
@@ -1991,8 +1992,12 @@
       return h + "</span>";
     }
     var avgT = E.d * E.n / 7, U = Math.round(use), base = Math.round(E.maint - avgT), tr = U - base; /* gerundet, damit die Zeilen genau aufgehen */
+    /* Ausdauer als eigene Zeile, anteilig nach Minuten (v453, Besitzer 27.12.2026). Nur Anzeige, die Summe bleibt gleich. */
+    var cd = cardioOn(di.ds), cmin = cd.reduce(function (a, c) { return a + c.min; }, 0), cdk = di.min > cmin ? Math.round(tr * cmin / di.min) : tr;
     h += r("Alltag ohne Training <i>" + src + "</i>", sg(base - Math.round(E.bmr))) +
-      r("Training heute <i>" + (di.train ? (di.min ? "≈ " + Math.round(di.min) + " min" + (di.plan ? ", eingeplant" : "") : "eine Einheit") : "Ruhetag, kein Zuschlag") + "</i>", sg(tr)) + r("Verbrauch heute", kc(U), 1);
+      (cd.length ? (tr !== cdk || cmin < di.min ? r("Krafttraining heute <i>≈ " + Math.round(di.min - cmin) + " min</i>", sg(tr - cdk)) : "") +
+        r("Ausdauer heute <i>" + cd.map(function (c) { return esc(CARDIO[c.type][0]) + " " + c.min + " min"; }).join(", ") + "</i>", sg(cdk)) :
+      r("Training heute <i>" + (di.train ? (di.min ? "≈ " + Math.round(di.min) + " min" + (di.plan ? ", eingeplant" : "") : "eine Einheit") : "Ruhetag, kein Zuschlag") + "</i>", sg(tr))) + r("Verbrauch heute", kc(U), 1);
     var pv = di.kcal - ro - U;
     if (di.type !== "maintain" || Math.abs(pv) >= 1) h += r((di.type === "maintain" ? "Untergrenze" : PH[di.type]) + (di.type !== "maintain" ? " <i>" + rateTxt(di.type) + " pro Woche</i>" : ""), sg(pv));
     if (di.ramp) h += r("Übergang vom " + PH[di.ramp.prev] + " <i>Tag " + di.ramp.n + " von " + di.ramp.days + ", volles Ziel ab " + dfmt(di.ramp.end) + "</i>", sg(ro));
