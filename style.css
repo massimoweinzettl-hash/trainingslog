@@ -457,6 +457,7 @@ button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } /* v3
 .chart.wchart text.wlab { fill: var(--ink); stroke: var(--surface); stroke-width: 2.5px; paint-order: stroke; stroke-linejoin: round; font-size: 11.5px; letter-spacing: -.2px; font-weight: 700 } /* v301: ohne Kapsel, nur schmale Kontur in Hintergrundfarbe für Lesbarkeit über Linien */
 .chart.wchart .kfa { stroke-width: 2; opacity: .9 } .chart.wchart .kfapt { fill: var(--s3) }
 .chart.wchart .cband { opacity: calc(var(--band-op) * .55) } .chart.wchart .cline { stroke-width: 1; stroke-dasharray: 4 4; opacity: .55 } /* v301: Prognose dezent im Hintergrund */
+.chart.wchart line.cline.caim { stroke-width: 1.5; stroke-dasharray: none; opacity: .85 } /* v427: Plan-Linie bei eigenem Tempo */
 .chart.wchart .goalline { stroke: var(--wc-goal); stroke-width: 1.6; stroke-dasharray: 6 4; stroke-linecap: butt } .chart.wchart text.glg { fill: var(--wc-goal) } /* v301: Ziel gedeckt grün */
 .wchart .yunit { fill: var(--muted); font-size: 10px; font-weight: 600 } .wchart .yax2 .yunit { fill: var(--s3) }
 .chart.wchart text.kfalab { stroke-width: 2.5px; font-size: 11.5px; font-weight: 700 }
