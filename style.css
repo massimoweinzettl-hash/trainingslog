@@ -1804,3 +1804,9 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .dsh .dgrid .dwat .dbx > .dbot.dbart { height: 46px; align-self: flex-end }
 /* Schlafziel neben der Schlafdauer, öffnet das Drehrad */
 #rhist .slgoal { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin: -12px 0 -20px 6px; padding: 0 8px 0 0; border: 0; background: transparent; box-shadow: none; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.05; letter-spacing: 0; color: var(--muted) } #rhist .slgoal svg { color: var(--accent) }
+/* VO2max: schmale Zeile über beide Spalten */
+.dsh .dgrid { grid-auto-flow: row dense }
+.dsh .dgrid .dcard.dvo { grid-column: 1 / -1; display: flex; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 0 10px; min-height: 0; padding: 7px 10px }
+.dvo p { margin: 0 } .dsh .dgrid .dvo .dval { font-size: 18px } .dvo .dval .du { font-size: 11.5px; font-weight: 400 }
+.dvoR { margin-left: auto; text-align: right; font-size: 13px } .dvoR .small { font-size: 11.5px } .dvo .itext { flex: 1 0 100%; margin-top: 6px }
+.dsh.editing .dgrid .dvo { min-height: 118px }
