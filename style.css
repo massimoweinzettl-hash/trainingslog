@@ -741,7 +741,7 @@ button, select, input { touch-action: manipulation } body:not(.reporting) { touc
 .hapw { position: relative; display: inline-flex; width: fit-content; max-width: 100%; align-self: flex-start } .hapw:active button { transform: scale(.95) } .hapsw { cursor: pointer }
 .wgbtn { position: relative; padding: 0; border: 0; background: none; min-height: 0; display: inline-flex; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent } .hapsw { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; appearance: none; -webkit-appearance: none } .wgbtn:active .wglass { transform: scale(.9) } .wglass { transition: transform .12s; width: 40px; height: 40px; flex: none; margin: -4px 0 } .wgg { fill: #e6f1fb } .wgw { fill: #6eaee6 } .wgs { fill: #9fd0f8 } .wgb { fill: rgba(255, 255, 255, .55) } .wgo { fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linejoin: round } .wgr { fill: #eef6fd }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wgg { fill: #1d2a38 } :root:not([data-theme="light"]) .wgr { fill: #23384d } } :root[data-theme="dark"] .wgg, [data-look] .wgg { fill: #1d2a38 } :root[data-theme="dark"] .wgr, [data-look] .wgr { fill: #23384d }
-.wbar { height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden } .wbar i { display: block; height: 100%; background: var(--wc); border-radius: 3px } .wplus { color: var(--wc); border-color: color-mix(in srgb, var(--wc) 50%, transparent) } .wsub { margin: 0; align-self: flex-start; color: var(--muted); padding: 0 } .wlist { list-style: none; margin: 0; padding: 0; font-size: 14px } .wlist li { display: grid; grid-template-columns: 3.9em minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line) } .wlist li span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .whint { margin: 0; color: var(--wc); font-weight: 600 } .wline.due .wplus { background: var(--wc); color: var(--surface); border-color: var(--wc) }
+.wbar { height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden } .wbar i { display: block; height: 100%; background: var(--wc); border-radius: 3px } .wsub { margin: 0; align-self: flex-start; color: var(--muted); padding: 0 } .wlist { list-style: none; margin: 0; padding: 0; font-size: 14px } .wlist li { display: grid; grid-template-columns: 3.9em minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line) } .wlist li span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .whint { margin: 0; color: var(--wc); font-weight: 600 } .wline.due .wplus { background: var(--wc); color: var(--surface); border-color: var(--wc) }
 .cafh { display: flex; align-items: flex-start; gap: 8px; justify-content: space-between } .cafh > .ibtn { flex: none; margin-top: -2px }
 .dlnx { font-weight: 400; opacity: .8 } .fupd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border-radius: 10px; background: var(--sunken) } .fupd .row { gap: 6px } .fupdok { color: var(--good); font-weight: 600 } .plausw { color: var(--bad); font-weight: 600 } /* v180 (Wunsch des Nutzers): auffällige Werte rot */ details.flib.plaus > summary { color: var(--bad); font-size: 14px } .plausl { color: var(--bad) !important; opacity: .85 } .plausl { margin: -4px 0 6px } .calpa { gap: 4px 12px; margin: 2px 0 4px }
 #errtoast { position: fixed; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 9999; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 14px; border-radius: 14px; background: var(--ink, #151a22); color: var(--bg, #fff); box-shadow: 0 8px 30px rgba(0,0,0,.3); font-size: 14px; line-height: 1.35 }
@@ -1153,7 +1153,7 @@ html.navneu #eatday { display: none }
 .dcard p { margin: 0 } .dcard .eyebrow { margin: 0 0 2px }
 .dcov { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; box-shadow: none; z-index: 0 }
 .dcov:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.dcard > :not(.dcov) { position: relative; z-index: 1; pointer-events: none } .dcard .ibtn, .dcard .itext, .dcard .dwb { pointer-events: auto }
+.dcard > :not(.dcov) { position: relative; z-index: 1; pointer-events: none } .dcard .ibtn, .dcard .itext { pointer-events: auto }
 /* v368: Zeilen mit unterschiedlichen Breiten (Erholung/Gewicht 1:1, Schritte/Schlaf etwa 1:2, Koffein/Trinken 1:1); Karten je Zeile gleich hoch, aber ohne Leerraum-Zwang über die Zeilen */
 .dch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 6px; min-height: 34px } .dch .eyebrow { margin: 0; white-space: nowrap } .dchr { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto }
 /* Füllstand Trinken: ohne Grafik ein schlichter Balken, mit Grafik (heute/trinken-flasche.png, innen durchsichtig) füllt i den Bereich --fl/--ft/--fr/--fb hinter dem Bild */
@@ -1164,7 +1164,6 @@ html.navneu #eatday { display: none }
 .dbot.dbart .waterGlass { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: multiply;
   clip-path: polygon(13% 28%,71% 28%,71% 30%,76% 32%,79% 34%,80% 37%,80% 44%,77% 49%,78% 89%,77% 92%,74% 94%,69% 95.5%,60% 96.6%,50% 97%,35% 97%,24% 96.6%,15% 95.5%,10% 94%,7% 92%,6% 89%,7% 49%,4% 44%,4% 37%,5% 34%,8% 32%,13% 30%) }
 .dbot.dbart i { bottom: 3%; height: calc(69% * var(--f) / 100); background: #3f93e6; opacity: .72 }
-.dwb { display: flex; gap: 6px; margin-top: 6px } .dwb .dplus { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; font-size: 13px }
 .dcaf .dch .ibtn { margin-left: 4px }
 @media (prefers-reduced-motion: no-preference) { .dbot i { transition: height .25s ease-out } }
 @media (max-width: 359px) { .dval { font-size: 20px } } /* v373: alte .drow-Raster (v368) entfernt – sie legten in der Kalorienkarte den Balken neben „gegessen / Ziel“ */
@@ -1247,7 +1246,7 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 /* v404: gleich große Heute-Karten, Reihenfolge und Sichtbarkeit bleiben einstellbar. */
 .dsh .dgrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: 1fr; align-items: stretch; gap: 9px }
 .dsh .dgrid .dcard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none }
-.dsh.editing .dcov, .dsh.editing .dplus, .dsh.editing .dcard .ibtn { pointer-events: none }
+.dsh.editing .dcov, .dsh.editing .dcard .ibtn { pointer-events: none }
 .dsh.editing .dgrid .dcard { outline: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: -1.5px; min-height: 118px }
 .dsh .dcard.drag { opacity: .75; outline-style: solid }
 .dsh .dcard > .dedit { position: absolute; inset: 0; z-index: 3; pointer-events: auto; display: grid; grid-template-columns: repeat(3, 36px); align-content: center; justify-content: center; gap: 5px; padding: 6px; border-radius: inherit; background: color-mix(in srgb, var(--surface) 82%, transparent) }
@@ -1257,7 +1256,6 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .dedit button:disabled { opacity: .35 }
 .dedbar { display: flex; flex-direction: column; gap: 8px; margin-top: 10px } .dedbar p { margin: 0 } .dedbar .row { display: flex; gap: 8px; justify-content: space-between }
 .dedin { margin: 8px 0 0; text-align: right }
-.wqrow { display: flex; gap: 8px } .wqrow label { flex: 1 1 0; min-width: 0 }
 
 /* v371 Design-Bilder (ART, app/design/assets.py): Größen je Karte, damit die Bilder wirken, ohne den Text zu verdrängen */
 .art { display: block; width: auto; max-width: 100%; flex: none; object-fit: contain; pointer-events: none }
@@ -1285,7 +1283,7 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .dsh .dside { display: flex; align-items: center; gap: 6px; flex: none }
 .dsh .dside .dart { height: 58px }
 .dsh .damp { gap: 4px; padding: 5px; border-radius: 11px } .dsh .damp i { width: 13px; height: 13px }
-.dsh .dbot.dbart { height: 100px } .dsh .dwb { margin-top: 2px } .dsh .dwb .dplus { font-size: 13px; white-space: nowrap } .dsh .dwb .dplus .du { font-size: 11px; font-weight: 600; color: inherit; opacity: .75 }
+.dsh .dbot.dbart { height: 100px }
 .dsh .dst .dbx { gap: 4px } .dsh .dst .dart { max-width: 46% } .dsh .dst .dval { font-size: 20px }
 .dsh .dhead { flex-wrap: nowrap; gap: 6px } .dsh .ddate { flex: none } .dsh .dpills { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px }
 @media (max-width: 359px) { .dsh .dart, .dsh .dside .dart, .dsh .dart-sl, .dsh .dart-caf { height: 44px } .dsh .dart-st { height: 34px } .dsh .dbot.dbart { height: 80px } }
@@ -1293,7 +1291,6 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .dsh .dtx { min-width: min-content } .dsh .dbx > .dart, .dsh .dbx > .dbot { flex: 0 1 auto }
 .dsh .drec .dval { font-size: 19px; line-height: 1.15 } .dsh .drec .damp { flex-flow: column nowrap; gap: 4px; padding: 6px 4px; margin-top: 5px } .dsh .drec .damp i { width: 14px; height: 14px }
 .dsh .dwt .dart { height: 56px } .dsh .dst .dart { height: 38px } .dsh .dst .dval { font-size: 19px }
-.dsh .dwb .dplus { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.05; padding: 3px 2px; min-height: 46px } .dsh .dwb .dplus .du { display: block; font-size: 10.5px }
 .dsh .nw { white-space: nowrap }
 /* v373: Überschrift oben über die ganze Breite, darunter Werte links und Bild rechts; Bilder schrumpfen nicht, Werte brechen um */
 .dsh .dcard > .eyebrow { margin: 0; white-space: nowrap }
@@ -1335,7 +1332,6 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
   .dsh .dcard > .eyebrow, .dsh .dtx .eyebrow { white-space: normal; overflow-wrap: anywhere }
   .dsh .dcard > .dedit { grid-template-columns: repeat(3, minmax(0, 36px)); gap: 3px; padding: 3px }
   .dsh .dedit .dedn { font-size: 12px }
-  .dsh .dwb { gap: 4px } .dsh .dwb .dplus { font-size: 12px; padding: 3px 1px }
 }
 @container (max-width: 149px) { .dsh .dcaf .small { font-size: 11px; letter-spacing: -.1px } .dsh .dcaf .nw { white-space: nowrap } }
 @container (max-width: 79px) { .dsh .dcaf .nw { white-space: normal } }
@@ -1479,9 +1475,9 @@ body:has(#nightDetail[open]) { overflow: hidden }
 .sbody .suppFields > button { align-self: flex-start }
 
 /* #85 – Kaffee direkt aus der Koffeinansicht */
-.dsh .dcaf .coffeeQuick { pointer-events: auto; position: absolute; top: -9px; right: 0; display: grid; place-items: center; padding: 0; border: 0; background: transparent; box-shadow: none; width: 44px; height: 44px }
-.dsh .dcaf .coffeeQuick span { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; color: var(--accent-ink); background: var(--accent); }
-.dsh .dcaf .coffeeQuick svg { display: block; pointer-events: none }
+.dsh :is(.dcaf,.dwat) :is(.coffeeQuick,.drinkQuick) { pointer-events: auto; position: absolute; top: -9px; right: 0; display: grid; place-items: center; padding: 0; border: 0; background: transparent; box-shadow: none; width: 44px; height: 44px }
+:is(.dsh .dcaf .coffeeQuick,.drinkQuick) span { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; color: var(--accent-ink); background: var(--accent); }
+:is(.dsh .dcaf .coffeeQuick,.drinkQuick) svg { display: block; pointer-events: none }
 .cafl .coffeeAdd { min-height: 44px; width: 100%; margin-top: 8px; color: var(--ink); background: var(--surface) }
 #coffeeDialog { margin: auto; padding: 18px; width: min(390px,94vw); border-radius: 22px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); overscroll-behavior: contain }
 #healthDialog { margin: auto; padding: 18px; width: min(390px,94vw); border-radius: 22px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); overscroll-behavior: contain }
@@ -1531,16 +1527,10 @@ body:has(#nightDetail[open]) { overflow: hidden }
 .dsh .drec .small { grid-column: 1/-1; grid-row: 2 }
 .dsh .dcaf .dbx > .dart { width: 29%; height: 44px }
 .dsh .dcaf .dtx .small { font-size: clamp(11px,7cqi,13px) }
-.dsh .dwat .dwb { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; margin: 2px 0 0 }
-.dsh .dwat .dwb .dplus { min-height: 44px; padding: 0; font-size: clamp(11px,8cqi,14px); border: 0; border-radius: 9px; background: var(--surface); color: var(--ink); gap: 2px }
-.dsh .dwat .dwb .du { font-size: 10px }
 @container (max-width: 145px) {
   .dsh .drec .dbx { grid-template-columns: auto minmax(0,1fr) }
   .dsh .drec .dbx > .dart { grid-column: 2; grid-row: 2; height: 36px }
   .dsh .drec .small { grid-column: 1; grid-row: 2; max-width: 60px }
-  .dsh .dwat .dwb { margin-inline: -5px; gap: 2px }
-  .dsh .dwat .dwb .dplus { font-size: 11px; letter-spacing: -.3px }
-  .dsh .dwat .dwb .dplus .du { font-size: 10px }
 }
 
 .vsAdd { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
@@ -1564,13 +1554,6 @@ body:has(#nightDetail[open]) { overflow: hidden }
 .cookf .fmName { margin-top: 4px; color: var(--ink) }
 .scanbox p { overflow-wrap: anywhere }
 
-.dsh .dgrid .dwat { display: grid; grid-template-columns: auto minmax(0,1fr) auto; grid-template-rows: auto 1fr auto; align-items: center; gap: 1px 3px; padding: 7px 8px }
-.dsh .dwat .dbx, .dsh .dwat .dtx { display: contents }
-.dsh .dwat > .eyebrow { grid-area: 1/1; font-size: 11px; letter-spacing: .45px }
-.dsh .dwat .dtx .small { grid-area: 1/2; margin: 0; font-size: 11px; text-align: center; line-height: 1.15 }
-.dsh .dwat .dval { grid-area: 2/1/3/3; line-height: 1.08; font-size: 21px }
-.dsh .dwat .dbx > .dbot.dbart { grid-area: 1/3/3/4; height: 40px; margin: 0; align-self: center }
-.dsh .dwat .dwb { grid-column: 1/-1; margin-top: 1px }
 .dsh .dedit [data-act="dhide"] { grid-column: 1/-1; justify-self: center; width: 44px }
 .dsh .dgrid .dcard .dbx .nw { white-space: normal }
 @container (max-width: 149px) {
@@ -1581,21 +1564,14 @@ body:has(#nightDetail[open]) { overflow: hidden }
   .dsh .dcaf .dtx { display: contents }
   .dsh .dcaf .dtx .small { grid-column: 1/-1; grid-row: 2 }
   .dsh .dcaf .dbx > .dart { grid-area: 1/2; width: 100%; max-width: 100% }
-  .dsh .dwat .dtx .small { grid-area: 3/1/4/3; text-align: left }
-  .dsh .dwat .dbx > .dbot.dbart { grid-row: 1/4; height: 36px }
-  .dsh .dwat .dwb { grid-row: 4; margin-inline: -5px }
   .dsh .drec .dbx > .dart { max-width: 100%; height: 36px }
 }
 @media (max-width: 359px) {
   .dsh .dgrid { gap: 6px }
   .dsh .dgrid .dcard { padding-inline: 6px }
   .dsh .dcard .dval .du { font-size: 11px }
-  .dsh .dgrid .dwat .dwb .dplus { font-size: 10px; letter-spacing: -.5px }
 }
 
-/* Oberhalb der 44 px hohen Schnellwahl öffnet die Karte das Tagebuch. */
-.dsh .dwat .dcov { height: auto; min-height: 0; bottom: 51px }
-.dsh .dwat .dwb .dplus::after { inset: 0 }
 
 /* v409 · Wochenvergleich unter der Tagesform */
 #recWeeks { margin: 14px 0; padding-top: 12px; border-top: 1px solid var(--line) }
@@ -1796,3 +1772,18 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .lbx > .small { font-size: 12px; line-height: 1.3; margin-top: 3px }
 .lbx .lbfull { font-weight: 600; margin: 4px 0 }
 .lbx button.primary { width: 100%; min-height: 44px; margin: 2px 0 4px }
+
+/* Trinken eintragen: Drehrad (Heute und Tagebuch) */
+.whead .drinkQuick { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 0; margin: -4px -6px -4px 0; padding: 0; border: 0; background: transparent; box-shadow: none }
+#wheelDialog { margin: auto; padding: 16px; width: min(300px,88vw); border-radius: 22px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); overscroll-behavior: contain }
+#wheelDialog::backdrop { background: color-mix(in srgb,var(--ink) 35%,transparent) }
+#wheelDialog h2 { margin: 0 0 8px; text-align: center; font-size: 17px }
+.dwheel { height: 220px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: none; touch-action: pan-y;
+  background: linear-gradient(var(--sunken),var(--sunken)) center / 100% 44px no-repeat local; background-attachment: scroll; border-radius: 12px }
+.dwheel::-webkit-scrollbar { display: none }
+.dwheel ul { list-style: none; margin: 0; padding: 88px 0 }
+.dwheel li { height: 44px; line-height: 44px; text-align: center; scroll-snap-align: center; font-size: 17px; color: var(--muted); opacity: .45; font-variant-numeric: tabular-nums }
+.dwheel li.nx { opacity: .8; font-size: 19px } .dwheel li.on { opacity: 1; font-size: 23px; font-weight: 650; color: var(--ink) }
+.dwbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px } .dwbtns button { min-height: 44px; font-size: 16px; padding-inline: 6px }
+.wgoalb { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -8px 0; padding: 0 4px 0 0; border: 0; background: transparent; box-shadow: none; color: inherit; font: inherit } .wgoalb svg { color: var(--accent) }
+.dsh .dgrid .dwat .dbx > .dbot.dbart { height: 46px; align-self: flex-end }
