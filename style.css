@@ -101,7 +101,7 @@ button:disabled { opacity: .4; cursor: default }
 .cwrow.past { color: var(--muted) } .cwrow.today { border-color: var(--accent) } .cwrow.sel { background: var(--accent-soft); border-color: var(--accent) }
 .cwrow.today { box-shadow: inset 0 0 0 1px var(--accent) } .cwrow.today .cwd { color: var(--accent); font-weight: 700 } .cwrow.today .cwd b { display: inline-block; padding: 2px 5px; margin: -2px 0; border-radius: 5px; background: var(--accent); color: var(--accent-ink) } .calt .caltoday { color: var(--accent); font-weight: 700 }
 .cwrow .cwd { font-size: 13px; white-space: nowrap } .cwrow .cwt { font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .cwrow .kc { font-size: 12px; color: var(--muted) }
-.cwph { position: absolute; left: 0; top: 0; bottom: 0; width: 4px } .cwph.ph-cut { background: var(--ph-cut) } .cwph.ph-bulk { background: var(--ph-bulk) } .cwph.ph-maintain { background: var(--ph-maint) }
+.cwph { position: absolute; left: 0; top: 0; bottom: 0; width: 2px } .cwph.ph-cut { background: var(--ph-cut) } .cwph.ph-bulk { background: var(--ph-bulk) } .cwph.ph-maintain { background: var(--ph-maint) }
 .caldet.dview { border-top: 0; padding-top: 4px }
 .caldet { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line) }
 .calw { display: flex; flex-direction: column; gap: 4px }
@@ -109,9 +109,9 @@ button:disabled { opacity: .4; cursor: default }
 .calday { min-height: 62px }
 .calday .kc { margin-top: auto; font-size: 10px; font-weight: 500; line-height: 1; color: var(--ink) }
 .calday { position: relative; padding-top: 12px }
-.band { position: absolute; top: 3px; left: -3px; right: -3px; height: 4px }
-.band.s { left: 4px; border-top-left-radius: 2px; border-bottom-left-radius: 2px }
-.band.e { right: 4px; border-top-right-radius: 2px; border-bottom-right-radius: 2px }
+.band { position: absolute; top: 4px; left: -3px; right: -3px; height: 2px } /* Phasenstrich: 2 statt 4 px (Wunsch des Besitzers), für alle Phasen gleich; Wochenansicht .cwph ebenso */
+.band.s { left: 4px; border-top-left-radius: 1px; border-bottom-left-radius: 1px }
+.band.e { right: 4px; border-top-right-radius: 1px; border-bottom-right-radius: 1px }
 .calday.fut .band { opacity: .4 }
 .ph-cut { background: var(--ph-cut) } .ph-bulk { background: var(--ph-bulk) } .ph-maintain { background: var(--ph-maint) }
 .swatch { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle }

@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=456"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=457"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 456; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 457; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 457, tab: "train", text: "Kalender: Der farbige Strich für Cut, Aufbau und Halten ist nur noch halb so dick, im Monat und in der Woche." },
     { v: 456, tab: "home", text: "VO₂max auf Heute: Sobald dein Kurzbefehl „Trainingslog Health“ die VO₂max mitliefert, steht sie als schmale Zeile auf Heute, mit Messdatum und dem Unterschied zu vor 3 Monaten. Das i erklärt den Wert." },
     { v: 455, tab: "body", text: "Körperangaben immer griffbereit: Geschlecht, Geburtsjahr, Größe, Alltag und Trainingstage stehen jetzt ganz oben unter Körper in der Zeile „Meine Angaben“. Antippen klappt sie auf, und sie bleibt auch nach dem Wischen offen." },
     { v: 454, tab: "body", text: "Schlafziel direkt einstellen: Unter Körper → Erholung steht es neben deiner Schlafdauer. Tippe auf den Stift und wähle es am Drehrad. Die gestrichelte Linie im Diagramm zeigt jetzt dein Ziel statt fest 7 Stunden." },
@@ -5461,7 +5462,7 @@
     379: ["today","today","#dgrid"], 380: ["ges","koe","#wcorr .wchart"],
     382: ["ges","akt","#hbody .steps"], 437: ["ges","akt","#hbody .steps"], 383: ["today","today",".drec"], 384: ["tr","kal","#calwrap"],
     385: ["ges","erh","#rhist .vtgrid"], 386: ["today","today",".dst"], 387: ["ges","koe","#wcorr .wchart"], 389: ["ern","meal","#navsub"], 390: ["ern","vor",".vsr"], 391: ["today","today","#dgrid"],
-    394: ["today","today",".dashweek"], 450: ["today","today",".drinkQuick"], 449: ["ges","koe","#ph-rate"], 447: ["ges","koe","#ph-rate"], 395: ["ges","erh","#rhist .slcard"], 456: ["today","today","#dgrid"], 455: ["ges","koe","#mang"], 454: ["ges","erh","#rhist .slgoal"], 432: ["ges","erh","#recTank"], 396: ["ern","vor",".vsr"], 433: ["ern","vor",".vsr"], 397: ["ern","vor","[data-act=fsadd]"], 398: ["today","today",".coffeeQuick"], 404: ["today","today","#dgrid"], 409: ["ges","erh","#recWeeks"], 410: ["ern","tb",".coffeeAdd"], 411: ["tr","ein","#tsess"], 412: ["ges","akt","#stepGoal"], 413: ["today","today",".coffeeQuick"], 414: ["ern","tb",".tbnav"], 415: ["today","today",".coffeeQuick"], 416: ["ges","akt","#hbody"], 434: ["today","today",".dfib"], 435: ["today","today","#dgrid"], 436: ["ges","erh","#rhist .vtgrid"], 444: ["ern","tb",".nlist"]
+    394: ["today","today",".dashweek"], 450: ["today","today",".drinkQuick"], 449: ["ges","koe","#ph-rate"], 447: ["ges","koe","#ph-rate"], 395: ["ges","erh","#rhist .slcard"], 457: ["tr","kal","#calwrap"], 456: ["today","today","#dgrid"], 455: ["ges","koe","#mang"], 454: ["ges","erh","#rhist .slgoal"], 432: ["ges","erh","#recTank"], 396: ["ern","vor",".vsr"], 433: ["ern","vor",".vsr"], 397: ["ern","vor","[data-act=fsadd]"], 398: ["today","today",".coffeeQuick"], 404: ["today","today","#dgrid"], 409: ["ges","erh","#recWeeks"], 410: ["ern","tb",".coffeeAdd"], 411: ["tr","ein","#tsess"], 412: ["ges","akt","#stepGoal"], 413: ["today","today",".coffeeQuick"], 414: ["ern","tb",".tbnav"], 415: ["today","today",".coffeeQuick"], 416: ["ges","akt","#hbody"], 434: ["today","today",".dfib"], 435: ["today","today","#dgrid"], 436: ["ges","erh","#rhist .vtgrid"], 444: ["ern","tb",".nlist"]
   };
   var markFrame = 0, spotObserver;
   function changeMarks() {
