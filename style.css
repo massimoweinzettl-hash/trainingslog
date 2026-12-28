@@ -372,7 +372,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left }
 .bgrid .full { grid-column: 1 / -1 }
 .hbox .hrow { margin-top: 12px } #wcorr .hbox .hrow { margin-top: 0 } #wcorr .htop { margin: 0 }
 .hbox .hmsg { margin: 8px 0 0 }
-.recamp { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--sunken) } .recamp p { margin: 0 } .recword { font-size: 20px; font-weight: 700; text-transform: capitalize }
+.recamp { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--sunken) } .recamp p { margin: 0 } .recword { font-size: 20px; font-weight: 700; text-transform: capitalize }
 .recamp.recl0 { background: color-mix(in srgb, var(--good) 14%, var(--surface)) } .recamp.recl1 { background: color-mix(in srgb, var(--dot) 16%, var(--surface)) } .recamp.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--surface)) }
 .recdots { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 5px; border-radius: 10px; background: #1f252e } .recdots i { width: 12px; height: 12px; border-radius: 50%; opacity: .22 }
 .recdots i:nth-child(1) { background: #e5484d } .recdots i:nth-child(2) { background: #f5b300 } .recdots i:nth-child(3) { background: #30a46c }
@@ -532,7 +532,7 @@ button.danger, button.ghost.danger { color: var(--bad); font-weight: 650 } /* v3
 .wleg { min-height: 24px } .wleg.wlsel { display: block; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .wleg .lgi { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); white-space: nowrap } .wleg .lgi + .lgi { margin-left: 6px } .wleg .lgs { width: 18px; height: 10px; flex: none; overflow: visible }
 .wleg .lgs-a { stroke: var(--accent); stroke-width: 2; stroke-linecap: round } .wleg .lgs-w { stroke: var(--wc-meas); stroke-width: 1.5 } .wleg .lgs-wp { fill: var(--surface); stroke: var(--wc-meas); stroke-width: 1.5 }
 .wleg .lgs-f { stroke: var(--s3); stroke-width: 2; stroke-dasharray: 4 3 } .wleg .lgs-fp { fill: var(--s3) }
-.wscroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin }
+.wscroll { --wfade: linear-gradient(90deg, transparent, #000 22px calc(100% - 22px), transparent); -webkit-mask-image: var(--wfade); mask-image: var(--wfade); flex: 1 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin }
 .wscroll svg { width: auto; height: auto; max-width: none; display: block }
 .chart .vday { stroke: var(--line); stroke-width: 1; opacity: .7 }
 .wfhead { display: flex; align-items: center; justify-content: space-between; gap: 8px } .wfbtn { flex: none; min-width: 36px; min-height: 36px; padding: 0 10px; border-radius: 10px; font-size: 18px; line-height: 1 } /* v288 */
@@ -806,7 +806,7 @@ button, select, input { touch-action: manipulation } body:not(.reporting) { touc
 .sbody { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 12px } .sbody > .srow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end } .sbody .srow label { flex: 1 1 120px } .sbody .sh { margin: 8px 0 0; font-size: 14px; display: flex; align-items: center; gap: 6px } .sbody > button { align-self: flex-start } .sbody .fnutg { margin: 0 } .fsupp .fline { flex-direction: column; align-items: stretch; gap: 2px } .fsupp .fline .muted { white-space: normal } /* v163: Präparat-Name über die ganze Zeile, Inhalt darunter */ .fsupp { margin: 10px 0 8px } .fsupp + button { margin-top: 2px }
 .ver { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums } [data-look] .ver { color: color-mix(in srgb, var(--ink) 70%, transparent); text-shadow: 0 1px 6px rgba(0, 0, 0, .6) }
 .lookbtn { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; display: grid; place-items: center }
-.lookbtn svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round }
+.lookbtn svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round }
 .top.haski { gap: 8px; flex-wrap: nowrap } .top.haski #kibtn { margin-left: -2px }
 /* v226 (Wunsch des Nutzers): Glocke für In-App-Nachrichten neben Zahnrad und KI; Fenster klappt unter der Kopfzeile auf */
 .bellbtn { position: relative; flex: none } .bellnum { position: absolute; top: -6px; right: -7px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font: 700 11px/18px var(--body); text-align: center; box-shadow: 0 0 0 2px var(--bg) } .bellnum[hidden] { display: none }
@@ -920,7 +920,7 @@ button, select, input { touch-action: manipulation } body:not(.reporting) { touc
 [data-skin="quark"] .tabs button .tabico { stroke: var(--qtab) }
 [data-skin="quark"] .tabs button[aria-selected="true"] { color: var(--accent); border-bottom: 2.5px solid var(--accent) }
 [data-skin="quark"] .tabs button[aria-selected="true"] .tabico { stroke: var(--accent) }
-[data-skin="quark"] .block { border-radius: 18px; background: var(--qblock); border: 1px solid var(--qbedge); box-shadow: inset 0 1px 0 var(--qbin), 0 10px 26px -14px var(--qbsh); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px) }
+[data-skin="quark"] .block { border-radius: 22px; background: var(--qblock); border: 1px solid var(--qbedge); box-shadow: inset 0 1px 0 var(--qbin), 0 10px 26px -14px var(--qbsh); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px) }
 [data-skin="quark"] input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), [data-skin="quark"] select, [data-skin="quark"] textarea { background: var(--sunken); border: 1px solid transparent; border-radius: 12px }
 [data-skin="quark"] input:focus-visible, [data-skin="quark"] select:focus-visible, [data-skin="quark"] textarea:focus-visible { outline: none; background: var(--qfocus); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
 [data-skin="quark"] button { border-radius: 12px }
@@ -1208,7 +1208,7 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 :root { --sl-t: #1e3a8a; --sl-k: #3b82f6; --sl-r: #a78bfa; --sl-w: #dbe3f0; --hr: #e11d48; --hrv: #0d9488 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sl-t: #3f5fd8; --sl-k: #6fa3ff; --sl-r: #c4b5fd; --sl-w: #56647e; --hr: #fb7185; --hrv: #2dd4bf } }
 :root[data-theme="dark"], :root[data-look] { --sl-t: #3f5fd8; --sl-k: #6fa3ff; --sl-r: #c4b5fd; --sl-w: #56647e; --hr: #fb7185; --hrv: #2dd4bf }
-#rhist .slcard, #rhist .vtcard { background: var(--sunken); border-radius: 16px; padding: 12px 12px 10px; min-width: 0 }
+#rhist .slcard, #rhist .vtcard { background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl); border-radius: 12px; padding: 12px 12px 10px; min-width: 0 }
 #rhist .slcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 4px 12px; align-items: end; margin-top: 6px }
 #rhist .slcard > .itext { grid-column: 1 / -1 }
 #rhist .vthd { display: flex; align-items: center; gap: 6px; min-width: 0 } #rhist .vthd .eyebrow { margin: 0; flex: 1 1 auto; min-width: 0 } #rhist .vthd .ibtn { flex: none }
@@ -1271,16 +1271,16 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .damp i.on.l2 { background: var(--bad) } .damp i.on.l1 { background: var(--dot) } .damp i.on.l0 { background: var(--good) }
 
 /* v373 Heute kompakt (Besitzer 16.12.2026): Überschrift und Werte links, Bild rechts; Innenabstand 12 px, Abstand 9 px; Karten heben sich im Dunkeln ab */
-.dsh { --dcb: var(--sunken); --dcl: transparent }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) } }
-:root[data-theme="dark"] .dsh, [data-look] .dsh { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) }
+:is(.dsh, #rday, #rhist) { --dcb: var(--sunken); --dcl: transparent } /* v459: auch Körper → Erholung, im Dunkelmodus sind innere Karten heller als ihr Block */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.dsh, #rday, #rhist) { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) } }
+:is(:root[data-theme="dark"], [data-look]) :is(.dsh, #rday, #rhist) { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) }
 .dsh { gap: 10px }
-.dsh .dcard { padding: 12px; gap: 6px; border-radius: 14px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl) }
+.dsh .dcard { padding: 12px; gap: 6px; border-radius: 12px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl) }
 .dsh .dcard.drec.recl0 { background: color-mix(in srgb, var(--good) 13%, var(--dcb)) }
 .dsh .dcard.drec.recl1 { background: color-mix(in srgb, var(--dot) 13%, var(--dcb)) }
 .dsh .dcard.drec.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--dcb)) }
 .dsh .dwt, .dsh .dst, .dsh .dsl { background: var(--dcb) }
-.dsh .dkc .dkcal, .dsh .dkc > .fsec { box-shadow: inset 0 0 0 1px var(--dcl); border-radius: 14px }
+.dsh .dkc .dkcal, .dsh .dkc > .fsec { box-shadow: inset 0 0 0 1px var(--dcl); border-radius: 12px }
 .dbx { display: flex; align-items: center; gap: 8px; min-width: 0 } .dtx { flex: 1 1 auto; min-width: 0 } .dtx .eyebrow { margin: 0 0 3px; white-space: nowrap } .dtx .dval { margin: 0 }
 .dsh .dbx > .dart, .dsh .dbx > .dside, .dsh .dbx > .dbot { flex: 0 1 auto; margin-left: auto; min-width: 0 }
 .dsh .dart { height: 62px; width: auto; max-width: 100%; object-fit: contain } .dsh .dart-st { height: 46px } .dsh .dart-sl { height: 66px } .dsh .dart-caf { height: 58px }
@@ -1741,7 +1741,7 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fbr: #ff4d45, #ff9d2e 35%, #ffd93b 62%, #5fdc4e } }
 :root[data-theme="dark"], :root[data-look] { --fbr: #ff4d45, #ff9d2e 35%, #ffd93b 62%, #5fdc4e }
 :root[data-cvd][data-cvd] { --fbr: var(--bad), #f0c419 55%, var(--good) } /* Farbenblind-Modus: Zinnober bis Blau */
-.dfib { position: relative; margin: -6px -6px 0; padding: 10px 14px; border-radius: 16px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl); color: var(--ink) }
+.dfib { position: relative; margin: -6px -6px 0; padding: 10px 14px; border-radius: 12px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl); color: var(--ink) }
 .dfib > :not(.dcov) { position: relative; z-index: 1; pointer-events: none }
 .dfib .dfl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 14px; font-variant-numeric: tabular-nums }
 .dfib .dfm { font-size: 13px; color: var(--muted) } .dfib .nw { white-space: nowrap }
@@ -1764,7 +1764,7 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 @media (max-width: 359px) { .dfib .dfl { font-size: 13px } .dfib .dfm { font-size: 11.5px } }
 
 /* v431 · Erholungsspeicher unter der Ampel (Besitzer 21.12.2026, Variante A, kompakt): eine Zeile Name · Balken · Prozent, darunter die Begründung */
-.lbx { margin: 6px 0 2px; padding: 6px 10px 6px; border-radius: 10px; background: var(--sunken) }
+.lbx { margin: 6px 0 2px; padding: 6px 10px 6px; border-radius: 12px; background: var(--dcb, var(--sunken)); box-shadow: inset 0 0 0 1px var(--dcl, transparent) }
 .lbx p { margin: 0 }
 .lbh { display: flex; align-items: center; gap: 8px; font-size: 13px }
 .lbh b { font-size: 14px; white-space: nowrap }
@@ -1810,3 +1810,5 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .dvo p { margin: 0 } .dsh .dgrid .dvo .dval { font-size: 18px } .dvo .dval .du { font-size: 11.5px; font-weight: 400 }
 .dvoR { margin-left: auto; text-align: right; font-size: 13px } .dvoR .small { font-size: 11.5px } .dvo .itext { flex: 1 0 100%; margin-top: 6px }
 .dsh.editing .dgrid .dvo { min-height: 118px }
+/* v459: Symbole neben fetter Schrift kräftiger (Kopf auf Heute, Phase) */
+.dsh .ddate > .ic { stroke-width: 2.5 } .dsh .phpill svg, .dsh .phpill svg * { stroke-width: 2.6 }

@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=458"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=459"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 458; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 459; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 459, tab: "body", text: "Feinschliff am Aussehen: Im Dunkelmodus heben sich die Karten unter Körper → Erholung jetzt heller ab wie auf Heute. Das Gewichtsdiagramm läuft an den Seiten weich aus. Ecken und Symbole sind besser aufeinander abgestimmt." },
     { v: 458, tab: "train", text: "Kalender: Ausdauer wie Radfahren (RA) steht jetzt in der Legende und unten beim gewählten Tag mit Dauer und Strecke. In der Wochenansicht stehen Krafttraining und Ausdauer in einer Zeile." },
     { v: 457, tab: "train", text: "Kalender: Der farbige Strich für Cut, Aufbau und Halten ist nur noch halb so dick, im Monat und in der Woche." },
     { v: 456, tab: "home", text: "VO₂max auf Heute: Sobald dein Kurzbefehl „Trainingslog Health“ die VO₂max mitliefert, steht sie als schmale Zeile auf Heute, mit Messdatum und dem Unterschied zu vor 3 Monaten. Das i erklärt den Wert." },
