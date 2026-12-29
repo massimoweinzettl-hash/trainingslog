@@ -1162,14 +1162,11 @@ html.navneu #eatday { display: none }
 .dcard > :not(.dcov) { position: relative; z-index: 1; pointer-events: none } .dcard .ibtn, .dcard .itext { pointer-events: auto }
 /* v368: Zeilen mit unterschiedlichen Breiten (Erholung/Gewicht 1:1, Schritte/Schlaf etwa 1:2, Koffein/Trinken 1:1); Karten je Zeile gleich hoch, aber ohne Leerraum-Zwang über die Zeilen */
 .dch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 6px; min-height: 34px } .dch .eyebrow { margin: 0; white-space: nowrap } .dchr { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto }
-/* Füllstand Trinken: ohne Grafik ein schlichter Balken, mit Grafik (heute/trinken-flasche.png, innen durchsichtig) füllt i den Bereich --fl/--ft/--fr/--fb hinter dem Bild */
+/* Füllstand Trinken: blasser Tropfen, i deckt von unten den gefüllten Teil auf (--f = Prozent des Ziels). Ohne Grafik ein schlichter Balken */
 .dbot { position: relative; width: 14px; height: 40px; flex: none; overflow: hidden; border-radius: 5px; border: 1.5px solid color-mix(in srgb, var(--muted) 60%, transparent) }
-.dbot i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% * var(--f) / 100); background: color-mix(in srgb, #2f7fc6 55%, var(--surface)) }
-.dbot.dbart { display: block; width: auto; height: 76px; border: 0; border-radius: 0; overflow: visible } .dbot.dbart .dbimg { position: relative; height: 100%; width: auto; max-width: none; display: block }
-/* Innenkontur von trinken-flasche.png (105 × 192). Die Maske bleibt bei jedem Pegel gleich. */
-.dbot.dbart .waterGlass { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: multiply;
-  clip-path: polygon(13% 28%,71% 28%,71% 30%,76% 32%,79% 34%,80% 37%,80% 44%,77% 49%,78% 89%,77% 92%,74% 94%,69% 95.5%,60% 96.6%,50% 97%,35% 97%,24% 96.6%,15% 95.5%,10% 94%,7% 92%,6% 89%,7% 49%,4% 44%,4% 37%,5% 34%,8% 32%,13% 30%) }
-.dbot.dbart i { bottom: 3%; height: calc(69% * var(--f) / 100); background: #3f93e6; opacity: .72 }
+.dbot i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% * var(--f) / 100); background: color-mix(in srgb, #2f7fc6 55%, var(--surface)); overflow: hidden }
+.dbot.dbart { display: block; width: auto; height: 46px; border: 0; border-radius: 0 } .dbot.dbart .dbimg { height: 46px; width: auto; max-width: none; display: block; opacity: .32 }
+.dbot.dbart i { background: none } .dbot.dbart i .dbimg { position: absolute; left: 0; bottom: 0; opacity: 1 }
 .dcaf .dch .ibtn { margin-left: 4px }
 @media (prefers-reduced-motion: no-preference) { .dbot i { transition: height .25s ease-out } }
 @media (max-width: 359px) { .dval { font-size: 20px } } /* v373: alte .drow-Raster (v368) entfernt – sie legten in der Kalorienkarte den Balken neben „gegessen / Ziel“ */
@@ -1180,7 +1177,6 @@ html.navneu #eatday { display: none }
 .dkc .ibtn, .dkc .itext { pointer-events: auto }
 .dkcal { gap: 8px; background: color-mix(in srgb, var(--pr) 7%, var(--surface)) } .dkline { font-size: 15px } .dkline .dbig { font-size: 30px }
 .dkcal .dtrack { height: 10px } .dfill { height: 100%; border-radius: inherit; background: var(--pr) } .dkcal.over .dfill { background: var(--bad) }
-.dcaf { background: color-mix(in srgb, var(--caf) 11%, var(--surface)) } .dwat { background: color-mix(in srgb, #2f7fc6 9%, var(--surface)) }
 #navsub[hidden] { display: none }
 /* Neugestaltung 8 (#3, Besitzer 16.12.2026): Hauptnavigation als schwebende Glas-Leiste unten; oben nur Kopfzeile und die Text-Unternavigation #navsub.
    Die Leiste bleibt .tabs (data-nav), nur ihre Lage ändert sich. Kein overflow/transform an Vorfahren der klebenden #navsub. */
@@ -1267,7 +1263,7 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .art { display: block; width: auto; max-width: 100%; flex: none; object-fit: contain; pointer-events: none }
 .dart { height: 56px; max-width: 50% } .dart-st { height: 46px } .dart-sl { height: 64px } .dart-rec { height: 56px } .dchr .dart { max-width: none } .dchr { gap: 4px }
 .dhead .dart-kcal { height: 48px; max-width: 28%; margin-inline: auto 6px } /* Kalorienkarte: Bild in der Kopfzeile, verdrängt keine Zahlen */
-@media (max-width: 359px) { .dhead .dart-kcal { display: none } .dart, .dart-sl, .dart-rec { height: 40px } .dart-st { height: 34px } .dbot.dbart { height: 56px } }
+@media (max-width: 359px) { .dhead .dart-kcal { display: none } .dart, .dart-sl, .dart-rec { height: 40px } .dart-st { height: 34px } }
 .damp { flex: none; display: inline-flex; flex-direction: column; gap: 3px; padding: 4px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 8%, transparent) }
 .damp i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 35%, transparent) }
 .damp i.on.l2 { background: var(--bad) } .damp i.on.l1 { background: var(--dot) } .damp i.on.l0 { background: var(--good) }
@@ -1289,10 +1285,9 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .dsh .dside { display: flex; align-items: center; gap: 6px; flex: none }
 .dsh .dside .dart { height: 58px }
 .dsh .damp { gap: 4px; padding: 5px; border-radius: 11px } .dsh .damp i { width: 13px; height: 13px }
-.dsh .dbot.dbart { height: 100px }
 .dsh .dst .dbx { gap: 4px } .dsh .dst .dart { max-width: 46% } .dsh .dst .dval { font-size: 20px }
 .dsh .dhead { flex-wrap: nowrap; gap: 6px } .dsh .ddate { flex: none } .dsh .dpills { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px }
-@media (max-width: 359px) { .dsh .dart, .dsh .dside .dart, .dsh .dart-sl, .dsh .dart-caf { height: 44px } .dsh .dart-st { height: 34px } .dsh .dbot.dbart { height: 80px } }
+@media (max-width: 359px) { .dsh .dart, .dsh .dside .dart, .dsh .dart-sl, .dsh .dart-caf { height: 44px } .dsh .dart-st { height: 34px } }
 /* v373 Feinschliff: Textspalte nie schmaler als ihr längstes Wort, das Bild gibt nach; Ampel waagerecht unter dem Wert; ml unter der Menge */
 .dsh .dtx { min-width: min-content } .dsh .dbx > .dart, .dsh .dbx > .dbot { flex: 0 1 auto }
 .dsh .drec .dval { font-size: 19px; line-height: 1.15 } .dsh .drec .damp { flex-flow: column nowrap; gap: 4px; padding: 6px 4px; margin-top: 5px } .dsh .drec .damp i { width: 14px; height: 14px }
@@ -1311,10 +1306,8 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 @media (max-width: 359px) { .dsh .drec .dart, .dsh .dwt .dart, .dsh .dsl .dart, .dsh .dcaf .dart { height: 36px } .dsh .drec .dval, .dsh .dsl .dval { font-size: 17px } .dsh .dst .dart { height: 22px } }
 @media (max-width: 359px) { .dline { flex-wrap: wrap; row-gap: 2px } }
 @media (max-width: 359px) { .dsh .drec .dart { height: 30px } .dsh .drec .dval { font-size: 16px } .dsh .drec .damp i { width: 12px; height: 12px } }
-.dsh .dcaf { background: color-mix(in srgb, var(--caf) 14%, var(--dcb)) } /* v374: Koffeinkarte wieder lila getönt (Besitzer) */
-/* v375 (Besitzer): Zahlen kräftiger – Werte fetter, Koffein in seiner Farbe, Nebenwerte dunkler */
-.dsh .dcard .dval { font-weight: 800 } .dsh .dcaf .dval { color: var(--caf) } .dsh .dcaf .small { color: var(--ink); font-weight: 600 }
-.dsh .dcaf { background: color-mix(in srgb, var(--caf) 20%, var(--dcb)) } .dsh .dcaf .small { color: var(--caf); font-weight: 700 }
+/* v375 (Besitzer): Zahlen kräftiger */
+.dsh .dcard .dval { font-weight: 800 }
 /* v377 (Besitzer): Makrowerte in ihren Farben; „über dem Ziel“ (nur Fett/KH) markiert jetzt das Ziel in Rot statt den Wert in Gelb */
 .mval.mv-p b { color: color-mix(in srgb, var(--pr) 78%, var(--ink)) } .mval.mv-f b { color: color-mix(in srgb, var(--m-f) 72%, var(--ink)) } .mval.mv-c b { color: color-mix(in srgb, var(--m-c) 72%, var(--ink)) }
 .mval .mgo.fover { color: var(--bad); font-weight: 700 }
@@ -1326,14 +1319,13 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 @container (max-width: 219px) {
   .dsh .dbx { gap: 6px } .dsh .nw { white-space: normal }
   .dsh .dbx > .dart { height: 46px; max-width: 42% } .dsh .dst .dbx > .dart { height: 30px }
-  .dsh .dwat .dbot.dbart { height: 84px }
 }
 /* schmal (klein, oder mittel auf kleinen iPhones): Bild unter die Werte, rechts unten */
 @container (max-width: 149px) {
   .dsh .dbx { flex-direction: column; align-items: stretch; gap: 4px } .dsh .dwat .dbx { align-items: stretch }
   .dsh .dbx > .dart, .dsh .dbx > .dbot, .dsh .dbx > .dside { align-self: flex-end; margin-left: 0; max-width: 100% }
   .dsh .dbx > .dart { height: 44px } .dsh .dsl .dbx > .dart { height: 48px } .dsh .dst .dbx > .dart { height: 28px }
-  .dsh .dwat .dbot.dbart { height: 70px; align-self: center }
+  .dsh .dwat .dbot.dbart { align-self: center }
   .dsh .dcard .dval { font-size: min(26px, 23cqi) } .dsh .dcard .small { font-size: 12px; line-height: 1.3 }
   .dsh .dcard > .eyebrow, .dsh .dtx .eyebrow { white-space: normal; overflow-wrap: anywhere }
   .dsh .dcard > .dedit { grid-template-columns: repeat(3, minmax(0, 36px)); gap: 3px; padding: 3px }
@@ -1801,7 +1793,7 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .dwheel li.nx { opacity: .8; font-size: 19px } .dwheel li.on { opacity: 1; font-size: 23px; font-weight: 650; color: var(--ink) }
 .dwbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px } .dwbtns button { min-height: 44px; font-size: 16px; padding-inline: 6px }
 .wgoalb { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -8px 0; padding: 0 4px 0 0; border: 0; background: transparent; box-shadow: none; color: inherit; font: inherit } .wgoalb svg { color: var(--accent) }
-.dsh .dgrid .dwat .dbx > .dbot.dbart { height: 46px; align-self: flex-end }
+.dsh .dgrid .dwat .dbx > .dbot.dbart { align-self: flex-end }
 /* Schlafziel neben der Schlafdauer, öffnet das Drehrad */
 #rhist .slgoal { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin: -12px 0 -20px 6px; padding: 0 8px 0 0; border: 0; background: transparent; box-shadow: none; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.05; letter-spacing: 0; color: var(--muted) } #rhist .slgoal svg { color: var(--accent) }
 /* VO2max: schmale Zeile über beide Spalten */
@@ -1812,20 +1804,14 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .dsh.editing .dgrid .dvo { min-height: 118px }
 /* v459: Symbole neben fetter Schrift kräftiger (Kopf auf Heute, Phase) */
 .dsh .ddate > .ic { stroke-width: 2.5 } .dsh .phpill svg, .dsh .phpill svg * { stroke-width: 2.6 }
-/* v461 (Besitzer 29.12.2026, Variante „Zarte Farbe“): einheitliche Karten auf Heute. Je Thema eine gedeckte Farbe (--th-…), überall gleich stark (--tint), ein feiner Rand
-   in derselben Farbe und dieselbe Breite. Koffein (--caf) behält seinen Hintergrund. Weitere Bereiche nutzen später dieselben Themenfarben. */
-:root { --th-food: #ff7a2f; --th-body: #ea5c86; --th-move: #22b08c; --th-sleep: #7560e6; --th-water: #22a2dc }
-.dsh { --tint: 13% }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh { --tint: 15% } }
-:is(:root[data-theme="dark"], [data-look]) .dsh { --tint: 15% }
-.dsh .dwt { --k: var(--th-body) } .dsh :is(.dst, .dvo) { --k: var(--th-move) } .dsh .dsl { --k: var(--th-sleep) } .dsh .dwat { --k: var(--th-water) } .dsh :is(.dfib, .dkc) { --k: var(--th-food) }
+/* v464 (Besitzer 29.12.2026): Karten auf Heute einfarbig neutral, Farbe tragen nur die Symbole. Ausnahme Erholung: Ampelfarbe als Fläche.
+   Die Symbole sind für dunklen Grund gemacht, im Hellmodus dunkelt --symf sie leicht ab (Erholung: weißes Herz, auf hellem Gelb/Grün schwarz). */
 /* Kleine Schrift auf den Farben etwas dunkler (hell) bzw. heller (dunkel), damit sie lesbar bleibt */
-.dsh .dcard:is(.dwt, .dst, .dsl, .dwat, .dvo, .drec) { --muted: var(--tmut) } .dsh { --tmut: color-mix(in srgb, var(--ink) 30%, var(--muted)) }
-.dsh .dcaf { --k: var(--caf) } .dsh .drec { --k: var(--muted) } .dsh .recl0 { --k: var(--good) } .dsh .recl1 { --k: var(--dot) } .dsh .recl2 { --k: var(--bad) }
-.dsh .dcard:is(.dwt, .dst, .dsl, .dwat, .dvo) { background: color-mix(in srgb, var(--k) var(--tint), var(--dcb)) }
-.dsh :is(.dcard, .dfib), .dsh .dkc > .fsec { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 24%, transparent) }
-.dsh .dfib { margin: 0; padding-inline: 12px; background: color-mix(in srgb, var(--pr) 7%, var(--surface)) }
-.dsh .dkc > .fsec { margin-inline: 0; padding-inline: 8px } .dsh .dkc > .dcov { margin-inline: 0; width: 100% }
+.dsh .dcard { --muted: var(--tmut) } .dsh { --tmut: color-mix(in srgb, var(--ink) 30%, var(--muted)) }
+.dsh .drec { --k: var(--muted) } .dsh .recl0 { --k: var(--good) } .dsh .recl1 { --k: var(--dot) } .dsh .recl2 { --k: var(--bad) }
+.dsh :is(.dcard, .dfib), .dsh .dkc > .fsec { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k, var(--muted)) 24%, transparent) }
+.dsh .dfib { margin: 0; padding-inline: 12px }
+.dsh .dkc > .fsec { margin-inline: 0; padding-inline: 8px; background: var(--dcb) } .dsh .dkc > .dcov { margin-inline: 0; width: 100% }
 /* v461: Erholung auf Heute kräftig, Rot springt ins Auge (volle Fläche, weiße Schrift). Körper → Erholung unverändert */
 .dsh { --rg: color-mix(in srgb, #22c55e 34%, var(--surface)); --ry: color-mix(in srgb, #ffc21a 46%, var(--surface)); --rr: #d3262c }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh { --rg: #0f5a41; --ry: #6b4a06; --rr: #c01f28 } }
@@ -1838,3 +1824,10 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 :root .dsh .dgrid .drec.recl2 .damp i.on.l2 { background: #ff6a61; box-shadow: 0 0 0 1.5px #fff, 0 0 8px #ff8a80 }
 /* Leuchtende Lampe auch im Hellmodus deutlich; Farbenblind-Modus behält seine Farben */
 :root:not([data-cvd]) .dsh .dgrid .drec .damp i.on.l1 { background: #ffd426; box-shadow: 0 0 7px #ffd426 } :root:not([data-cvd]) .dsh .dgrid .drec .damp i.on.l0 { background: #32e65a; box-shadow: 0 0 7px #32e65a }
+/* v464: Symbole auf Heute. Türkis (Schritte) braucht im Hellmodus mehr Abdunklung als die anderen */
+.dsh { --symf: 1; --symt: 1; --symh: 1 }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"], [data-look]) .dsh { --symf: .94; --symt: .73; --symh: .1 } }
+:root[data-theme="light"]:not([data-look]) .dsh { --symf: .94; --symt: .73; --symh: .1 }
+.dsh .dgrid :is(.dart, .dbimg) { filter: brightness(var(--symf)) } .dsh .dgrid .dst .dart { filter: brightness(var(--symt)) }
+.dsh .dgrid .drec .dart { filter: none } .dsh .dgrid .drec:not(.recl2) .dart { filter: brightness(var(--symh)) }
+.dsh .dst .stepTrack:not(.reached) i { background: #01f7fd; filter: brightness(var(--symt)) }
