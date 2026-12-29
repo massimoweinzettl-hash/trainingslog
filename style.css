@@ -281,7 +281,8 @@ body.cardioonly .tabs button[data-tab="plan"] { display: none }
 .cdlist { list-style: none; margin: 0; padding: 0 } .cdlist li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line) } .cdlist li span:first-child { flex: 1 }
 .cdchart { width: 100%; height: auto; display: block; margin: 6px 0 } .cdbar { fill: color-mix(in srgb, var(--c6) 55%, transparent) } .cdbar.cur { fill: var(--c6) } .cdv { font-size: 9px; fill: var(--muted); text-anchor: middle } .cdx { font-size: 9px; fill: var(--muted); text-anchor: middle }
 .pill.ft { background: #7c3aed; color: #fff } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.ft { background: #b18cff; color: #160a33 } } :root[data-theme="dark"] .pill.ft, [data-look] .pill.ft { background: #b18cff; color: #160a33 }
-.pill.cdp { background: color-mix(in srgb, var(--c6) 22%, transparent); color: var(--c6) }
+.pill.cdp { background: color-mix(in srgb, var(--c6) 22%, transparent); color: var(--c6) } .pill.cdp.o { background: none; color: var(--c6); box-shadow: inset 0 0 0 1.5px var(--c6) }
+.cdform.cdplan { grid-template-columns: 1.4fr 1fr } .cdplan .row { grid-column: 1 / -1 }
 .drow { display: flex; flex-direction: column; gap: 7px }
 .fsec { display: flex; flex-direction: column; gap: 10px; padding: 10px 6px; margin-inline: -6px; border-radius: 10px; min-width: 0 } .foodblk > .cafl { margin-inline: -6px } .fs-w { background: color-mix(in srgb, #2f7fc6 9%, var(--surface)) } .fs-k { background: color-mix(in srgb, var(--pr) 7%, var(--surface)) } .fsec .wline { border-bottom: none; padding: 0 } .fsec > :empty { display: none } /* v308 */
 .dline { display: flex; justify-content: space-between; align-items: center; gap: 8px }
