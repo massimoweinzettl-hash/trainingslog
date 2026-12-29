@@ -1738,17 +1738,15 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .fs-w .wgbtn:active .wglass { transform: none }
 
 /* Heute: Ballaststoff-Leiste unter der Kalorienkarte, Grün wie vom Besitzer gewählt */
-:root { --fbr: #e0352b, #f08a1d 35%, #f0c419 62%, #3f9a1c }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fbr: #ff4d45, #ff9d2e 35%, #ffd93b 62%, #5fdc4e } }
-:root[data-theme="dark"], :root[data-look] { --fbr: #ff4d45, #ff9d2e 35%, #ffd93b 62%, #5fdc4e }
-:root[data-cvd][data-cvd] { --fbr: var(--bad), #f0c419 55%, var(--good) } /* Farbenblind-Modus: Zinnober bis Blau */
+:root { --fb0: #d8735c; --fb1: #dba63c; --fb2: #45a868 } /* v461: eine ruhige Farbe je Stand statt Ampelverlauf */
+:root[data-cvd] { --fb0: var(--bad); --fb1: #dba63c; --fb2: var(--good) }
 .dfib { position: relative; margin: -6px -6px 0; padding: 10px 14px; border-radius: 12px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl); color: var(--ink) }
 .dfib > :not(.dcov) { position: relative; z-index: 1; pointer-events: none }
 .dfib .dfl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 14px; font-variant-numeric: tabular-nums }
 .dfib .dfm { font-size: 13px; color: var(--muted) } .dfib .nw { white-space: nowrap }
 /* --p = Prozent vom Tagesziel. Der Verlauf ist immer so breit wie die ganze Leiste, die Füllung deckt nur ihren Teil auf: Grün erst am Ziel. */
 .dft { height: 9px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 28%, transparent); overflow: hidden }
-.dft i { display: block; width: calc(var(--p) * 1%); height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--fbr)) 0 0 / calc(10000% / max(var(--p), 1)) 100% no-repeat }
+.dft i { display: block; width: calc(var(--p) * 1%); height: 100%; border-radius: inherit; background: var(--fb0) } .dft i.f1 { background: var(--fb1) } .dft i.f2 { background: var(--fb2) }
 /* Flache Reihen: Erholung, Schritte, Gewicht, Schlaf in jeder Reihenfolge */
 .dsh .dgrid .dcard.dflat { padding: 7px 10px; gap: 1px }
 @container (min-width: 120px) {
@@ -1813,3 +1811,29 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .dsh.editing .dgrid .dvo { min-height: 118px }
 /* v459: Symbole neben fetter Schrift kräftiger (Kopf auf Heute, Phase) */
 .dsh .ddate > .ic { stroke-width: 2.5 } .dsh .phpill svg, .dsh .phpill svg * { stroke-width: 2.6 }
+/* v461 (Besitzer 29.12.2026, Variante „Zarte Farbe“): einheitliche Karten auf Heute. Je Thema eine gedeckte Farbe (--th-…), überall gleich stark (--tint), ein feiner Rand
+   in derselben Farbe und dieselbe Breite. Koffein (--caf) behält seinen Hintergrund. Weitere Bereiche nutzen später dieselben Themenfarben. */
+:root { --th-food: #ff7a2f; --th-body: #ea5c86; --th-move: #22b08c; --th-sleep: #7560e6; --th-water: #22a2dc }
+.dsh { --tint: 13% }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh { --tint: 15% } }
+:is(:root[data-theme="dark"], [data-look]) .dsh { --tint: 15% }
+.dsh .dwt { --k: var(--th-body) } .dsh :is(.dst, .dvo) { --k: var(--th-move) } .dsh .dsl { --k: var(--th-sleep) } .dsh .dwat { --k: var(--th-water) } .dsh :is(.dfib, .dkc) { --k: var(--th-food) }
+/* Kleine Schrift auf den Farben etwas dunkler (hell) bzw. heller (dunkel), damit sie lesbar bleibt */
+.dsh .dcard:is(.dwt, .dst, .dsl, .dwat, .dvo, .drec) { --muted: var(--tmut) } .dsh { --tmut: color-mix(in srgb, var(--ink) 30%, var(--muted)) }
+.dsh .dcaf { --k: var(--caf) } .dsh .drec { --k: var(--muted) } .dsh .recl0 { --k: var(--good) } .dsh .recl1 { --k: var(--dot) } .dsh .recl2 { --k: var(--bad) }
+.dsh .dcard:is(.dwt, .dst, .dsl, .dwat, .dvo) { background: color-mix(in srgb, var(--k) var(--tint), var(--dcb)) }
+.dsh :is(.dcard, .dfib), .dsh .dkc > .fsec { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 24%, transparent) }
+.dsh .dfib { margin: 0; padding-inline: 12px; background: color-mix(in srgb, var(--pr) 7%, var(--surface)) }
+.dsh .dkc > .fsec { margin-inline: 0; padding-inline: 8px } .dsh .dkc > .dcov { margin-inline: 0; width: 100% }
+/* v461: Erholung auf Heute kräftig, Rot springt ins Auge (volle Fläche, weiße Schrift). Körper → Erholung unverändert */
+.dsh { --rg: color-mix(in srgb, #22c55e 34%, var(--surface)); --ry: color-mix(in srgb, #ffc21a 46%, var(--surface)); --rr: #d3262c }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh { --rg: #0f5a41; --ry: #6b4a06; --rr: #c01f28 } }
+:is(:root[data-theme="dark"], [data-look]) .dsh { --rg: #0f5a41; --ry: #6b4a06; --rr: #c01f28 }
+:root[data-cvd] .dsh { --rg: color-mix(in srgb, var(--good) 34%, var(--surface)); --rr: #c2410c }
+.dsh .drec:is(.recl0, .recl1) { --tmut: color-mix(in srgb, var(--ink) 80%, transparent) }
+:root .dsh .dgrid .dcard.drec.recl0.recl0.recl0 { background: var(--rg) } :root .dsh .dgrid .dcard.drec.recl1.recl1.recl1 { background: var(--ry) }
+:root .dsh .dgrid .dcard.drec.recl2.recl2.recl2 { background: var(--rr); --ink: #fff; --muted: rgba(255, 255, 255, .92); color: #fff }
+.dsh .drec:is(.recl0, .recl1, .recl2) .damp { background: rgba(0, 0, 0, .42) } .dsh .drec:is(.recl0, .recl1, .recl2) .damp i:not(.on) { background: rgba(255, 255, 255, .28) }
+:root .dsh .dgrid .drec.recl2 .damp i.on.l2 { background: #ff6a61; box-shadow: 0 0 0 1.5px #fff, 0 0 8px #ff8a80 }
+/* Leuchtende Lampe auch im Hellmodus deutlich; Farbenblind-Modus behält seine Farben */
+:root:not([data-cvd]) .dsh .dgrid .drec .damp i.on.l1 { background: #ffd426; box-shadow: 0 0 7px #ffd426 } :root:not([data-cvd]) .dsh .dgrid .drec .damp i.on.l0 { background: #32e65a; box-shadow: 0 0 7px #32e65a }

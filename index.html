@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=460"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=461"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 460; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 461; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 461, tab: "home", text: "Heute: Die grauen Karten haben jetzt sanfte Farben, je Thema eine: Gewicht rosé, Schritte und VO₂max mint, Schlaf lavendel, Trinken hellblau. Die Erholung ist kräftiger, bei „eher schonen“ leuchtet die ganze Karte rot. Die Ballaststoff-Leiste ist ruhiger: nur noch eine Farbe, Rot unter der Hälfte, Gelb darüber, Grün am Tagesziel." },
     { v: 460, tab: "train", text: "Kalender: Ausdauer lässt sich jetzt einplanen, auch zusätzlich zum Krafttraining. Tippe auf heute oder einen kommenden Tag und dann auf „Ausdauer einplanen“. Sie zählt wie geplantes Krafttraining schon im Kalorienziel. Außerdem bleibt geplantes Krafttraining im Tagesziel, wenn du vorher Ausdauer einträgst." },
     { v: 459, tab: "body", text: "Feinschliff am Aussehen: Im Dunkelmodus heben sich die Karten unter Körper → Erholung jetzt heller ab wie auf Heute. Das Gewichtsdiagramm läuft an den Seiten weich aus. Ecken und Symbole sind besser aufeinander abgestimmt." },
     { v: 458, tab: "train", text: "Kalender: Ausdauer wie Radfahren (RA) steht jetzt in der Legende und unten beim gewählten Tag mit Dauer und Strecke. In der Wochenansicht stehen Krafttraining und Ausdauer in einer Zeile." },
@@ -5480,6 +5481,7 @@
   }
   /* Bereich und Ziel je Version. Allgemeine Meldungen ohne konkretes Ziel bleiben in der Glocke. */
   var CHANGE_SPOTS = {
+    461: ["today","today","#dgrid"],
     452: ["ern","tb",".nutdet"],
     366: ["today","today",".dkc"], 368: ["today","today","#dgrid"], 369: ["ges","erh","#rhist"],
     370: ["today","today",".dedin"], 371: ["today","today","#dgrid"], 372: ["ern","vor",".vsr"],
@@ -8105,7 +8107,7 @@
     var avg = w.days >= 3 ? Math.round((w.n && w.n[0] || 0) / w.days) : null, lab = "Ballaststoffe heute " + Math.round(v) + " von " + goal + " g" + (avg != null ? ", im Schnitt der letzten 7 Tage " + avg + " g" : "");
     return '<div class="dfib"><button class="dcov" data-act="navgo" data-id="ern" data-sub="tb" aria-label="' + lab + ', zu den Nährstoffen im Tagebuch"></button>' +
       '<p class="dfl"><span>Ballaststoffe' + (avg != null ? ' <span class="dfm">· Ø 7 Tage ' + avg + "\u00a0g</span>" : "") + '</span><span class="nw"><b>' + Math.round(v) + '</b> <span class="dfm">/ ' + goal + ' g</span></span></p>' +
-      '<div class="dft" aria-hidden="true"><i style="--p:' + Math.min(100, v / goal * 100).toFixed(1) + '"></i></div></div>';
+      '<div class="dft" aria-hidden="true"><i class="f' + (v >= goal ? 2 : v >= goal / 2 ? 1 : 0) + '" style="--p:' + Math.min(100, v / goal * 100).toFixed(1) + '"></i></div></div>';
   }
   function fmtN1(v) { return v.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
   /* Schnitt der 28 Tage bis zur letzten Messung gegen die 28 Tage um 91 Tage davor; ohne Werte damals null */
