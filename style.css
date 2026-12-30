@@ -555,8 +555,13 @@ html.wfon, html.wfon body { overflow: hidden }
 .focusnote { margin: 0; color: var(--warn) }
 .focusnote .ghost { padding: 2px 4px }
 .warm { font-size: 14px }
-.warm summary { cursor: pointer; color: var(--accent); font-weight: 600 }
-.warm ol { margin: 8px 0 4px; padding-left: 22px; display: flex; flex-direction: column; gap: 3px }
+.wuh { display: flex; align-items: center; gap: 6px; font-weight: 600 }
+.wuh .muted { margin-left: auto; font-weight: 400 }
+.wuc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px }
+.wuc button { min-width: 0; min-height: 44px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: none; color: inherit; font-size: 14px; line-height: 1.2; white-space: nowrap }
+.wuc button[aria-pressed=true] { background: color-mix(in srgb, var(--good) 16%, transparent); border-color: color-mix(in srgb, var(--good) 55%, transparent) }
+.wuc b { font-weight: 600 }
+.wuc small { display: block; font-size: 12px; font-weight: 400; color: var(--muted) }
 .warm p { margin: 0 }
 .testbox { padding: 10px 12px; border-radius: 8px; background: var(--accent-soft) }
 .testbox p { margin: 0 }
