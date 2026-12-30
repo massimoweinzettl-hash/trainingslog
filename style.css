@@ -1831,3 +1831,25 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .dsh .dgrid :is(.dart, .dbimg) { filter: brightness(var(--symf)) } .dsh .dgrid .dst .dart { filter: brightness(var(--symt)) }
 .dsh .dgrid .drec .dart { filter: none } .dsh .dgrid .drec:not(.recl2) .dart { filter: brightness(var(--symh)) }
 .dsh .dst .stepTrack:not(.reached) i { background: #01f7fd; filter: brightness(var(--symt)) }
+
+/* Einheit als Liste: Übungen eingeklappt untereinander, höchstens eine offen; Tauschen im Fenster #swapDialog */
+.block.exl { gap: 0; padding-block: 4px }
+.exi { border-top: 1px solid var(--line) } .exi:first-child { border-top: 0 }
+.exih { display: flex; align-items: center; gap: 2px }
+.exio { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 6px 0; border: 0; background: none; box-shadow: none; text-align: left; color: var(--ink) }
+.exin { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px }
+.exin b { font: 600 16px/1.25 var(--display); overflow-wrap: anywhere } .exin small { font: 500 13px/1.3 var(--body); color: var(--muted) } .exin em { font-style: normal; color: var(--accent) }
+.exic { margin-right: 4px; flex: none; min-width: 26px; text-align: right; font: 600 13px var(--body); color: var(--muted) } .exic.ok { color: var(--good); font-size: 17px }
+.exl .exis { flex: none; width: 44px; height: 44px; margin-right: -10px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--accent) }
+.exis svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.exib { display: flex; flex-direction: column; gap: 10px; padding: 2px 0 14px } .exib p { margin: 0 } .exib .exbd { display: flex; gap: 6px }
+/* Fenster zum Tauschen, von unten */
+#swapDialog { margin: auto auto 0; width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 22px 22px 0 0; background: var(--surface); color: var(--ink) }
+#swapDialog::backdrop { background: color-mix(in srgb, #000 45%, transparent) }
+.exswh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px } .exswh h2 { margin: 0; font-size: 17px; min-width: 0; overflow-wrap: anywhere } .exswh button { flex: none; padding-inline: 4px }
+.exswg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.exswt { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; padding: 10px 4px 9px; border: 0; border-radius: 12px; background: var(--sunken); box-shadow: none; color: var(--ink); text-align: center }
+.exswt b { font: 600 13px/1.2 var(--body); min-height: 2.4em; max-width: 100%; display: grid; place-items: center; overflow-wrap: anywhere; hyphens: auto } .exswt small { font: 500 12.5px var(--body); color: var(--muted) } .exswt small i { font-style: normal; font-weight: 700; color: var(--accent) }
+.exswt .exico.pic .bg { fill: var(--surface) } .exswm { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); font-size: 24px; color: var(--accent) }
+#swapDialog .chk { margin-top: 12px }
+.exswc { margin-bottom: 10px } .exswc button { flex: 1 } #swapDialog .chk[hidden] { display: none }
