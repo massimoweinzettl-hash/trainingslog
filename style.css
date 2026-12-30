@@ -1852,6 +1852,10 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .dsh .dgrid .dflat :is(.coffeeQuick, .drinkQuick) :is(span, svg) { width: 24px; height: 24px } .dsh .dgrid .dflat:is(.dcaf, .dwat) .dbx > * { margin-right: 0 }
 .dsh .dgrid .dflat.dcaf .dbx > .dart { width: auto; height: 26px; max-width: none } .dsh .dgrid .dflat .dbot.dbart, .dsh .dgrid .dflat .dbot.dbart .dbimg { height: 26px }
 @container (max-width: 154px) { .dsh .dgrid .dflat.dcaf .small .nw { white-space: normal } }
+/* v469 (Besitzer 30.12.2026): Balken in Schritte, Koffein und Trinken gleich lang: feste Spalte für das Symbol (--dsym), der Text bekommt den Rest */
+.dsh .dgrid .dflat:is(.dst, .dcaf, .dwat) .dbx { --dsym: 34px; display: flex; gap: 6px } .dsh .dgrid .dflat:is(.dst, .dcaf, .dwat) .dtx { flex: 0 0 calc(100% - var(--dsym) - 6px); min-width: 0 }
+.dsh .dgrid .dflat:is(.dst, .dcaf, .dwat) .dbx > :is(.dart, .dbot) { flex: none; margin-left: auto } .dsh .dgrid .dflat.dst .dbx > .dart { width: var(--dsym); max-width: none; object-fit: contain }
+@container (max-width: 154px) { .dsh .dgrid .dflat:is(.dst, .dcaf, .dwat) .dbx { --dsym: 29px; gap: 5px } .dsh .dgrid .dflat:is(.dst, .dcaf, .dwat) .dtx { flex-basis: calc(100% - var(--dsym) - 5px) } }
 
 /* Einheit als Liste: Übungen eingeklappt untereinander, höchstens eine offen; Tauschen im Fenster #swapDialog */
 .block.exl { gap: 0; padding-block: 4px }
