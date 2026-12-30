@@ -1741,14 +1741,14 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 /* Flache Reihen: Erholung, Schritte, Gewicht, Schlaf in jeder Reihenfolge */
 .dsh .dgrid .dcard.dflat { padding: 7px 10px; gap: 1px }
 @container (min-width: 120px) {
-  .dsh .dgrid .dflat .dbx > .dart { height: 42px } .dsh .dgrid .dflat.dst .dbx > .dart { height: 30px }
+  .dsh .dgrid .dflat .dbx > .dart { height: 35px } .dsh .dgrid .dflat.dst .dbx > .dart { height: 26px }
   .dsh .dgrid .dflat.drec .dbx { grid-template-columns: auto minmax(0,1fr) 25% } .dsh .dgrid .dflat.drec .dbx > .dart { grid-area: 1/3 }
   .dsh .dgrid .dflat.drec .dval { font-size: clamp(13px, 9cqi, 16px) } .dsh .dgrid .dflat.drec .damp { gap: 2px; padding: 3px } .dsh .dgrid .dflat.drec .damp i { width: 9px; height: 9px }
   .dsh .dgrid .dflat:is(.dst, .dwt, .dsl) .dval { font-size: clamp(14px, 10cqi, 18px) } .dsh .dgrid .dflat:is(.dst, .dwt, .dsl) .dval .du { font-size: 11.5px; font-weight: 400 } .dsh .dgrid .dflat.dst .dval .du { white-space: nowrap }
   .dsh .dgrid .dflat .dtx .small { font-size: 11.5px; margin-top: 1px } .dsh .dgrid .dflat:is(.dwt, .dsl) .dtx .small { font-size: clamp(10.5px, 7cqi, 11.5px) } .dsh .dgrid .dflat .stepTrack { margin: 3px 0 }
 }
 @container (min-width: 120px) and (max-width: 154px) {
-  .dsh .dgrid .dflat:not(.dst) .dbx > .dart { height: 34px; max-width: 24% } .dsh .dgrid .dflat.drec .dbx { grid-template-columns: auto minmax(0,1fr) 20%; gap: 4px } .dsh .dgrid .dflat.drec .dbx > .dart { max-width: 100% }
+  .dsh .dgrid .dflat:not(.dst) .dbx > .dart { height: 30px; max-width: 24% } .dsh .dgrid .dflat.drec .dbx { grid-template-columns: auto minmax(0,1fr) 20%; gap: 4px } .dsh .dgrid .dflat.drec .dbx > .dart { max-width: 100% }
   .dsh .dgrid .dflat:is(.dwt, .dsl) .dbx { gap: 2px } .dsh .dgrid .dflat:is(.dwt, .dsl) .dval .du { font-size: 10.5px }
 }
 @media (max-width: 359px) { .dfib .dfl { font-size: 13px } .dfib .dfm { font-size: 11.5px } }
@@ -1816,7 +1816,7 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 :is(:root[data-theme="dark"], [data-look]) .dsh { --rr: #c01f28 }
 :root[data-cvd] .dsh { --rr: #c2410c }
 :root .dsh .dgrid .dcard.drec.recl2.recl2.recl2 { background: var(--rr); --ink: #fff; --muted: rgba(255, 255, 255, .92); color: #fff }
-.dsh .drec:is(.recl0, .recl1, .recl2) .damp { background: rgba(0, 0, 0, .42) } .dsh .drec:is(.recl0, .recl1, .recl2) .damp i:not(.on) { background: rgba(255, 255, 255, .28) }
+.dsh .drec .damp { background: #0d0e11 } .dsh .drec .damp i:not(.on) { background: rgba(255, 255, 255, .24) }
 :root .dsh .dgrid .drec.recl2 .damp i.on.l2 { background: #ff6a61; box-shadow: 0 0 0 1.5px #fff, 0 0 8px #ff8a80 }
 /* Leuchtende Lampe auch im Hellmodus deutlich; Farbenblind-Modus behält seine Farben */
 :root:not([data-cvd]) .dsh .dgrid .drec .damp i.on.l1 { background: #ffd426; box-shadow: 0 0 7px #ffd426 } :root:not([data-cvd]) .dsh .dgrid .drec .damp i.on.l0 { background: #32e65a; box-shadow: 0 0 7px #32e65a }
@@ -1837,7 +1837,21 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 @media (prefers-color-scheme: light) { :root[data-skin="quark"]:not([data-theme="dark"]) .dsh .pp-rest { background: #fff } }
 :root[data-skin="quark"][data-theme="light"] .dsh .pp-rest { background: #fff }
 /* v466: Herz immer rot. Auf der roten Fläche (eher schonen) sitzt es in einem weißen Kreis */
-:root .dsh .dgrid .drec .dart { filter: none } :root .dsh .dgrid .dcard.drec.recl2 .dart { box-sizing: border-box; width: min(44px, 100%); height: auto; aspect-ratio: 1; max-width: none; padding: 8px 7px 6px; border-radius: 50%; background: #fff; object-fit: contain }
+:root .dsh .dgrid .drec .dart { filter: none } :root .dsh .dgrid .dcard.drec.recl2 .dart { box-sizing: border-box; width: min(38px, 100%); height: auto; aspect-ratio: 1; max-width: none; padding: 8px 7px 6px; background: radial-gradient(circle closest-side, #fff 97%, transparent); object-fit: contain } /* v467: Kreis als Verlauf, border-radius schnitt das Herz selbst an */
+
+/* v467 (Besitzer 30.12.2026): Koffein und Trinken so flach wie die anderen Karten, mit Balken. Plus oben rechts, Symbol darunter */
+.cafTrack { position: relative } .cafTrack i { background: hsl(var(--h) var(--nut-s) calc(var(--nut-l) + var(--lb, 0) * var(--nut-lk) * 1%)) }
+.cafTrack b { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--muted); opacity: .6 }
+.dsh .dwat .stepTrack:not(.reached) i { background: #00acfd }
+.dsh .dgrid .dflat:is(.dcaf, .dwat) > .eyebrow { min-height: 0; margin: 0 -10px 0 0; padding-right: 44px }
+.dsh .dgrid .dflat:is(.dcaf, .dwat) :is(.coffeeQuick, .drinkQuick) { top: -13px; right: 0 }
+.dsh .dgrid .dflat:is(.dcaf, .dwat) .dbx { display: flex; align-items: flex-end; gap: 6px } .dsh .dgrid .dflat:is(.dcaf, .dwat) .dtx { display: block; flex: 1 1 auto; min-width: 0 }
+.dsh .dgrid .dflat:is(.dcaf, .dwat) .dval { font-size: clamp(14px, 10cqi, 18px) } .dsh .dgrid .dflat.dcaf .nw { white-space: nowrap } .dsh .dgrid .dflat:is(.dcaf, .dwat) .dval .du { font-size: 11.5px; font-weight: 400 }
+.dsh .dgrid .dflat:is(.dcaf, .dwat) .dtx .small { font-size: 11.5px; margin-top: 1px }
+@container (max-width: 154px) { :root .dsh .dgrid .dcard.drec.recl2 .dart { padding: 5px 4px 3px } } /* kleiner Kreis: Herz bleibt erkennbar */
+.dsh .dgrid .dflat :is(.coffeeQuick, .drinkQuick) :is(span, svg) { width: 24px; height: 24px } .dsh .dgrid .dflat:is(.dcaf, .dwat) .dbx > * { margin-right: 0 }
+.dsh .dgrid .dflat.dcaf .dbx > .dart { width: auto; height: 26px; max-width: none } .dsh .dgrid .dflat .dbot.dbart, .dsh .dgrid .dflat .dbot.dbart .dbimg { height: 26px }
+@container (max-width: 154px) { .dsh .dgrid .dflat.dcaf .small .nw { white-space: normal } }
 
 /* Einheit als Liste: Übungen eingeklappt untereinander, höchstens eine offen; Tauschen im Fenster #swapDialog */
 .block.exl { gap: 0; padding-block: 4px }
