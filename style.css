@@ -1848,14 +1848,16 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .dsh .dgrid .dflat:is(.dcaf, .dwat) .dbx { display: flex; align-items: flex-end; gap: 6px } .dsh .dgrid .dflat:is(.dcaf, .dwat) .dtx { display: block; flex: 1 1 auto; min-width: 0 }
 .dsh .dgrid .dflat:is(.dcaf, .dwat) .dval { font-size: clamp(14px, 10cqi, 18px) } .dsh .dgrid .dflat.dcaf .nw { white-space: nowrap } .dsh .dgrid .dflat:is(.dcaf, .dwat) .dval .du { font-size: 11.5px; font-weight: 400 }
 .dsh .dgrid .dflat:is(.dcaf, .dwat) .dtx .small { font-size: 11.5px; margin-top: 1px }
-@container (max-width: 154px) { :root .dsh .dgrid .dcard.drec.recl2 .dart { padding: 5px 4px 3px } } /* kleiner Kreis: Herz bleibt erkennbar */
 .dsh .dgrid .dflat :is(.coffeeQuick, .drinkQuick) :is(span, svg) { width: 24px; height: 24px } .dsh .dgrid .dflat:is(.dcaf, .dwat) .dbx > * { margin-right: 0 }
-.dsh .dgrid .dflat.dcaf .dbx > .dart { width: auto; height: 26px; max-width: none } .dsh .dgrid .dflat .dbot.dbart, .dsh .dgrid .dflat .dbot.dbart .dbimg { height: 26px }
 @container (max-width: 154px) { .dsh .dgrid .dflat.dcaf .small .nw { white-space: normal } }
-/* v469 (Besitzer 30.12.2026): Balken in Schritte, Koffein und Trinken gleich lang: feste Spalte für das Symbol (--dsym), der Text bekommt den Rest */
-.dsh .dgrid .dflat:is(.dst, .dcaf, .dwat) .dbx { --dsym: 34px; display: flex; gap: 6px } .dsh .dgrid .dflat:is(.dst, .dcaf, .dwat) .dtx { flex: 0 0 calc(100% - var(--dsym) - 6px); min-width: 0 }
-.dsh .dgrid .dflat:is(.dst, .dcaf, .dwat) .dbx > :is(.dart, .dbot) { flex: none; margin-left: auto } .dsh .dgrid .dflat.dst .dbx > .dart { width: var(--dsym); max-width: none; object-fit: contain }
-@container (max-width: 154px) { .dsh .dgrid .dflat:is(.dst, .dcaf, .dwat) .dbx { --dsym: 29px; gap: 5px } .dsh .dgrid .dflat:is(.dst, .dcaf, .dwat) .dtx { flex-basis: calc(100% - var(--dsym) - 5px) } }
+/* v470 (Besitzer 30.12.2026): Alle Symbole auf den flachen Karten optisch gleich groß und an derselben Stelle: quadratischer Platz --dsym unten rechts,
+   das Symbol sitzt mittig darin. --ih = Höhe im Platz je Symbol (breite Symbole niedriger, schmale höher). Der Text endet immer davor, dadurch sind die Balken gleich lang (v469). */
+.dsh .dgrid .dcard.dflat { --dsym: 36px; min-height: 76px } .dsh .dgrid .dcard.dflat .damp { order: -1 } .dsh .dgrid .dcard.dflat .dbx { position: static; display: flex; align-items: center; gap: 6px; padding-right: calc(var(--dsym) + 6px) } .dsh .dgrid .dcard.dflat .dbx > .dtx { flex: 1 1 0; min-width: 0 }
+.dsh .dgrid .dcard.dflat .dbx > :is(.dart, .dbot) { position: absolute; right: calc(10px + var(--dsym) / 2); bottom: calc(7px + var(--dsym) / 2); transform: translate(50%, 50%); margin: 0; width: auto; max-width: none; height: calc(var(--dsym) * var(--ih, .84)); pointer-events: none }
+.dsh .dgrid .dflat.dst { --ih: .76 } .dsh .dgrid .dflat.dwt { --ih: .81 } .dsh .dgrid .dflat.dsl { --ih: .9 } .dsh .dgrid .dflat.dcaf { --ih: .86 } .dsh .dgrid .dflat.dwat { --ih: .95 }
+.dsh .dgrid .dcard.dflat .dbot.dbart .dbimg { height: calc(var(--dsym) * var(--ih)) }
+:root .dsh .dgrid .dcard.dflat.drec.recl2 .dbx > .dart { width: var(--dsym); height: var(--dsym); padding: calc(var(--dsym) * .19) calc(var(--dsym) * .16) calc(var(--dsym) * .14) }
+@container (max-width: 154px) { .dsh .dgrid .dcard.dflat .dbx > :is(.dart, .dbot), .dsh .dgrid .dcard.dflat .dbx, .dsh .dgrid .dcard.dflat .dbimg { --dsym: 30px } }
 
 /* Einheit als Liste: Übungen eingeklappt untereinander, höchstens eine offen; Tauschen im Fenster #swapDialog */
 .block.exl { gap: 0; padding-block: 4px }
