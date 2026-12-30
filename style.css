@@ -898,10 +898,10 @@ button, select, input { touch-action: manipulation } body:not(.reporting) { touc
 /* v221 (Wunsch des Nutzers): Design „Magerquark“ nach Vorlage des Nutzers – hell, bläulich-weißer Grund mit sanftem Schein,
    weiße Karten mit großen Ecken und weichem Schatten, hellblaue Felder, kräftiges Blau als Akzent, aktive Pille gefüllt, Gruppen-Symbole in Blau.
    Eigenes Attribut data-skin="quark" (nicht data-look, das ist für die dunklen Designs gebaut); bis v266 immer hell, seit v267 auch dunkel. */
-:root[data-skin="quark"] { --bg: #edf2fb; --surface: #ffffff; --sunken: #e8eef9; --ink: #0e1a33; --muted: #5a6784; --line: #d9e3f3;
-  --accent: #1f4fd8; --accent-ink: #ffffff; --accent-soft: #e1e9fc; --c1: #1f4fd8; --qtint: #f3f7ff; --qedge: #c9d8f4;
-  --qblock: rgba(255, 255, 255, .93); --qbedge: rgba(214, 226, 245, .95); --qbin: #fff; --qbsh: rgba(30, 70, 170, .28); --qtab: #2d3a57;
-  --qchip: #fff; --qchipedge: #d3dff3; --qfocus: #fff; --qfedge: #e0e8f7; --qg1: rgba(88, 140, 255, .26); --qg2: rgba(88, 140, 255, .24); --qg3: rgba(150, 185, 255, .2) }
+:root[data-skin="quark"] { --bg: #f2f2f7; --surface: #ffffff; --sunken: #f2f2f7; --ink: #0e1a33; --muted: #5a6784; --line: #e3e3ea;
+  --accent: #1f4fd8; --accent-ink: #ffffff; --accent-soft: #e1e9fc; --c1: #1f4fd8; --qtint: #f6f6fa; --qedge: #dcdce4; --dshb: #fff;
+  --qblock: #fff; --qbedge: transparent; --qbin: transparent; --qbsh: transparent; --qtab: #2d3a57;
+  --qchip: #fff; --qchipedge: #e3e3ea; --qfocus: #fff; --qfedge: #e3e3ea; --qg1: transparent; --qg2: transparent; --qg3: transparent }
 /* v267 (Wunsch des Nutzers, Variante A „Nachtblau“): Magerquark auch dunkel – folgt Hell/Dunkel/Automatisch wie das Standard-Design.
    Tiefes Dunkelblau mit leichtem blauem Schein, Karten dunkelblau, Akzent helleres Blau; Quarkbecher unverändert. */
 :root[data-skin="quark"][data-theme="dark"] { --bg: #0b1424; --surface: #13203a; --sunken: #0f1a30; --ink: #e8eefc; --muted: #93a3c4; --line: #24345a;
@@ -1269,13 +1269,11 @@ html.navneu #navsub button[aria-pressed="true"] { color: var(--ink); border-bott
 .damp i.on.l2 { background: var(--bad) } .damp i.on.l1 { background: var(--dot) } .damp i.on.l0 { background: var(--good) }
 
 /* v373 Heute kompakt (Besitzer 16.12.2026): Überschrift und Werte links, Bild rechts; Innenabstand 12 px, Abstand 9 px; Karten heben sich im Dunkeln ab */
-:is(.dsh, #rday, #rhist) { --dcb: var(--sunken); --dcl: transparent } /* v459: auch Körper → Erholung, im Dunkelmodus sind innere Karten heller als ihr Block */
+:is(#rday, #rhist) { --dcb: var(--sunken); --dcl: transparent } .dsh { --dcb: var(--dshb, var(--sunken)); --dcl: transparent } /* v459: auch Körper → Erholung, im Dunkelmodus sind innere Karten heller als ihr Block */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.dsh, #rday, #rhist) { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) } }
 :is(:root[data-theme="dark"], [data-look]) :is(.dsh, #rday, #rhist) { --dcb: color-mix(in srgb, var(--ink) 8%, var(--surface)); --dcl: color-mix(in srgb, var(--ink) 13%, transparent) }
 .dsh { gap: 10px }
 .dsh .dcard { padding: 12px; gap: 6px; border-radius: 12px; background: var(--dcb); box-shadow: inset 0 0 0 1px var(--dcl) }
-.dsh .dcard.drec.recl0 { background: color-mix(in srgb, var(--good) 13%, var(--dcb)) }
-.dsh .dcard.drec.recl1 { background: color-mix(in srgb, var(--dot) 13%, var(--dcb)) }
 .dsh .dcard.drec.recl2 { background: color-mix(in srgb, var(--bad) 13%, var(--dcb)) }
 .dsh .dwt, .dsh .dst, .dsh .dsl { background: var(--dcb) }
 .dsh .dkc .dkcal, .dsh .dkc > .fsec { box-shadow: inset 0 0 0 1px var(--dcl); border-radius: 12px }
@@ -1655,7 +1653,7 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 :is(.drec, .recamp).recl1 { --rec-lamp: var(--rec-yellow); --rec-tint: var(--rec-gold-bg) }
 :is(.drec, .recamp).recl2 { --rec-lamp: var(--rec-red); --rec-tint: var(--rec-red-bg) }
 :root:is([data-theme="dark"], [data-look]):not([data-cvd]) {
-  & :is(.dsh .dcard.drec, .recamp):is(.recl0, .recl1, .recl2) { background: var(--rec-tint) }
+  & .recamp:is(.recl0, .recl1, .recl2) { background: var(--rec-tint) }
   & .recamp .recdots i { background: var(--rec-off); opacity: .58 }
   & :is(.drec .damp i.on, .recl0 .recdots i:nth-child(3), .recl1 .recdots i:nth-child(2), .recl2 .recdots i:nth-child(1)) {
     background: var(--rec-lamp); opacity: 1;
@@ -1664,7 +1662,7 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]):not([data-cvd]) {
-    & :is(.dsh .dcard.drec, .recamp):is(.recl0, .recl1, .recl2) { background: var(--rec-tint) }
+    & .recamp:is(.recl0, .recl1, .recl2) { background: var(--rec-tint) }
     & .recamp .recdots i { background: var(--rec-off); opacity: .58 }
     & :is(.drec .damp i.on, .recl0 .recdots i:nth-child(3), .recl1 .recdots i:nth-child(2), .recl2 .recdots i:nth-child(1)) {
       background: var(--rec-lamp); opacity: 1;
@@ -1804,33 +1802,42 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .dsh.editing .dgrid .dvo { min-height: 118px }
 /* v459: Symbole neben fetter Schrift kräftiger (Kopf auf Heute, Phase) */
 .dsh .ddate > .ic { stroke-width: 2.5 } .dsh .phpill svg, .dsh .phpill svg * { stroke-width: 2.6 }
-/* v464 (Besitzer 29.12.2026): Karten auf Heute einfarbig neutral, Farbe tragen nur die Symbole. Ausnahme Erholung: Ampelfarbe als Fläche.
-   Die Symbole sind für dunklen Grund gemacht, im Hellmodus dunkelt --symf sie leicht ab (Erholung: weißes Herz, auf hellem Gelb/Grün schwarz). */
+/* v464 (Besitzer 29.12.2026): Karten auf Heute einfarbig neutral, Farbe tragen nur die Symbole. Ausnahme Erholung: bei „eher schonen“ ganze Karte rot.
+   Die Symbole sind für dunklen Grund gemacht, im Hellmodus dunkelt --symf sie leicht ab. */
 /* Kleine Schrift auf den Farben etwas dunkler (hell) bzw. heller (dunkel), damit sie lesbar bleibt */
 .dsh .dcard { --muted: var(--tmut) } .dsh { --tmut: color-mix(in srgb, var(--ink) 30%, var(--muted)) }
-.dsh .drec { --k: var(--muted) } .dsh .recl0 { --k: var(--good) } .dsh .recl1 { --k: var(--dot) } .dsh .recl2 { --k: var(--bad) }
+.dsh .drec { --k: var(--muted) } .dsh .recl2 { --k: var(--bad) }
 .dsh :is(.dcard, .dfib), .dsh .dkc > .fsec { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k, var(--muted)) 24%, transparent) }
 .dsh .dfib { margin: 0; padding-inline: 12px }
 .dsh .dkc > .fsec { margin-inline: 0; padding-inline: 8px; background: var(--dcb) } .dsh .dkc > .dcov { margin-inline: 0; width: 100% }
 /* v461: Erholung auf Heute kräftig, Rot springt ins Auge (volle Fläche, weiße Schrift). Körper → Erholung unverändert */
-.dsh { --rg: color-mix(in srgb, #22c55e 34%, var(--surface)); --ry: color-mix(in srgb, #ffc21a 46%, var(--surface)); --rr: #d3262c }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh { --rg: #0f5a41; --ry: #6b4a06; --rr: #c01f28 } }
-:is(:root[data-theme="dark"], [data-look]) .dsh { --rg: #0f5a41; --ry: #6b4a06; --rr: #c01f28 }
-:root[data-cvd] .dsh { --rg: color-mix(in srgb, var(--good) 34%, var(--surface)); --rr: #c2410c }
-.dsh .drec:is(.recl0, .recl1) { --tmut: color-mix(in srgb, var(--ink) 80%, transparent) }
-:root .dsh .dgrid .dcard.drec.recl0.recl0.recl0 { background: var(--rg) } :root .dsh .dgrid .dcard.drec.recl1.recl1.recl1 { background: var(--ry) }
+.dsh { --rr: #d3262c }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh { --rr: #c01f28 } }
+:is(:root[data-theme="dark"], [data-look]) .dsh { --rr: #c01f28 }
+:root[data-cvd] .dsh { --rr: #c2410c }
 :root .dsh .dgrid .dcard.drec.recl2.recl2.recl2 { background: var(--rr); --ink: #fff; --muted: rgba(255, 255, 255, .92); color: #fff }
 .dsh .drec:is(.recl0, .recl1, .recl2) .damp { background: rgba(0, 0, 0, .42) } .dsh .drec:is(.recl0, .recl1, .recl2) .damp i:not(.on) { background: rgba(255, 255, 255, .28) }
 :root .dsh .dgrid .drec.recl2 .damp i.on.l2 { background: #ff6a61; box-shadow: 0 0 0 1.5px #fff, 0 0 8px #ff8a80 }
 /* Leuchtende Lampe auch im Hellmodus deutlich; Farbenblind-Modus behält seine Farben */
 :root:not([data-cvd]) .dsh .dgrid .drec .damp i.on.l1 { background: #ffd426; box-shadow: 0 0 7px #ffd426 } :root:not([data-cvd]) .dsh .dgrid .drec .damp i.on.l0 { background: #32e65a; box-shadow: 0 0 7px #32e65a }
 /* v464: Symbole auf Heute. Türkis (Schritte) braucht im Hellmodus mehr Abdunklung als die anderen */
-.dsh { --symf: 1; --symt: 1; --symh: 1 }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"], [data-look]) .dsh { --symf: .94; --symt: .73; --symh: .1 } }
-:root[data-theme="light"]:not([data-look]) .dsh { --symf: .94; --symt: .73; --symh: .1 }
+.dsh { --symf: 1; --symt: 1 }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"], [data-look]) .dsh { --symf: .94; --symt: .73 } }
+:root[data-theme="light"]:not([data-look]) .dsh { --symf: .94; --symt: .73 }
 .dsh .dgrid :is(.dart, .dbimg) { filter: brightness(var(--symf)) } .dsh .dgrid .dst .dart { filter: brightness(var(--symt)) }
-.dsh .dgrid .drec .dart { filter: none } .dsh .dgrid .drec:not(.recl2) .dart { filter: brightness(var(--symh)) }
 .dsh .dst .stepTrack:not(.reached) i { background: #01f7fd; filter: brightness(var(--symt)) }
+/* v466 (Besitzer 30.12.2026, Vorbild Apple Health): Magerquark hell mit grauem Grund (Tokens in :root[data-skin="quark"]) und weißen Karten.
+   Auf Heute entfällt dafür der äußere Block, die Symbole sind auf Weiß kaum noch abgedunkelt. Dunkelmodus und andere Designs unverändert */
+@media (prefers-color-scheme: light) { :root[data-skin="quark"]:not([data-theme="dark"]) .block.dsh { padding-inline: 0; background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; --symf: 1; --symt: .86 } }
+:root[data-skin="quark"][data-theme="light"] .block.dsh { padding-inline: 0; background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; --symf: 1; --symt: .86 }
+@media (prefers-color-scheme: light) { :root[data-skin="quark"]:not([data-theme="dark"]) .dsh :is(.dcard, .dfib) { box-shadow: none } }
+:root[data-skin="quark"][data-theme="light"] .dsh :is(.dcard, .dfib) { box-shadow: none }
+@media (prefers-color-scheme: light) { :root[data-skin="quark"]:not([data-theme="dark"]) .dsh .dkc > .fsec { box-shadow: none } }
+:root[data-skin="quark"][data-theme="light"] .dsh .dkc > .fsec { box-shadow: none }
+@media (prefers-color-scheme: light) { :root[data-skin="quark"]:not([data-theme="dark"]) .dsh .pp-rest { background: #fff } }
+:root[data-skin="quark"][data-theme="light"] .dsh .pp-rest { background: #fff }
+/* v466: Herz immer rot. Auf der roten Fläche (eher schonen) sitzt es in einem weißen Kreis */
+:root .dsh .dgrid .drec .dart { filter: none } :root .dsh .dgrid .dcard.drec.recl2 .dart { box-sizing: border-box; width: min(44px, 100%); height: auto; aspect-ratio: 1; max-width: none; padding: 8px 7px 6px; border-radius: 50%; background: #fff; object-fit: contain }
 
 /* Einheit als Liste: Übungen eingeklappt untereinander, höchstens eine offen; Tauschen im Fenster #swapDialog */
 .block.exl { gap: 0; padding-block: 4px }
