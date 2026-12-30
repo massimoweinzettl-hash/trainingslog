@@ -1868,6 +1868,9 @@ html[data-nsub="ges-akt"] .htop .itext { grid-column: 1/-1 }
 .block.exl { gap: 0; padding-block: 4px }
 .exi { border-top: 1px solid var(--line) } .exi:first-child { border-top: 0 }
 .exih { display: flex; align-items: center; gap: 2px }
+.exl.xdon .exi > :not(.exih) { display: none } .exl.xdon .exi { transition: transform .18s ease }
+.exl.xdon .exi.xdrag { position: relative; z-index: 2; transition: none; margin-inline: -10px; padding-inline: 10px; border-color: transparent; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--accent), 0 14px 30px -10px rgba(0, 0, 0, .45) }
+@media (prefers-reduced-motion: reduce) { .exl.xdon .exi { transition: none } }
 .exio { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 6px 0; border: 0; background: none; box-shadow: none; text-align: left; color: var(--ink) }
 .exin { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px }
 .exin b { font: 600 16px/1.25 var(--display); overflow-wrap: anywhere } .exin small { font: 500 13px/1.3 var(--body); color: var(--muted) } .exin em { font-style: normal; color: var(--accent) }
