@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=472"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
+<link rel="stylesheet" href="style.css?v=473"><!-- ?v= immer = APP_VERSION (Test modul-infrastruktur.py), damit nach einem Update keine alte Gestaltung aus dem Browser-Speicher kommt -->
 <script>(function () { /* v177 (Wunsch des Nutzers): Fehlerfänger – schreibt jeden Programmfehler mit (letzte 20) und bietet „Bericht kopieren“ an.
   Steht bewusst vor dem Hauptskript, damit er auch Fehler beim Start erwischt. Speicher: localStorage "trainingslog-errors". */
   var K = "trainingslog-errors", acts = [], last = 0;
@@ -119,8 +119,9 @@
   /* Neuerungen: Bei jeder Änderung an der App APP_VERSION um 1 erhöhen und unten einen Eintrag mit dem
      betroffenen Reiter (train, prog, body, plan, data) ergänzen. Nach einem Update zeigt die App die neuen
      Einträge einmal an und markiert die Reiter bis zum nächsten Öffnen mit einem gelben Punkt. */
-  var APP_VERSION = 472; window.TL_VER = APP_VERSION;
+  var APP_VERSION = 473; window.TL_VER = APP_VERSION;
   var CHANGES = [
+    { v: 473, tab: "home", text: "Koffein: Trägst du ein Getränk für später ein, steigt die Kurve erst ab dieser Uhrzeit und nicht schon jetzt." },
     { v: 472, tab: "train", text: "Einheit: Halte eine Übung kurz gedrückt und zieh sie an eine andere Stelle. Die Reihenfolge gilt nur für diese Einheit, dein Plan bleibt gleich." },
     { v: 471, tab: "train", text: "Aufwärmsätze lassen sich jetzt abhaken und werden gespeichert. Rekorde, Gewichtsvorschlag und Volumen zählen weiter nur deine Arbeitssätze." },
     { v: 470, tab: "home", text: "Heute: Alle Symbole auf den Kacheln sind jetzt gleich groß und sitzen an derselben Stelle." },
@@ -849,7 +850,7 @@
     if (cs.length) {
       var nw = Date.now(), bt = bedTime(), tot = 0, cl = 0, bed = 0;
       cs.forEach(function (e) { if (!e.prev) tot += e.caf; var t0 = cafMs(e, nw); cl += cafAmt(e.caf, nw - t0); bed += cafAmt(e.caf, bt.ms - t0); });
-      add("kof", "Koffein: heute insgesamt " + r(tot) + " mg aufgenommen. Jetzt gerade im Körper: etwa " + r(cl) + " mg. Zur Schlafenszeit (" + bt.hm + ") voraussichtlich noch etwa " + r(bed) + " mg; für guten Schlaf sollten es höchstens " + CAF_BED + " mg sein.");
+      add("kof", "Koffein: heute insgesamt " + r(tot) + " mg eingetragen. Jetzt gerade im Körper: etwa " + r(cl) + " mg. Zur Schlafenszeit (" + bt.hm + ") voraussichtlich noch etwa " + r(bed) + " mg; für guten Schlaf sollten es höchstens " + CAF_BED + " mg sein.");
     } else add("kof", "Heute hast du kein Koffein eingetragen.");
     /* v209 (großer Testlauf: Modell erfand Kaffee-Ratschläge): fertige Antwort, ob und bis wann noch ein Kaffee passt */
     var bt2 = bedTime(), nw2 = Date.now(), bed2 = 0; cs.forEach(function (e) { bed2 += cafAmt(e.caf, bt2.ms - cafMs(e, nw2)); });
@@ -7545,7 +7546,8 @@
   /* v112 (Wunsch des Nutzers): Koffeinspiegel über den Tag. Jede Einnahme hebt sofort an, Abbau mit CAF_HL. Von der ersten Einnahme (volle Stunde) bis 1 h nach der Schlafenszeit. */
   /* v127 (Nutzer: Energy um 22 Uhr, nach Mitternacht stand der Zähler auf null): Einnahmen tragen eine absolute Zeit (cafMs),
      die der letzten zwei Tage zählen weiter, solange noch ≥ 5 mg im Körper sind (cafEvents in foodBlock). */
-  function cafMs(e, now) { if (isN(e.ms)) return Math.min(now, e.ms); var hm = /^(\d{2}):(\d{2})$/.exec(e.t || ""), dt = new Date(); if (!hm) return now; dt.setHours(+hm[1], +hm[2], 0, 0); return Math.min(now, dt.getTime()); }
+  /* v473: Später am Tag eingetragene Getränke zählen erst ab ihrer Uhrzeit (vorher auf „jetzt“ vorgezogen). */
+  function cafMs(e, now) { if (isN(e.ms)) return e.ms; var hm = /^(\d{2}):(\d{2})$/.exec(e.t || ""), dt = new Date(); if (!hm) return now; dt.setHours(+hm[1], +hm[2], 0, 0); return dt.getTime(); }
   function cafEvents(t, ent) {
     var now = Date.now(), out = ent.filter(function (e) { return e.caf > 0; }).map(function (e) { return { caf: e.caf, ms: cafMs(e, now) }; });
     if (t !== today()) return out;
@@ -7559,7 +7561,7 @@
     var lvl = function (t) { return ev.reduce(function (s, x) { return s + cafAmt(x[1], t - x[0]); }, 0); };
     /* Ende: Schlafenszeit + 1 h, mindestens 1 h nach jetzt und bis der Spiegel unter 5 mg fällt (höchstens 36 h nach der letzten Einnahme). */
     var free = ev[ev.length - 1][0] + 36e5; while (free < ev[ev.length - 1][0] + 36 * 36e5 && lvl(free) >= 5) free += 9e5;
-    var t0 = new Date(ev[0][0]); t0.setMinutes(0, 0, 0); var a = t0.getTime(), z = Math.max(bt.ms + 36e5, now + 36e5, free), st = 6e5;
+    var t0 = new Date(Math.min(now, ev[0][0])); t0.setMinutes(0, 0, 0); var a = t0.getTime(), z = Math.max(bt.ms + 36e5, now + 36e5, free), st = 6e5;
     var spanH = (z - a) / 36e5, Wpx = spanH > 16 ? Math.round(spanH * 22) : 0;
     var pts = [], t; st = 3e5; for (t = a; t <= z; t += st) { ev.forEach(function (x) { }); pts.push([t, lvl(t)]); }
     var mx = Math.max(60, Math.max.apply(0, pts.map(function (p) { return p[1]; })) * 1.1), W = Wpx || 350, H = 84, T = 14, B = 14, X = function (v) { return (v - a) / (z - a) * W; }, Y = function (v) { return T + (1 - v / mx) * (H - T - B); };
@@ -7645,7 +7647,7 @@
       (cs.length ? cafChart(cs, now, bt) : "") + /* v152 (Wunsch des Nutzers): Zeile „Koffeinfrei ab …“ entfernt – relevant ist der Rest zur Schlafenszeit, den Verlauf zeigt die Kurve. */
       
       (until ? '<p class="small muted">' + until + "</p>" : "") + '<button class="coffeeAdd" data-act="coffee">+ Kaffee</button></div>' +
-      itx("caf", "Bis 400 mg am Tag und 200 mg auf einmal gelten für Erwachsene als unbedenklich (EFSA)" + (warn ? " – heute liegst du darüber" : "") + ". Für den Schlaf zählt, was beim Zubettgehen noch im Körper ist: Laut einer Auswertung von 24 Studien (Gardiner u. a. 2023) sollte Kaffee mindestens etwa 9 Stunden, ein Booster etwa 13 Stunden vor dem Schlafen getrunken werden. Umgerechnet sind das jeweils noch rund 30 mg. Die Leiste zeigt, was zur Schlafenszeit noch im Körper ist: grün bis etwa 15 mg, dann gelb, orange ab 30 mg (Strich in der Mitte), rot ab 45 mg. Die App rechnet so: Koffein kommt über etwa eine Dreiviertelstunde ins Blut (Höchstwert nach ≈ 45 min, in Wirklichkeit je nach Magen 30 min bis 2 h) und wird mit einer Halbwertszeit von 5 Stunden abgebaut (je nach Mensch 3–7 h). Die Werte sind also Richtwerte. Deine Schlafenszeit stellst du über das Zahnrad oben unter „Nutzung“ ein. Werte der Getränke sind Durchschnitte; für eigene Produkte trag den Koffeingehalt unter Ernährung → Lebensmittel ein.");
+      itx("caf", "Bis 400 mg am Tag und 200 mg auf einmal gelten für Erwachsene als unbedenklich (EFSA)" + (warn ? " – heute liegst du darüber" : "") + ". Für den Schlaf zählt, was beim Zubettgehen noch im Körper ist: Laut einer Auswertung von 24 Studien (Gardiner u. a. 2023) sollte Kaffee mindestens etwa 9 Stunden, ein Booster etwa 13 Stunden vor dem Schlafen getrunken werden. Umgerechnet sind das jeweils noch rund 30 mg. Die Leiste zeigt, was zur Schlafenszeit noch im Körper ist: grün bis etwa 15 mg, dann gelb, orange ab 30 mg (Strich in der Mitte), rot ab 45 mg. Die App rechnet so: Koffein kommt über etwa eine Dreiviertelstunde ins Blut (Höchstwert nach ≈ 45 min, in Wirklichkeit je nach Magen 30 min bis 2 h) und wird mit einer Halbwertszeit von 5 Stunden abgebaut (je nach Mensch 3–7 h). Trägst du etwas für später ein, zählt es ab dieser Uhrzeit. Die Werte sind also Richtwerte. Deine Schlafenszeit stellst du über das Zahnrad oben unter „Nutzung“ ein. Werte der Getränke sind Durchschnitte; für eigene Produkte trag den Koffeingehalt unter Ernährung → Lebensmittel ein.");
   }
   /* Eintragen-Formular (Suche, Menge, Schätzen, Gericht) – unter Ernährung oder beim Nachtragen im Rückblick (v218). */
   function nAddHtml(fd) {
